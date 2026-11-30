@@ -1,0 +1,177 @@
+#+TITLE: 2026 SSBM Tier List
+
+* SSBM 2026 Tier List
+
+I had the honor of directing the technical component of the 2026 Super Smash Bros. Melee Tier List, the 14th in the game's long history, 25 whole years after the game was first released. We were able to make this happen thanks to the support of the guys over at [[https://parry.gg/][parry.gg]], as well as through the many votes of a huge range of amazing players. A big thank you to everybody involved!
+
+I wanted to talk a little bit about my approach for this project, and about some of the improvements we made to previous approaches. 
+
+** Designing The Submission Form
+
+A huge goal of mine in putting together this project was making the voting process easy, stream-friendly, and capture more information than previous attempts at making a tier list. Tier lists are [[https://www.youtube.com/watch?v=CyMc-QdB8t4][very popular stream content]] for good players, and many prominent figures in gaming make [[https://www.youtube.com/@jwonggg][dozens of tier list videos]] all the time.
+
+It's very common for these to use a website like [[https://tiermaker.com/create/super-smash-bros-melee-2506][Tiermaker]], and my goal with the form was to create something as close as I could to this, in order to make submitting a ballot as easy as possible. The form that I put together can be found [[https://planetbanatt.net/ssbmrank/tierlist/][here]].
+
+[[../images/from_clipboard/20261028_163624.png]]
+
+The form being easy to use is super important, as we will see later. We are basically interested in capturing two types of information:
+
+1. The relative order of the characters by power
+2. The groupings of similar power characters, i.e. the tiers
+
+Doing this via a google form poses three main risks. First, it's really boring to fill out a google form, and it's comparatively really fun to make a tier list. Second, it's hard to make sure you have everything right -- checking the relative order of the characters in a google form most likely would result in you making a tier list in another window anyways. Third, related to the other two issues, if there's any friction at all to making this list, then people will not complete the form, and we will get way fewer responses.
+
+I did my best to keep everything as familiar as possible, to make sure these three risks are minimized. The UI looks as close to tiermaker as I could get it, everything works via straightforward drag-and-drop, it works on mobile, and so on. We even added some nice quality of life features, like being able to export your tier list to a PNG to share it afterwards[fn:3].
+
+** Engineering The Submission
+
+Building the form is one thing, but actually getting it to work is a little bit harder. I wanted to host this on my website, which is a static website hosted on [[https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site][github pages]]. I wanted to avoid doing things like spinning up a [[https://en.wikipedia.org/wiki/Virtual_private_server][virtual private server]] just to host this form.
+
+I was able to make this work by leveraging two things: a cloudflare worker to process the submission, and a google sheet to use as a makeshift database.
+
+[[https://www.cloudflare.com/products/workers/][Cloudflare]] has a generous free tier for serverless applications, allowing up to 100k requests per day and 10ms of CPU time per request. For our purposes, that's plenty: all we really need is for the submit button to generate two simple jsons describing the ballot (the order of the characters + the groupings of the tiers) and then send it to the Cloudflare worker to, in turn, send it somewhere else. To avoid malicious submissions, we require the submission to include a unique invitation token which is included in each balloter's unique invite link[fn:4].
+
+This Cloudflare worker will submit a new row to a google sheet, which as it turns out is [[https://medium.com/@stephane.giron/use-a-google-sheets-as-a-database-in-apps-script-without-sharing-it-cd98c57e2246][a fairly common way]] to stand up simple toy applications. We can expect our form to see a few hundred submissions worth of traffic, so it's perfect for our use case. Google sheets allows for fairly powerful extensions via [[https://developers.google.com/apps-script/guides/sheets][Google Apps Script]], and we use this as a way for the Cloudflare worker to submit new rows to our "database". We were able to write some simple functions to append new rows via api, bulk-create new invite links for balloters, and revoke them just in case anything bad happened. This was super handy, since it let us maintain this sheet containing all the submissions without having to make the google sheet public, and without allowing malicious submissions without a valid invite key. 
+
+With these two components in place, we were able to verify that the serverless form worked as intended! Submitting via an invite link created a new row in the sheet, and after a short pilot test with about 10 people, we were ready to scale to our desired size.
+
+** Cluster-Free Tiering
+
+Assembling the ordered list of characters largely follows our work on SSBMRank: we convert the resulting votes into an ordered list of integers, clip any large outliers based on [[https://en.wikipedia.org/wiki/Interquartile_range][interquartile range]], determine a reasonable measure of center, and so on. For brevity, I refer the reader to our [[https://planetbanatt.net/articles/ssbmrank2022.html][notes on SSBMRank 2022]] and [[https://planetbanatt.net/articles/ensembles.html][Invasion of the Ballot Snatchers]]. With over 300 possible ballots total, the risk of individual outlier ballots doing any real damage is vastly minimized compared to SSBMRank, so our existing approaches for panel-based ordering work nicely[fn:5].
+
+However, a new question emerges from this: how do we get the resulting tiers from this data?
+
+The previous tier list, Tier list #13 created by PGStats in 2021, takes a [[https://en.wikipedia.org/wiki/K-means_clustering][k-means clustering]] approach to this problem, with the methodology described [[https://web.archive.org/web/20250406152626/https://www.pgstats.com/articles/super-smash-bros-melee-13th-official-tier-list-character-rankings][here]]. Their approach yielded the following tiers:
+
+[[../images/from_clipboard/20261028_210229_Iq00Qa.png]]
+
+These tiers are easy to understand, they clearly separate out characters based on larger number-value jumps between two characters. For example: Doctor Mario and Ganondorf are very far apart. One of them is 12.61 and the other is 14.83, so they are placed in different tiers since the delta of their values is very high. In comparison, Luigi and Doctor Mario are very close together, they're both in the mid-12s, so it makes some sense that they're in the same tier.
+
+However, this clustering approach has a weakness. It conflates character ordering with character strength, even when those two may not be 1-to-1. Putting this another way, the tiering in Tier List #13 is not providing additional information beyond what the numerical value of each character is, it's mostly just visually pointing out where the large gaps between characters are[fn:1]. 
+
+However, tier lists are a two-dimensional form of data. Characters are ordered, and also grouped, which allows us to measure both the relative order of characters as well as the relative strength of those characters, even in cases where these may differ by different amounts.
+
+With our serverless form, we can easily collect these groupings of characters, which allows us to attempt to reconstruct a grouping that causes the least disagreement among the balloters. This allows us to sidestep clustering altogether! Let's take a look at the pairwise comparison between all characters in our pilot test of 9 balloters: <<Replace with final version>>
+
+[[../images/from_clipboard/20261028_210254_EDeVHs.png]]
+
+We can see that there are clear groupings of characters, even if balloters do not always agree on them. For instance, Luigi and Pikachu are nearly always grouped together, but Doctor Mario and Ganondorf are grouped together less than half the time despite being right next to each other on the list. This suggests that Luigi and Pikachu should be in the same tier, whereas Doc and Ganon should be in different tiers. We can see this even without seeing anything about the score of each character, based purely on the frequency of their groupings. 
+
+This allows us to describe the tier list as truly two-dimensional information, which is really cool. Our tiers can more naturally describe how the panelists voted, rather than just describing the order. For example, Pikachu and Donkey Kong are very often grouped together, but the point value gap between them is relatively large, and would be a nice candidate for a tier break under a clustering regime. But the consensus is actually that Pikachu and DK are pretty similar strength characters! It's just that one is /clearly/ better than the other, and not /much/ better. 
+
+This highlights a big advantage of our serverless form: now that we collect both ordering and groupings, we can recreate tiers which actually group together characters that balloters group together.
+
+*** Disagreement Minimization
+
+More concretely, we attempt to solve for an optimal consecutive partitioning given $k$ tiers in order to minimize the number of pairwise grouping disagreements among balloters over an already-determined character ordering. This is done with no distance-based scoring function or clustering algorithms. This allows us a mechanism for intuitively leveraging ballots with different number of tiers without resorting to normalization. 
+
+For each unordered pair of characters $(A, B)$ we count the number of balloters which place both of these characters into the same tier. For a given partition, we add one disagreement for each instance where a ballot places two characters in the same tier when the partition places them in different tiers, as well as one disagreement for each instance where a ballot places two characters in different tiers when the partition places them in the same tier.
+
+We solve for the optimal partition using [[https://en.wikipedia.org/wiki/Partition_problem][dynamic programming]], leveraging the fact that the order of the list is unaffected by the partitioning. 
+
+#+BEGIN_EXAMPLE
+best[k, end] = minimum over valid start positions of:
+              best[k - 1, start] + interval_cost[start, end]
+#+END_EXAMPLE
+
+=interval_cost[start,end]= sums $b-2s$ over all character pairs in the interval, where $b$ is the number of balloters and $s$ is how many grouped those two characters together. Counting the same-tier votes for all ballots takes $O(bn^2)$ time where $b$ is the number of balloters and $n$ is the number of characters (here 26). At $k$ partitions the dynamic programming solution takes $O(kn^2)$.[fn:2]
+
+We independently solve this for several values of $k$, and pick the one which produces the minimum disagreements, plus a slight readability penalty added to partitions which produce single-character tiers[fn:8].
+
+** 2026 Tier List
+
+With our submission process and grouping criteria ironed out, we opened submissions on November 9th, 2026. The voting window was 2 weeks, and we closed the form on November 23rd, 2026[fn:9]. We extended a ballot to all players who appeared on an SSBMRank ballot between 2022-2026, players ranked top 20 in Europe between 2023-2025, players ranked top 5 in Japan in 2026, and players ranked top 5 in Australia in 2026, for a total of a bit over 300 possible voters[fn:7]. In total, <<Some number of>> players returned a ballot. 
+
+For more information on the 2026 tier list, please refer to the post on parry.gg. You might also enjoy the accompanying youtube video:
+
+<<embed the video, add the link when it's out, include an image>>
+
+** Experiments / Comparisons 
+
+*** Comparison to Clustering Tiers
+
+For completeness, it's nice to compare what we have to what we would have actually seen if we used a clustering approach. For this section, we follow Tier List #13's methodology and use [[https://en.wikipedia.org/wiki/K-means_clustering][k-means]] to construct the tiers, keeping everything else the same. 
+
+A comparison between both of these can be found below:
+
+<<final cluster comparison>>
+
+For the most part, the tiers produced by K-means are acceptable enough. For example, as we mentioned above, the B tier gets cleaved between Pikachu and DK. and instead the bottom tier is squashed together. Overall, the difference is relatively minor, which is to be expected, since clearly-worse adjacent characters are more commonly also highly different in strength. The way panelists grouped the characters is likely to be similar to the k-means approach anyways. Still, overall I think our list compares favorably to the k-means one[fn:6]. 
+
+*** Measures of Center
+
+A huge advantage of our approach compared to clustering is that the tiering is no longer sensitive to the gaps in score, which means the only thing we really have to worry about with respect to measures of center is if the ordering of each characters change. With our available submissions, the order of the 26 characters remains the same regardless of whether or not we use the mean, the median, or an average between them[fn:10]. Since we use disagreement minimization instead of clustering for the tiers, the full list stays exactly the same.
+
+K-means, on the other hand, has all sorts of little changes to the tierings if you mess with this. For example, if we used either median or (mean+median)/2, Falcon falls to join Peach/ICs, and Young Link joins the Ganon/Link/Mario tier. Not having to bear the responsibility of this sort of change, we can rest easy and just use a straightforward mean with outlier handling for our list.
+
+*** Comparison to Overlapping Tiers
+
+Breaking from the traditional approach, we can attempt to describe the tiers such that some characters can fall into more than one tier. This will allow us to sidestep the single-character tier penalty problem much more clearly, at the cost of making the solution a little bit less straightforward to understand.
+
+A solution with k=9<<?>> tiers using this method can be found below:
+
+<<final overlap comparison>>
+
+I think this is a nice companion to the real list, as a different way to understand the same information. A grouping agreement heatmap can be found below:
+
+<<grouping heatmap comparison>>
+
+Ultimately I think this leans a bit too far away from how the Melee community expects the tier list to look to actually use as the final list, but it's somewhat interesting to see which characters seem grouped by clear consensus vs characters where there's some disagreement on the grouping. 
+
+** Conclusion
+
+A big thank you to everybody involved in getting this project off the ground. Coordinating so many people is never easy, and I'm grateful that I continue to skirt by just having to be responsible for this sort of nerdy minutiae. I truly cannot believe how many responses we got for this project, so hats off especially to Wheat and Darkgenex for making it happen. The community is so lucky to have you!
+
+I am pretty happy with how everything turned out on my end, even if it was a bit of extra work to do it this way. If anybody has questions, I am available on [[https://bsky.app/profile/ambisinister.planetbanatt.net][bluesky]] and [[https://x.com/Ambisinister_][twitter]]. Thanks for reading!
+
+** Appendix: Some Individual Perspectives
+
+A very fun thing about this project is that some people went on to elaborate upon their reasons for their particular submissions, providing a very fun window into the thought process that goes into making one of these things. From our POV, we can see aggregate opinions and trends (e.g. people often rate their own character relatively highly, people think Luigi is a lot stronger now, etc) but to really get at /why/ the list looks the way it does, I think it's useful to highlight a few people who were gracious enough to share their opinions in detail. 
+
+[[https://liquipedia.net/smash/Nicki][Nicki]] is an Ice Climbers player from Germany, ranked 12th in 2025. He took an extremely detailed, head-to-head centric approach where he reverse engineered an order by describing the relative advantage on all legal stages in every matchup, in order to produce a full matchup chart, which then was used to produce the final tier list. This was split into multiple streams (part 2 is [[https://www.youtube.com/watch?v=iNVItPrMWQ0][here]]), but part 1 is below. 
+
+#+BEGIN_EXPORT html
+<iframe width="560" height="315" src="https://www.youtube.com/embed/yKawHiP2dE8?si=KxLeqYI9WoCSaWV2" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+#+END_EXPORT
+
+[[https://liquipedia.net/smash/Agent][Agent]] is a very good Fox player from New York. He outlined his thoughts in a video, which can be found below. I think his list is a good representation for the reasoning of a list primarily oriented around winning majors with the character, rather than mainly being purely matchup-based like Nicki's above. 
+
+#+BEGIN_EXPORT html
+<iframe width="560" height="315" src="https://www.youtube.com/embed/vgSA8I9JBL8?si=sSrXnCYB4JDcAe3_" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+#+END_EXPORT
+
+[[https://liquipedia.net/smash/Smashdaddy][Smash Papi]] is a Fox player from Illinois who also has spent a lot of time developing a Bowser. Smash Papi had pretty detailed criteria for what the tiers actually meant semantically, which I thought was pretty interesting.
+
+#+BEGIN_EXPORT html
+<iframe width="560" height="315" src="https://www.youtube.com/embed/Zb861l7x33Y?si=36Qf6-gCTwWoBXEB" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+#+END_EXPORT
+
+
+* Footnotes
+[fn:10] Puff, Falco, and Sheik all have a median value of exactly 4, which is kind of interesting, a clear byproduct of the obvious integer ranking. If we break the ties with the mean then we obviously just get the same order as the mean. 
+
+[fn:9] There were some stragglers for whom we granted a little extra time. Having a little buffer window like this is very helpful! Who knows when something like Grand Theft Auto VI will come out right as you open the submission window. 
+
+[fn:8] More important than it seems. Without it, this approach has some difficulty handling situations where given three characters $(X,Y,Z)$, $X$ and $Y$ are often paired, $Y$ and $Z$ are often paired, and $X$ and $Z$ are virtually never paired. You can imagine a roughly 50-50 between $Y$ being tiered with $X$ or with $Z$, and if those tiers are large enough, they'll create a cascade of disagreements with whoever they get paired with. Enoug-h of these on both sides creates a one-character tier where you break between $X$ and $Y$ to avoid the disagreement with the $X$ group, and you also break between $Y$ and $Z$ to avoid disagreement with the $Z$ group. This results in a tiering which implicitly suggests $Y$ is often grouped by itself, rather than being cleaved between two groups. To discourage this, we apply a small penalty to solutions with single character tiers, excluding the tails where the above cannot occur.  
+
+[fn:7] This is distinct from the criteria for getting an SSBMRank ballot, which extends ballots to community figures and organizers as well. 
+
+[fn:6] I think one clearly quite large advantage to the pairwise agreement metric is a greater flexibility for how many values of $k$ produce good lists. In both cases, we pick the value of $k$ which produces the best list, and both bests look pretty reasonable. But if we consider, for example $k=5$ then we can see the pairwise metric nicely produces high tier / mid tier / borderline / good low tier / bad low tier, compared to the k-means list which seems a bit more arbitrary in comparison to me.
+
+<<k=5 image>>
+
+[fn:5] One difference from SSBMRank is that there's no way to use non-linear scoring for each individual characters, the most important consequence of which is that characters cannot be tied in a particular spot. This is for a few reasons:
+
+First, it's very difficult to make this work with the form being a tiermaker-style tier list in a way which is still intuitive. I played around with a few ways to make this work but ultimately decided the added friction of additional instructions was not worth the benefit.
+
+Second, in our work with SSBMRank, it's quite rare for panelists to actually use non-linear scoring, or even ties, and I expected roughly the same in this project. If anything, I'd expect ties to be most frequently used to tie all the low tier characters to get out of actually ranking them, and I preferred forcing the balloters to actually order within tiers. 
+
+Finally, with a greater emphasis on preserving groups of characters in this project, the actual final score value is far less important than it would have otherwise been! Characters can have much larger point gaps between characters and still be grouped in the same tier if panelists consistently do so, which is a large advantage of our approach over clustering. 
+
+[fn:4] There were still a few snafus, as you might expect for any piece of software. One issue we had was that the discord link preview was stripping out the invitation link, and some panelists couldn't complete their submissions. This was easy enough to resolve once we realized it was happening. Likewise, I did not account for emojis in the names of the tiers, which would prevent the submission from parsing as valid. This was a bit embarrassing, but overall it went pretty smoothly all things considered. 
+
+[fn:3] This was an unexpectedly huge feature, thanks to KayB for suggesting it. It led to a lot of interesting engagement with the project even well in advance of the actual list. 
+
+[fn:2] All the leetcode grinding wasn't so useless after all.
+
+[fn:1] This is largely a byproduct of their form, which simply asked balloters to rank the characters in order from 1 to 26 for maximum simplicity. We adopt some methodology from Tier List #13, like outlier suppression and limiting voting to strong players. Huge appreciation to Ryobeat and PracticalTAS, who were able to make the first update to the tier list since 2015. 

@@ -267,6 +267,16 @@ the post list in org/blog/index.org."
       (shell-command (format "python3 %s" (shell-quote-argument script)))
       (message "Blog index regenerated."))))
 
+(defun eryk/inject-link-previews (pl-alist)
+  "Inject Open Graph and Twitter Card link preview metadata after publishing.
+Runs the Python script that updates exported HTML files with preview tags."
+  (let* ((default-directory (expand-file-name "~/Documents/code/ambisinister.github.io/"))
+         (script (expand-file-name "scripts/inject_link_previews.py" default-directory)))
+    (when (file-exists-p script)
+      (message "Injecting link preview metadata...")
+      (shell-command (format "python3 %s" (shell-quote-argument script)))
+      (message "Link preview metadata injected."))))
+
 (setq org-publish-project-alist
       '(("planetbanatt"
 	:base-directory "~/Documents/code/ambisinister.github.io/org/"
@@ -276,6 +286,7 @@ the post list in org/blog/index.org."
 	:publishing-function org-html-publish-to-html
 	:headline-levels 6             ; Just the default for this project.
 	:preparation-function eryk/generate-blog-index
+	:completion-function eryk/inject-link-previews
 	))
 )
 #+END_SRC
