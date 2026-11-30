@@ -16,7 +16,7 @@ Image selection rules:
           #+OG_IMAGE: https://planetbanatt.net/images/custom.png
 
 Usage:
-    python3 scripts/inject_link_previews.py [--dry-run] [--verbose]
+    python3 scripts/inject_link_previews.py [--dry-run] [--verbose] [HTML_FILE ...]
 """
 
 import argparse
@@ -374,7 +374,21 @@ def inject_meta_block(original_html, meta_block):
     return original_html
 
 
-def iter_html_files():
+def iter_html_files(target_files=None):
+    if target_files:
+        for raw_path in target_files:
+            path = Path(raw_path).resolve()
+            if not path.is_file() or path.suffix.lower() != ".html":
+                continue
+            try:
+                rel = path.relative_to(REPO_ROOT)
+            except ValueError:
+                continue
+            if any(part.startswith(".") for part in rel.parts) or rel.parts[0] == "org":
+                continue
+            yield path
+        return
+
     for path in sorted(REPO_ROOT.rglob("*.html")):
         rel = path.relative_to(REPO_ROOT)
         if any(part.startswith(".") for part in rel.parts):
@@ -384,14 +398,14 @@ def iter_html_files():
         yield path
 
 
-def process_site(dry_run=False, verbose=False):
+def process_site(dry_run=False, verbose=False, target_files=None):
     updated = 0
     unchanged = 0
     skipped = 0
     default_img_count = 0
     custom_img_count = 0
 
-    for html_path in iter_html_files():
+    for html_path in iter_html_files(target_files):
         rel_path = html_path.relative_to(REPO_ROOT)
         original = html_path.read_text(encoding="utf-8", errors="ignore")
         if not HEAD_CLOSE_RE.search(original):
@@ -432,8 +446,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true", help="Preview changes without modifying files.")
     parser.add_argument("--verbose", action="store_true", help="Print extracted metadata for each page.")
+    parser.add_argument("files", nargs="*", help="Optional HTML file(s) to update instead of scanning the whole repo.")
     args = parser.parse_args()
-    process_site(dry_run=args.dry_run, verbose=args.verbose)
+    process_site(dry_run=args.dry_run, verbose=args.verbose, target_files=args.files)
 
 
 if __name__ == "__main__":

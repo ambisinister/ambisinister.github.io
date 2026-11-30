@@ -192,6 +192,20 @@ Runs the Python script that updates exported HTML files with preview tags."
       (shell-command (format "python3 %s" (shell-quote-argument script)))
       (message "Link preview metadata injected."))))
 
+(defun eryk/inject-link-preview-for-file (_filename output)
+  "Inject link preview metadata into a single published HTML file OUTPUT."
+  (let* ((site-dir (file-name-as-directory
+                    (expand-file-name "~/Documents/code/ambisinister.github.io/")))
+         (script (expand-file-name "scripts/inject_link_previews.py" site-dir))
+         (expanded-output (and output (expand-file-name output))))
+    (when (and expanded-output
+               (file-exists-p script)
+               (string-prefix-p site-dir expanded-output)
+               (string-suffix-p ".html" expanded-output t))
+      (call-process "python3" nil nil nil script expanded-output))))
+
+(add-hook 'org-publish-after-publishing-hook #'eryk/inject-link-preview-for-file)
+
 (setq org-publish-project-alist
       '(("planetbanatt"
 	:base-directory "~/Documents/code/ambisinister.github.io/org/"
