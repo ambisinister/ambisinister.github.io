@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<!-- 2026-11-29 Sun 19:42 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DTXMania Autochart Dev Log</title>
+<meta name="author" content="Eryk Banatt" />
+<meta name="generator" content="Org Mode" />
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-101739190-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-101739190-1');
+</script>
+
+
+<link  href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.5/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.5/js/bootstrap.min.js"></script>
+
+<script>
+var shiftWindow = function() { scrollBy(0, -50) };
+if (location.hash) shiftWindow();
+window.addEventListener("hashchange", shiftWindow);
+</script>
+
+<script type="text/javascript">
+
+$(function() {
+    'use strict';
+
+    $("#text-table-of-contents ul:first").addClass('nav')
+    $('body').attr('data-spy', 'scroll')
+    $('body').attr('data-target', '#text-table-of-contents')
+    $('body').attr('data-offset', '100')
+    $('table').addClass('table table-striped table-bordered table-hover table-condensed')
+
+    // Dark mode functionality
+    window.toggleDarkMode = function() {
+        document.body.classList.toggle('dark-mode');
+        const isDarkMode = document.body.classList.contains('dark-mode');
+        localStorage.setItem('darkMode', isDarkMode);
+        updateToggleButton();
+    }
+
+    function updateToggleButton() {
+        const toggle = document.querySelector('.dark-mode-toggle-nav');
+        if (toggle) {
+            toggle.innerHTML = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+        }
+    }
+
+    // Initialize dark mode from localStorage
+    const savedDarkMode = localStorage.getItem('darkMode');
+    if (savedDarkMode === 'true') {
+        document.body.classList.add('dark-mode');
+    }
+
+    // Update toggle button on page load
+    updateToggleButton();
+});
+</script>
+
+<link rel="stylesheet" type="text/css" href="https://planetbanatt.net/css/default_20240614.css" />
+<link rel="shortcut icon" type="image/jpg" href="https://planetbanatt.net/favicon.ico" />
+</head>
+<body>
+<div id="preamble" class="status">
+
+<!-- heading -->
+<!-- add here -->
+
+<!-- Fixed navbar -->
+    <nav class="navbar navbar-default navbar-fixed-top">
+        <div class="navbar-header">
+          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+        </div>
+
+        <div id="navbar" class="navbar-collapse collapse">
+          <ul class="nav navbar-nav ml-auto" style="margin-left:3%">
+            <li class="nav-item"><a href="http://planetbanatt.net/">Home</a></li>
+            <li><a href="http://planetbanatt.net/about.html">About</a></li>
+            <li><a href="http://planetbanatt.net/projects.html">Projects</a></li>
+            <li><a href="http://planetbanatt.net/melee/index.html">Melee</a></li>
+            <li><a href="http://planetbanatt.net/links.html">Links</a></li>
+            <li><a href="http://planetbanatt.net/blog/">Blog</a></li>
+            <li><a href="http://planetbanatt.net/resume.pdf">Resume</a></li>
+            <li class="dark-mode-nav-item"><a href="#" class="dark-mode-toggle-nav" onclick="toggleDarkMode(); return false;">🌙</a></li>
+          </ul>
+          </ul>
+        </div><!--/.nav-collapse -->
+    </nav>
+</div>
+<div id="content" class="content">
+<h1 class="title">DTXMania Autochart Dev Log</h1>
+<div id="table-of-contents" role="doc-toc">
+<h1>Table of Contents</h1>
+<div id="text-table-of-contents" role="doc-toc">
+<ul>
+<li><a href="#org3e77e89">DTXMania Autochart - Dev Log</a>
+<ul>
+<li><a href="#orga753965">First model</a></li>
+<li><a href="#org74062ee">Trying Gemma 4</a></li>
+<li><a href="#orgee252ab">Scaling Up Data</a></li>
+<li><a href="#org41d10f3">Automatic Drum Transcription Literature</a></li>
+<li><a href="#orgc17a2ed">The End of my Weekend</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<div id="outline-container-org3e77e89" class="outline-1">
+<h1 id="org3e77e89">DTXMania Autochart - Dev Log</h1>
+<div class="outline-text-1" id="text-org3e77e89">
+<p>
+I played GITADORA for the first time while recently on vacation, and it was an absolutely insane amount of fun. So much fun that I was even kicking around the idea of buying an e-kit so I could play a clone called <a href="https://github.com/limyz/DTXmaniaNX">DTXMania</a> at home. Unfortunately I live in a small apartment, so I don’t have the space for something like that. But I enjoy daydreaming about future hobbies I could one day get into, so I spent a few days figuring out if I could auto-chart songs for the game using machine learning. This is still a work in progress but I wanted to post a little bit about it.
+</p>
+
+<p>
+I have <a href="https://planetbanatt.net/articles/ambi_dextrous.html">charted songs for ITG</a> in the past, and one of the big challenges is trying to coordinate a musical idea with some sort of movement. In ITG you have various tech like crossovers and footswitches, and there’s sort of an art to placing these at appropriate times in the music to emphasize certain sounds and phrases. In Sound Voltex / <a href="https://www.kshootmania.com/en/">K-Shoot MANIA</a>, you have something similar where you’d have to determine if a certain musical phrase would warrant a laser or a keypress, and so on. But GITADORA DrumMania is really just, you know, playing the drums. If you have a song with an actual drummer, in theory it seems reasonable enough to just transcribe what they’re doing and have that be the master difficulty track. It seems more like a transcription task than an artistic one, so I figured it might be easier than other games.
+</p>
+</div>
+<div id="outline-container-orga753965" class="outline-2">
+<h2 id="orga753965">First model</h2>
+<div class="outline-text-2" id="text-orga753965">
+<p>
+I downloaded a bunch of songs from GITADORA and trained a small <a href="https://arxiv.org/pdf/1602.05875">convolutional recurrent neural network</a> to predict the chart based on the spectrograms. The performance here saturated super fast, because the GITADORA charts are all songs with drums removed and then added back by playing drum sounds (i.e. the game is keysounded). This means the drum track is always crisp and perfect, since it's essentially MIDI, so it didn't take long before we got unrealistic high scores on our held out data. But it'll do for now, just to prove it out.
+</p>
+
+<p>
+To apply this on a new song, I used <a href="https://github.com/adefossez/demucs">Demucs</a><sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup> to split the audio into the drum track and the everything-else track, then I used the model on the drum track. For some stuff (like chiptune), this worked pretty well, even if it was frenetic or had weird time signatures.
+</p>
+
+<iframe width="560" height="315" src="https://www.youtube.com/embed/FemZsfeWVCo?si=ZVdkQodjHHV9Cr-b" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+<p>
+But in other ways it was still terrible, and critically, these aren’t really yet “charts” in the sense that sometimes the transcription would try to make you do something which would require you to have three arms, especially when attempting to transcribe a song which used a drum machine instead of a drummer.
+</p>
+</div>
+</div>
+<div id="outline-container-org74062ee" class="outline-2">
+<h2 id="org74062ee">Trying Gemma 4</h2>
+<div class="outline-text-2" id="text-org74062ee">
+<p>
+I spent a little bit of time trying to use <a href="https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/">Gemma 4 models</a> for this off the shelf instead of using my CRNN, since they <a href="https://gemma.ai/get-started/capabilities/audio/">advertise native audio understanding</a> and it fits on my 3090 so I can run it locally. But I think these models off the shelf seem way more tuned for stuff like speech rather than rhythm. In some light experimenting with E4B and the the <a href="https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemma-4-12b/">unified-encoder 12B model</a> quantized to 8 bit, both were at chance trying to assess if an audio clip of two drum tracks were the same or different. E4B was able to answer questions like “is there snare in this clip” or “are there drums in this clip” so it might still have some promise if we train it later. 
+</p>
+</div>
+</div>
+<div id="outline-container-orgee252ab" class="outline-2">
+<h2 id="orgee252ab">Scaling Up Data</h2>
+<div class="outline-text-2" id="text-orgee252ab">
+<p>
+After a few more iterations it was clear the important next step would just be to scale up our available data. I did this in two ways: first by going out and finding more GITADORA charts (especially custom ones with the drum track still attached) and by writing a parser to convert between Clone Hero charts and DTXMania charts. Clone Hero is not keysounded so it’s basically perfect for this, other than being in a different game. This makes the Demucs -&gt; drum track method way more realistic compared to using GITADORA charts, since those are mostly glorified MIDI tracks anyways. I grabbed the Rock Band main setlist off the <a href="https://docs.google.com/spreadsheets/d/13B823ukxdVMocowo1s5XnT3tzciOfruhUVePENKc01o/edit?gid=1870223413#gid=1870223413">Clone Hero community master list</a>. Between both games we had something like 23 hours of data in total, about with roughly 10 hours of data which use real recordings instead of keysounded audio.
+</p>
+
+<p>
+I trained on this extra data and unsurprisingly the final output looks much nicer now. I also included some nice pipelines for getting a chart directly from a <a href="https://github.com/yt-dlp/yt-dlp">youtube link</a>: it just calls <code>yt-dlp -x</code> and then uses the resulting .opus file as input, nothing special there. 
+</p>
+</div>
+</div>
+<div id="outline-container-org41d10f3" class="outline-2">
+<h2 id="org41d10f3">Automatic Drum Transcription Literature</h2>
+<div class="outline-text-2" id="text-org41d10f3">
+<p>
+While assembling this data, I poked around a bit at how other people solve this sort of problem. Most papers about it descibe the problem as Automatic Drum Transcription (ADT). One prominent paper I found in this field was a 2021 paper called <a href="https://arxiv.org/abs/2111.11737">ADTOF</a> which tried to do something similar by assembling a large dataset across different games. They trained a model using 114 hours of data from 5 different sources, using a convolutional recurrent neural network. There's many more modern examples, like <a href="https://arxiv.org/abs/2509.21739">Noise-to-Notes</a> which uses a diffusion model, but ADTOF has a publicly available model for download so I started there. This is great news, since it dramatically limits the amount of data we need for a reasonable result if we can just ensemble / fine-tune / build a pipeline around the ADTOF model. 
+</p>
+
+<p>
+ADTOF only has 5 output classes, which means it can't be used to make GITADORA charts right out of the box. It doesn't tell apart which toms are being played, it lumps crash and ride together, and it lumps open and closed hi-hat together. With our 23 hours of data, we actually already outperform ADTOF on detecting the presence of a hit unless we give ADTOF the same Demucs track, which is great justification for including that step.
+</p>
+
+<p>
+ADTOF is also much smaller than our naive attempt, being only 450k parameters<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup>. The way it works at the current moment is that our model is responsible for kick and snare, ADTOF is responsible for picking where the toms, hats, and cymbals are, and then our model once again is used to differentiate which lane these ADTOF classifications should go. This seems to perform the best on native audio from youtube.
+</p>
+</div>
+</div>
+<div id="outline-container-orgc17a2ed" class="outline-2">
+<h2 id="orgc17a2ed">The End of my Weekend</h2>
+<div class="outline-text-2" id="text-orgc17a2ed">
+<p>
+The next few steps were mostly messing with playability stuff: moving fast kicks to the left pedal, ensuring the chart never asks you to have three arms, and a groove pass which tries to make matching sections more similar (e.g. making the groove used in the chorus the same when the song repeats).
+</p>
+
+<p>
+After a few days of messing with it I arrived at a spot I was pretty happy with. I have pretty nice sounding charts for simple songs, a pipeline to go from any YouTube video to a fully complete chart in just a minute or two, and even some ability to transform master difficulty charts to lowers by removing and modifying notes. Here's Paramore's <i>Still Into You</i>, showing off both the master difficulty and the advanced difficulty
+</p>
+
+<iframe width="560" height="315" src="https://www.youtube.com/embed/nQTO6_iC1d0?si=IqtSolHK70GSY9cy" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+<p>
+As a Thanksgiving weekend project, this is a pretty nice result I think, especially since I don’t really have an e-kit to actually play the charts and evaluate how good they are (nor am I good enough at the game to play these 7+ difficulty charts). I still want to keep working on this some over the next few weeks to see if I can get a more “real” result. But I think the thesis is nicely proven out, and I like to imagine I could just put any song I liked into the game and be drumming along to it in DTXMania a minute later.
+</p>
+
+<p>
+I think a likely next step for this work is using some sort of native multimodal model to make these more like rhythm game charts, rather than just transcriptions (often of drum machine tracks rather than drummers, leading to infeasible instructions despite my best efforts filtering this out). I would need a model with a better ear than Gemma 4 E4B, something heavier off the shelf, or to fine-tune something on charts.
+</p>
+
+<p>
+I'm hopeful I'll be able to move soon, so expect an update whenever I get enough space for an electronic drumkit. 
+</p>
+</div>
+</div>
+</div>
+<div id="footnotes">
+<h2 class="footnotes">Footnotes: </h2>
+<div id="text-footnotes">
+
+<div class="footdef"><sup><a id="fn.1" class="footnum" href="#fnr.1" role="doc-backlink">1</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+From Facebook AI Research's <a href="https://arxiv.org/abs/2111.03600">Hybrid Spectrogram and Waveform Source Separation</a> paper, 2021. 
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.2" class="footnum" href="#fnr.2" role="doc-backlink">2</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+Much smaller than gemma, to say the least
+</p></div></div>
+
+
+</div>
+</div></div>
+<div id="postamble" class="status">
+<a href="#top">Back to Top</a>
+</div>
+</body>
+</html>

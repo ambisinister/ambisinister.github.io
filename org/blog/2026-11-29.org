@@ -1,0 +1,59 @@
+#+TITLE: DTXMania Autochart Dev Log
+
+* DTXMania Autochart - Dev Log
+
+I played GITADORA for the first time while recently on vacation, and it was an absolutely insane amount of fun. So much fun that I was even kicking around the idea of buying an e-kit so I could play a clone called [[https://github.com/limyz/DTXmaniaNX][DTXMania]] at home. Unfortunately I live in a small apartment, so I don’t have the space for something like that. But I enjoy daydreaming about future hobbies I could one day get into, so I spent a few days figuring out if I could auto-chart songs for the game using machine learning. This is still a work in progress but I wanted to post a little bit about it.
+
+I have [[https://planetbanatt.net/articles/ambi_dextrous.html][charted songs for ITG]] in the past, and one of the big challenges is trying to coordinate a musical idea with some sort of movement. In ITG you have various tech like crossovers and footswitches, and there’s sort of an art to placing these at appropriate times in the music to emphasize certain sounds and phrases. In Sound Voltex / [[https://www.kshootmania.com/en/][K-Shoot MANIA]], you have something similar where you’d have to determine if a certain musical phrase would warrant a laser or a keypress, and so on. But GITADORA DrumMania is really just, you know, playing the drums. If you have a song with an actual drummer, in theory it seems reasonable enough to just transcribe what they’re doing and have that be the master difficulty track. It seems more like a transcription task than an artistic one, so I figured it might be easier than other games.
+
+** First model
+
+I downloaded a bunch of songs from GITADORA and trained a small [[https://arxiv.org/pdf/1602.05875][convolutional recurrent neural network]] to predict the chart based on the spectrograms. The performance here saturated super fast, because the GITADORA charts are all songs with drums removed and then added back by playing drum sounds (i.e. the game is keysounded). This means the drum track is always crisp and perfect, since it's essentially MIDI, so it didn't take long before we got unrealistic high scores on our held out data. But it'll do for now, just to prove it out.
+
+To apply this on a new song, I used [[https://github.com/adefossez/demucs][Demucs]][fn:1] to split the audio into the drum track and the everything-else track, then I used the model on the drum track. For some stuff (like chiptune), this worked pretty well, even if it was frenetic or had weird time signatures.
+
+#+BEGIN_EXPORT html
+<iframe width="560" height="315" src="https://www.youtube.com/embed/FemZsfeWVCo?si=ZVdkQodjHHV9Cr-b" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+#+END_EXPORT
+
+But in other ways it was still terrible, and critically, these aren’t really yet “charts” in the sense that sometimes the transcription would try to make you do something which would require you to have three arms, especially when attempting to transcribe a song which used a drum machine instead of a drummer.
+
+** Trying Gemma 4
+
+I spent a little bit of time trying to use [[https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/][Gemma 4 models]] for this off the shelf instead of using my CRNN, since they [[https://gemma.ai/get-started/capabilities/audio/][advertise native audio understanding]] and it fits on my 3090 so I can run it locally. But I think these models off the shelf seem way more tuned for stuff like speech rather than rhythm. In some light experimenting with E4B and the the [[https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemma-4-12b/][unified-encoder 12B model]] quantized to 8 bit, both were at chance trying to assess if an audio clip of two drum tracks were the same or different. E4B was able to answer questions like “is there snare in this clip” or “are there drums in this clip” so it might still have some promise if we train it later. 
+
+** Scaling Up Data
+
+After a few more iterations it was clear the important next step would just be to scale up our available data. I did this in two ways: first by going out and finding more GITADORA charts (especially custom ones with the drum track still attached) and by writing a parser to convert between Clone Hero charts and DTXMania charts. Clone Hero is not keysounded so it’s basically perfect for this, other than being in a different game. This makes the Demucs -> drum track method way more realistic compared to using GITADORA charts, since those are mostly glorified MIDI tracks anyways. I grabbed the Rock Band main setlist off the [[https://docs.google.com/spreadsheets/d/13B823ukxdVMocowo1s5XnT3tzciOfruhUVePENKc01o/edit?gid=1870223413#gid=1870223413][Clone Hero community master list]]. Between both games we had something like 23 hours of data in total, about with roughly 10 hours of data which use real recordings instead of keysounded audio.
+
+I trained on this extra data and unsurprisingly the final output looks much nicer now. I also included some nice pipelines for getting a chart directly from a [[https://github.com/yt-dlp/yt-dlp][youtube link]]: it just calls =yt-dlp -x= and then uses the resulting .opus file as input, nothing special there. 
+
+** Automatic Drum Transcription Literature
+
+While assembling this data, I poked around a bit at how other people solve this sort of problem. Most papers about it descibe the problem as Automatic Drum Transcription (ADT). One prominent paper I found in this field was a 2021 paper called [[https://arxiv.org/abs/2111.11737][ADTOF]] which tried to do something similar by assembling a large dataset across different games. They trained a model using 114 hours of data from 5 different sources, using a convolutional recurrent neural network. There's many more modern examples, like [[https://arxiv.org/abs/2509.21739][Noise-to-Notes]] which uses a diffusion model, but ADTOF has a publicly available model for download so I started there. This is great news, since it dramatically limits the amount of data we need for a reasonable result if we can just ensemble / fine-tune / build a pipeline around the ADTOF model. 
+
+ADTOF only has 5 output classes, which means it can't be used to make GITADORA charts right out of the box. It doesn't tell apart which toms are being played, it lumps crash and ride together, and it lumps open and closed hi-hat together. With our 23 hours of data, we actually already outperform ADTOF on detecting the presence of a hit unless we give ADTOF the same Demucs track, which is great justification for including that step.
+
+ADTOF is also much smaller than our naive attempt, being only 450k parameters[fn:2]. The way it works at the current moment is that our model is responsible for kick and snare, ADTOF is responsible for picking where the toms, hats, and cymbals are, and then our model once again is used to differentiate which lane these ADTOF classifications should go. This seems to perform the best on native audio from youtube.
+
+** The End of my Weekend
+
+The next few steps were mostly messing with playability stuff: moving fast kicks to the left pedal, ensuring the chart never asks you to have three arms, and a groove pass which tries to make matching sections more similar (e.g. making the groove used in the chorus the same when the song repeats).
+
+After a few days of messing with it I arrived at a spot I was pretty happy with. I have pretty nice sounding charts for simple songs, a pipeline to go from any YouTube video to a fully complete chart in just a minute or two, and even some ability to transform master difficulty charts to lowers by removing and modifying notes. Here's Paramore's /Still Into You/, showing off both the master difficulty and the advanced difficulty
+
+#+BEGIN_EXPORT html
+<iframe width="560" height="315" src="https://www.youtube.com/embed/nQTO6_iC1d0?si=IqtSolHK70GSY9cy" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+#+END_EXPORT
+
+As a Thanksgiving weekend project, this is a pretty nice result I think, especially since I don’t really have an e-kit to actually play the charts and evaluate how good they are (nor am I good enough at the game to play these 7+ difficulty charts). I still want to keep working on this some over the next few weeks to see if I can get a more “real” result. But I think the thesis is nicely proven out, and I like to imagine I could just put any song I liked into the game and be drumming along to it in DTXMania a minute later.
+
+I think a likely next step for this work is using some sort of native multimodal model to make these more like rhythm game charts, rather than just transcriptions (often of drum machine tracks rather than drummers, leading to infeasible instructions despite my best efforts filtering this out). I would need a model with a better ear than Gemma 4 E4B, something heavier off the shelf, or to fine-tune something on charts.
+
+I'm hopeful I'll be able to move soon, so expect an update whenever I get enough space for an electronic drumkit. 
+
+* Footnotes
+
+[fn:2] Much smaller than gemma, to say the least
+
+[fn:1] From Facebook AI Research's [[https://arxiv.org/abs/2111.03600][Hybrid Spectrogram and Waveform Source Separation]] paper, 2021. 
