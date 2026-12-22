@@ -19,29 +19,139 @@ The Epoch Capabilities index suggests that the open weight frontier lags behind 
 
 In [[https://planetbanatt.net/articles/agentic.html][Understanding Agentic LLMs]] we left off around GPT-5 / GLM-4.6's release, around late September 2025. We were just starting to see the reasoning + coding agent paradigm start to take shape. It seemed like we were starting to see glimpses of a future where [[https://www.youtube.com/watch?v=87DyyMV0kCY][highly persistent models could spend a very long time on a task]]. What happened between then and now? 
 
-** TODO DeepSeekMath-V2
+** DeepSeekMath-V2
 
 Perhaps an appropriate place to start answering a question like "how did we go to average-ish coders to solving Navier-Stokes in under a year?" is DeepSeekMath-V2. This paper can be found [[https://arxiv.org/abs/2511.22570][here]]. It came out on November 27, 2025.
 
-Recall from DeepSeekMath that this was the original paper which introduced Group Relative Policy Optimization (GRPO). That paper was mostly a reinforcement learning paper using math as a verifiable domain. In contrast, this paper outlines DeepSeek's path towards training a model which scored a gold medal on IMO 2025. [[https://x.com/OpenAI/status/1946594928945148246][OpenAI]] and [[https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/][DeepMind]] both achieved this in July 2025, which tracks roughly with our 4 month lag figure[fn:4]. 
+Recall from DeepSeekMath that their prior math work was the original paper which introduced Group Relative Policy Optimization (GRPO). That paper was mostly a reinforcement learning paper using math as a verifiable domain. In contrast, this paper outlines DeepSeek's path towards training a model which scored a gold medal on IMO 2025. [[https://x.com/OpenAI/status/1946594928945148246][OpenAI]] and [[https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/][DeepMind]] both achieved this in July 2025, which tracks roughly with our 4 month lag figure[fn:4]. 
 
 Deepseek's code contribution in this paper is that to tackle sufficiently difficult problems, we need to be able to self-verify. We know we can use a verifiable outcome as the reward to encourage higher final-answer-accuracy, and we know we can scale test-time compute to spend more time on the problem. But if we don't have a way to demonstrate that we have correct reasoning on the way to the final answer, we may just get stuck spinning on useless tokens forever. How can we do this?
 
-** TODO Kimi K2.5
+DeepSeekMath-V2 operates on a pretty straightforward heuristic: is a proof is really bad, it will be really easy to find problems in it, but if a proof is pretty good, it will be pretty hard to find problems in it, if at all. Therefore, if you train a verifier model to find obvious flaws, you can use that model to auto-label relatively hard examples, which can then be used as training data to make those hard examples into easy ones, iteratively in a loop improving the verifier.
+
+We can then have this verifier teach the proof generator model to verify proofs during reasoning like the verifier. Then it can iteratively refine its own proofs until it can't find any flaws in them. Scaling this approach is what allowed them to push DeepSeek-V3.2-Exp-Base to be able to score IMO gold and outperform top human scorers on the [[https://en.wikipedia.org/wiki/Putnam_Competition][Putnam]].
+
+*** Proof Verification
+
+Given some large set of math problems (17,503 AoPS contests), they generate cold start RL data by generating candidate proofs using DeepSeek-V3.2-Exp-Thinking, prompted to iteratively refine the proof over multiple rounds. These were then hand-labeled as 1 for "complete and justified", 0.5 for "sound with minor errors or omitted details", and 0 for "flawed or wrong", yielding a dataset $D_v = \{(X_i, Y_i, s_i)\}$ where $X_i$ is the problem, $Y_i$ is the proof, and $s_i$ is the score[fn:8]. 
+
+The goal now with this dataset $D_v$ is to produce a model which can produce a score $s_i$ given a tuple $(X_i, Y_i)$ which we can use to score proofs we encounter in the wild. The rewards and objectives are pretty simple: make sure we include a =\boxed{}= answer, make sure we include the phrase ="Here is my evaluation of the solution:"=, and make sure we score examples similar to the hand-annotated examples.
+
+However, doing just this produces an issue: if we know a proof is not right, but we don't know why, we can just output some bullshit and get full marks as long as $s_i$ matches the labeled examples. Luckily, we can just do the same exact thing we just did one more time.
+
+With a verifier $\pi_\phi$ we trained via RL on $D_v$, we take the reasons provided by the model on why they provided a particular proof with a particular score, and then once again hand-label them with a quality score just like we labeled the cold-start proofs. This gives us a new dataset $D_{mv} = \{(X_i, Y_u, V_i, ms_i)\}$ where $V_i$ is our original verifier analysis and $ms_i$ is our meta-analysis quality score. With this dataset we can train a model $\pi_\eta$ whose job it is to grade the quality of the explanations, so that they aren't bullshit.
+
+Once we have this de-bullshitification model, we can train a new verifier with new rewards: $R_V = R_{format} \cdot R_{score} \cdot R_{meta}$ where $R_{meta}$ is the quality score from our verifier. This yields a verifier which can judge proofs and also judge the judgements themselves. A pretty cute method overall!
+
+*** Proof Generation
+
+With the verifier in hand, we shift our attention to how to actually train a model which generates proofs (at the IMO gold level).
+
+The RL objective here is dead simple, we just want to maximize the score output by the verifier. Off-the-shelf, the model is capable of sometimes generating proofs, and sometimes will generate corrections to the proof in refinement. But sometimes it will get stuck thinking its proof is correct even if the external verifier says it isn't. Therefore, it's useful to distill this same de-bullshit capability from the verifier into the model. The total reward will judge the format, the correctness, and the required self-analysis of the proof afterwards.
+
+[[../images/from_clipboard/20261221_115144_9Vi5dl.png]]
+
+Where $\alpha = 0.76$ and $\beta = 0.24$. Basically: the model has good incentives to write good proofs, and also to find good corrections of those proof afterwards. 
+
+*** The Cycle
+
+This is not so bad to understand a single loop of. Train verifier, train meta-analyzer with verifier, train proof generator with meta-analyzer. But the big unlock that allows good performance is by using this in a loop where the proof generator creates more training data to generate a better verifier. We could just hand-label this data once again, but that would take forever every time you did any loop.
+
+We can make some good progress on this using good old best-of-n. If we generate $n$ verification analyses per proof, we can then use majority voting of $m$ meta-verifications to see if an analysis is valid. If some minimum threshold $k$ analyses mark a proof as incorrect, the proof is labeled wrong.
+
+They did a few loops via human annotation, but mentioned that their last two training iterations were done as above, completely automated.
+
+*** Results, Discussion
+
+[[../images/from_clipboard/20261221_120728_PaQVqv.png]]
+
+They get good results with this, and as mentioned, they match gemini and gpt5's IMO gold result, with a clear explanation of how that actually works.
+
+This is an interesting approach since it seems like a shift back towards the once-ill-advised "process reward model". When OpenAI o1 / DeepSeek-R1 came out, a lot of folks were shocked that the thinking step relied on scale without using any such process reward model to steer its thinking. Compare this, for example, [[https://arxiv.org/pdf/2412.06559][QwQ-32B]] which used a PRM to reward the model for having "better" thinking traces. These methods were finicky, and usually resulted in pretty bad reward hacking. 
+
+In comparison, the DSM-V2 approach still leaves this step untouched, and relies on a separate /turn/ to critique the model as a separate step. This was a big part of the field's [[https://planetbanatt.net/articles/agentic.html][overall shift towards multi-turn]], and you see a nice clear improvement the more you let the model improve it's work rather than forcing it to one-shot the problem[fn:9].
+
+[[../images/from_clipboard/20261221_121445_sJ9Cz4.png]]
+
+The paper concludes making some gesturing at using lean to solve problems, which will become [[https://openai.com/index/navier-stokes-solution/][very important later]]. The paper states they "believe advancing natural language theorem proving will significantly benefit formal reasoning" and that they hope to contribute towards models which "leverage both informal insights and formal guarantees".
+
+This is, in fact, what happened! IMO problems were such a huge deal in late 2025, and seem so pedestrian now compared to millenium problems falling left and right. 
+
+** Kimi K2.5
 
 Moonshot's Kimi line has some interesting ideas that make their approach somewhat different from the other Chinese labs. In particular, their 2.5 technical report offers two primary contributions: first, native multimodal training; second, RL training for multi-agent swarms. This paper can be found [[https://arxiv.org/abs/2602.02276][here]]. It came out on February 2, 2026.
 
 Native multimodal training is the de facto standard for frontier language models, in late 2026. Nearly all the frontier models are able to read images now, and models released without this ability are frequently criticized as lagging behind. It's not straightforward to make this work: we saw [[https://planetbanatt.net/articles/deepseek.html#orgb50a09e][in DeepSeek-VL]] that it's easy to degrade language capability when introducing vision capability. It seems like this was solved by the frontier at some point: how might that work?
 
-Likewise, parallel agents are one paradigm we [[https://planetbanatt.net/articles/agentic.html#org4b2d990][briefly hinted at]] when we talked about Tongyi WebResearcher. There's two main ways you can manage context: you can either summarize the trajectory and compact the context, or you can delegate tasks to another disposable agent with an independent context. Kimi K2.5 is the first general-purpose open model to successfully train with this in mind. What might this unlock? How does that work?
+Likewise, parallel agents are one paradigm we [[https://planetbanatt.net/articles/agentic.html#org4b2d990][briefly hinted at]] when we talked about Tongyi WebResearcher. There's two main ways you can manage context: you can either summarize the trajectory and compact the context, or you can delegate tasks to another disposable agent with an independent context. Kimi K2.5 is perhaps the first general-purpose open model to openly successfully train with this in mind. What might this unlock? How does that work?
 
-** TODO GLM 5 -> 5V -> 5.2 -> 5.3
+*** Text + Vision
+
+Like DeepSeek-VL / DeepSeek-VL2, Kimi K2.5 finds good results moving much of the vision stuff to the pretraining phase, breaking from approaches like Qwen-3-VL or Seed-1.5-VL which do most of it bolted onto posttraining. In fact, they find that a gentle 90-10 text-vision ratio super early in training produces the best results across all modalities, compared to more aggressive approaches closer to the end.
+
+Moreover, they got the best results by not actually using the vision components in supervised fine-tuning. That is, the SFT examples are pure text for vision tasks, and don't actually include the image in the example. For example, it'll each example will look something like this:
+
+#+BEGIN_SRC python
+img = np.array(Image.open("sft_image.png").convert("L"))
+mask = img < 128                    # binarize
+_, n = scipy.ndimage.label(mask)    # count blobs
+#+END_SRC
+
+where sft_image.png is actually not included. The idea here is that the model can already see images from pretraining, but we just need to teach it the habit of accessing the tool to use that ability, not actually include the image.
+
+Again, this makes sense from what we've seen in DeepSeek-VL and VL2. Many of the older, shoddy open-source vision models used to be trained mostly by adding this capability in SFT, and here we're showing that this step, specifically, is the step where it's basically totally unimportant, compared to pretraining and multimodal RL post-training. 
+
+*** Multimodal RL
+
+Like most good RL posttraining, we can hill climb anything which is verifiable or uses some good labeled examples. In particular, Kimi points out a few tasks in particular which are useful for reactivating this vision capability after SFT in a goal-oriented way. Namely, visual grounding[fn:10], chart and document understanding, and vision-critical STEM problems.
+
+They actually found that doing this type of post-training not only retained, but /improved/ performance on regular text-only problems. This is huge news for "scale by making models eat everything in the internet" people, since it seems a lot less like the older vision-language tradeoffs may have been an artifact of the training process rather than a fundamental issue with the modality.
+
+*** Zerging
+
+[[../images/from_clipboard/20261221_131455_uYZW0I.png]]
+
+Kimi K2.5 was trained with this multi-agent paradigm (/Agent Swarm/) in mind, and you'll likely see diagrams like this in these sorts of modern agentic systems papers. The subagent problem is not so difficult, since the orchestrator will give it bounded tasks that it has to complete, much like every language model problem ever. But the orchestrator has an interesting task which may not work out-of-the-box properly: do we assign subagents to useful tasks, do subagents complete their tasks, do subagents work on the same things or on things which interfere with each other, etc.
+
+The post-training method used here by Kimi is /Parallel Agent Reinforcement Learning/ (PARL).
+
+[[../images/from_clipboard/20261221_131951_8GZnJ6.png]]
+
+Basically: we reward the agent for spawning more than 1 agent ($r_{parallel}$), we reward the agent for the share of successful subagents to avoid spawning overlapping agents ($r_{finish}$), and we reward the agent for completing the original high-level task ($r_{perf}(x,y)$).
+
+More directly, the model is considered better at parallelization if the subagent with the most steps is minimized. For example, one agent with 100 steps and one agent with 10 steps is worse than two agents with 60 steps: better parallelization trumps more total steps[fn:11].
+
+*** Methods
+
+Kimi K2.5 uses the Kimi K2 base model, covered previously. Architectually, it introduces MoonViT-3D, which incoporates the "patch n pack" idea from [[https://arxiv.org/abs/2307.06304][NaViT]], which similar to Intern-VL / NVLM / other modern ViT methods will allow higher resolution images to use more tokens. 
+
+[[../images/from_clipboard/20261221_134712_s0xQIc.png]]
+
+MoonViT-3D extends this to video by adding a time dimension to this, where 4 consecutive frames are trated as a single volume, and jointly flattened together. This is sort of like a pooling operation, since it chunks frames 4 at a time. Like many vision encoders in VLMs, MoonViT-3D starts from SigLIP as a base. 
+
+For RL training, it uses this scary-looking objective similar to their original mirror-descent objective from Kimi K1.5.
+
+[[../images/from_clipboard/20261221_135610_1GdokJ.png]]
+
+Like Group-Relative Policy Optimization, we're comparing against the group average to find advantageous completions given $k$ completions, with a PPO-like clipping. Rather than using KL divergence to a reference policy, it uses a squared log-ratio to the original policy.
+
+Like Kimi K2, it also uses rubric self-critique in training, extending this to /Generative Reward Models/ which are applied to all sorts of tasks other than just conversational outputs[fn:12]. There's also some interesting notes in here about their two-phase token-efficiency heuristic /Toggle/, where they describe a token-budget mode =phase0= and a token-unlimited mode =phase1= which are alternated in training[fn:13]. This alternating lets K2.5 solve open-ended problems which require lots of tokens, but also serves as stimulus for the model to not waste tons of tokens on easy problems, which seems to result in many fewer tokens spent in general with minimal performance impact.
+
+*** Results and Discussion
+
+Like all of these papers, they get a pretty good result. Most of the ideas in this paper are not super groundbreaking, but they are important. The multimodal text-vision tradeoff is starting to become solved, and now those two are synergizing instead of fighitng. Likewise, multi-agent is starting to become a first-class capability: we can get huge improvements parallelizing work over just using a single agent.
+
+[[../images/from_clipboard/20261221_141100_Hw1bfz.png]]
+
+Scaling the number of agents is yet another axis we can use to scale compute, alongside reasoning tokens and pretraining data. We get huge gains in execution time using agent swarms, and training the agents to be good orchestrators will only grow more and more important from here.
+
+** GLM 5 -> 5V -> 5.2 -> 5.3 -> 5.4
 
 Z.ai emerged as a true powerhouse in 2026, so much so that Anthropic released [[https://www.anthropic.com/research/glm-5-3-and-the-spread-of-advanced-cyber-capabilities][a blogpost about GLM-5.3]] being too capable of enabling cybercrime[fn:5]. 
 
 GLM, in my view, can be viewed as the lab which is attempting to reach the frontier in the most "conventional" way compared to e.g. DeepSeek, Moonshot, MiniMax, etc. They got good at a few very specific things: 1) training on Huawei Ascend chips, 2) On-Policy Distillation, 3) scaling up.
 
-*** TODO GLM-5
+*** GLM-5
 
 The original GLM-5 paper can be found [[https://arxiv.org/abs/2602.15763][here]]. It came out on February 17, 2026. Per Artificial Analysis, GLM-5.3 was just about the closest open model to Opus 4.5's capabilities, freely available for download on huggingface. 
 
@@ -55,21 +165,73 @@ On post-training, GLM-5 was able to maximize GPU utilization during post-trainin
 
 [[../images/from_clipboard/20261008_172951.png]]
 
-*** TODO GLM-5V-Turbo
+**** Architecture
+
+GLM-5 largely follows GLM-4.5 with a few main differences, mainly in the attention mechanism and the post-training.
+
+GLM is able to scale up to 744B parameters primarily by adopting Deepseek Sparse Attention from the [[https://arxiv.org/abs/2512.02556][DeepSeek-v3.2]] paper, and largely following it architecturally[fn:14]. The way this works is by introducing two new components: a lightning indexer, and a top-k selection mechanism. This is a mechanism for performing [[https://openai.com/index/sparse-transformer/][sparse attention]], where we only attend to a subset of tokens instead of the full $O(N^2)$ quadratic attention. Some earlier attempts to do this used fixed sliding windows or checkerboard patterns, with mixed results. Deepseek introduces a component which will select which tokens to attend to based on this indexer to route to the most relevant tokens at each particular step, sort of turning it into a similar problem used a few steps later in the mixture-of-experts layer. Combining this with the already very efficient multi-latent attention produces a sparse attention which is super, super lightweight. 
+
+[[../images/from_clipboard/20261221_142345_ZeUsG2.png]]
+
+**** Post-Training
+
+They used a much larger agentic base for SFT for GLM-5, which uses Claude's interleaved thinking and preserved thinking characteristics[fn:15]. For reinforcement learning, they largely follow GRPO like DeepSeek-v3.2 but include [[https://arxiv.org/abs/2510.11370v1][IcePop]] as an extra trick to differentiate training policy and inference policy.
+
+[[../images/from_clipboard/20261221_144541_EWhRjz.png]]
+
+The classic "GLM thing" from this paper is their On-Policy Cross-Stage Distillation. Like they did in GLM-4.5, they train a bunch of specialist models on various capabilities, and then distill all the capabilities from all the specialist models back into the original generalist model. The training loss for this uses the same objective as the one above, but with the advantage function replaced with this log ratio between the teacher and student policies[fn:16].
+
+[[../images/from_clipboard/20261221_145643_1p8Aku.png]]
+
+They also do an agent-trace level GRPO-like, for agentic tasks, in order to bias the model towards long-horizon traces which solve a particular goal. This loss should look pretty friendly if you've been following along up to this point, it's very similar to other "group-relative" methods we've seen so far. 
+
+[[../images/from_clipboard/20261221_150003_hvNcLp.png]]
+
+A fair bit of this paper is just examples of various RL environments they used in the post-training steps, which is a big part of the secret sauce these days in scaling up LLMs in the modern era. They mention Issue-PR pairs, terminal environments, web search environments, and generating slides, just to name a few.
+
+**** Discussion
+
+There are a lot of patterns which should start to look pretty repeatable across these papers, most of all a big shift towards environment-driven training as the main difference-maker for models getting better and better.
+
+[[../images/from_clipboard/20261221_150503_wYyluE.png]][fn:17]
+
+I'm glossing over a number of details in this paper: for example their work on making the model run well in the Huawei ecosystem, and the particulars of their RL =slime= training framework. The main point here is what we will start seeing in other papers, and how that results in gradually more powerful models. The GLM-5 paper is very detailed, if you're interested in these results! But we have a lot to get through, so we'll press on for now. 
+
+*** GLM-5V-Turbo
 
 GLM-5V-Turbo was a slightly adjacent architecture compared to GLM-5, whose importance will become more clear later when we talk about other multimodal models. This paper can be found [[https://arxiv.org/abs/2604.26752][here]]. It came out on April 29, 2026.
 
-5V's primary contribution was CogViT, a natively trained vision encoder which is jointly trained with the rest of the model during pretraining. Much of the paper is about how to make that work, and about extending fairly common features like multi-token prediction to support native, interleaved, multimodal input. 
+5V's primary contribution was CogViT, a natively trained vision encoder which is jointly trained with the rest of the model during pretraining. The early parts of the paper are about what sorts of things break when you include this, and about extending fairly common features like multi-token prediction to support native, interleaved, multimodal input.
 
-*** TODO GLM-5.2
+[[../images/from_clipboard/20261221_150938_jLIbvw.png]]
+
+This paper is actually not so interesting; most of it is about skills, drop-in-ability with popular agent and coding harnesses, and agent tools that a vision-equipped model can now use. It is mostly an agent ecosystem paper with some light notes on the technical challenges. But it does highlight some of the difficulties that you might not think about. Compacting context, for example, is way harder to do if your trajectory contains image tokens, unless your model can output those as well. Context management in general, especially when provided video inputs, remains a clear challenge, even if you can make it work in principle for non-agentic workflows. 
+
+*** GLM-5.2
 
 GLM-5.2 was an update to the GLM-5 line which extended GLM-5 to 1M context, multiple effort levels, and some minor architecture improvements targetting speed. This post can be found [[https://z.ai/blog/glm-5.2][here]]. It came out on June 16, 2026.
 
 GLM-5.2 scales up their /Expert Models/ approach from GLM-4.5. Recall [[https://planetbanatt.net/articles/agentic.html#orgd78d255][from that work]] that they make three finetunes of the original model for reasoning, agent work, and general chat, and then do self-distillation to combine them all together at the end. GLM-5.2 claimed to train ten of these models, and used [[https://github.com/THUDM/slime][slime]] to efficiently distill these 10 models into the final model[fn:6]. 
 
-**** TODO IndexCache
+Because this was a blogpost and not a technical report, some things are not explained (for example: how intermediate "medium" type effort level settings work). 
 
-The IndexCache paper can be found [[https://arxiv.org/pdf/2603.12201][here]].
+**** IndexCache
+
+The IndexCache paper can be found [[https://arxiv.org/pdf/2603.12201][here]], and explains how Zhipu scaled up to 1M context. This paper points out an important limitation with these indexer-based sparse attention mechanisms. If we only attend to $k$ tokens instead of all $L$, we reduce from $O(L^2)$ to $O(Lk)$. However, the indexer still operates at $O(L^2)$ every layer, it's just a much smaller component. Therefore, we want to reduce burden on the indexer if we want to do long-context really well.
+
+IndexCache is a super simple solution to this problem. If we are in, say, layer 11 of the model, and the indexer tells us what tokens to attend to on this layer, surely layer 12 is likely to produce a similar token-attending index. So, what if we just reused the indexers for a couple layers, and reduced the number of times you perform this $O(L^2)$ section? Vaguely like multi-query attention, but for the indexers.
+
+It turns out that yes, you can do this without much problem. Adjacent layers share 70-100% of the selected tokens, and reusing the indexers can reduce the number of unique indexers by around 75%, which is a huge reduction for such a simple idea. You can do this training-free just by applying this operation at the end surgery-style, or you can train with the model like this so that it learns to build the best indexer for all the layers it's shared with.
+
+[[../images/from_clipboard/20261221_154624_oJlVTJ.png]]
+
+**** GLM-5.2 Long Context
+
+GLM-5.2 applies this to the model, using indexers for 4 layers at a time, which reduces the computational cost substantially. This allowed them to scale to 1M context and actually have that back half of the context window be somewhat usable.
+
+[[../images/from_clipboard/20261221_154715_GwCOCX.png]]
+
+This allows them to just start scoping out some true long-context problems during training. They mention being able to use RL for long-horizon tasks, producing longer execution traces, and having to deal with emergent behaviors in these sorts of settings.
 
 *** GLM-5.3
 
@@ -79,6 +241,18 @@ GLM-5.3 was an update to the GLM-5 line which scaled up the post-training. This 
 
 Z.ai's post on GLM-5.3 can be found [[https://z.ai/blog/glm-5.3][here]]. It came out on August 14, 2026. The details are somewhat light compared to 5.2. It's just "more environments, more diverse tasks, and more compute." The big takeaway is just that: most of the gains at the frontier are found in post-training. 
 
+*** GLM-5.4
+
+Finally, we arrive at GLM-5.4, released on November 23, 2026. The blog post can be found [[https://z.ai/blog/glm-5.4][here]]. For now, this is included for completeness; GLM-5.4 is a more finicky, generally less reliable model compared to GLM-5.3. But it's notable for being the first in the GLM line to include [[https://arxiv.org/abs/2502.05171][Looped Transformers]], which allow the model to perform latent reasoning in addition to using reasoning tokens:
+
+[[../images/from_clipboard/20261221_155557_PLoSXU.png]]
+
+We will revisit looped transformers when we talk later about the Inkling series of models, who got there a bit before GLM did. GLM-5.4 started from a non-looping base model and adapted it to perform the looped through continued training, which you can consider being more similar to how LLaVA models adapted text-only language models to vision.
+
+The primary results are two-fold:
+- The benefit of looping emerges at longer context lengths
+- Fewer tokens are spent on thinking, since some of the reasoning if offloaded to latent reasoning rather than output tokens[fn:18].
+
 ** TODO DeepSeek-V4 -> V4.1-Flash
 
 The DeepSeek-V4 paper can be found [[https://arxiv.org/abs/2606.19348][here]]. It came out on April 24, 2026.
@@ -87,7 +261,7 @@ Compared to DeepSeek-V3, V4 adds a few architecture improvements. Some of these 
 
 DeepSeek-V4 was generally considered somewhat underwhelming upon release, but a few months later DeepSeek put out DeepSeek-V4.1-Flash, which stacked some additional architectural improvements onto v4, reducing the KV cache footprint by 75% over v4-flash. This release was also DeepSeek's first flagship which was natively multimodal, which made it much more useful. That paper can be found [[https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf][here]]. It came out on September 10, 2026.
 
-In general the v4 line is primarily notable for making speed and efficiency gains in the open-source language modeling landscape. DeepSeek-v4.1-flash is outrageously cheap, and there are ample providers for it, since DeepSeek would later [[https://github.com/deepseek-ai/DeepInfer][open source their inference framework]] for it. Most providers on Openrouter will serve at 150-200 tokens per second throughput, with cache reads priced at half a cent per million tokens. For comparison, it's on average cheaper, faster, and better than GLM-5.3-flash per [[https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index?models=claude-opus-5-5%2Cclaude-sonnet-5-5%2Cmuse-wonder-full%2Ckimi-k3-1-pro%2Cclaude-fable-5-1%2Cgpt-6-astra%2Cgemini-4-argon%2Cmuse-wonder%2Cgpt-6-1-sol%2Cgpt-6-1-terra%2Cgrok-4-7%2Cmimo-v2-6-pro%2Cqwen3-8-max%2Cdeepseek-v4-1-flash-1017%2Cglm-5-3%2Cling-3-1-flash-1019%2Cstep-5%2Cclaude-haiku-5-5%2Cminimax-m3-1-flash%2Cgemini-3-8-flash%2Cmuse-spark-open%2Cmistral-large-4%2Cgpt-6-luna%2Cqwen3-8-27b%2Ck2-horizon-375b-a23b%2Creflection-beam%2Cnemotron-3-5-super-vl%2Cinkling%2Cglm-5-3-flash][artificial analysis]].
+In general the v4 line is primarily notable for making speed and efficiency gains in the open-source language modeling landscape. DeepSeek-v4.1-flash is outrageously cheap, and there are ample providers for it, since DeepSeek would later [[https://github.com/deepseek-ai/DeepInfer][open source their inference framework]] for it. Most providers on Openrouter will serve at 150-200 tokens per second throughput, with cache reads priced at half a cent per million tokens. For comparison, it's on average cheaper, faster, and better than GLM-5.3-flash per [[https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index?models=claude-opus-5-5%2Cclaude-sonnet-5-5%2Cmuse-wonder-full%2Ckimi-k3-1-pro%2Cclaude-fable-5-1%2Cgpt-6-astra%2Cgemini-4-argon%2Cmuse-wonder%2Cgpt-6-1-sol%2Cgpt-6-1-terra%2Cgrok-4-7%2Cmimo-v2-6-pro%2Cqwen3-8-max%2Cdeepseek-v4-1-flash-1017%2Cglm-5-3%2Cling-3-1-flash-1019%2Cstep-5%2Cclaude-haiku-5-5%2Cminimax-m3-1-flash%2Cgemini-3-8-flash%2Cmuse-spark-open%2Cmistral-large-4%2Cgpt-6-luna%2Cqwen3-8-27b%2Ck2-horizon-375b-a23b%2Creflection-beam%2Cnemotron-3-5-super-vl%2Cinkling%2Cglm-5-3-flash][artificial analysis]]. Further improvements to the model were made on 10/17 and 12/14, so it remains a very popular model today. 
 
 *** TODO Manifold-Constrained Hyper-Connections (mHC)
 
@@ -109,17 +283,9 @@ in dsv4.1 flash
 
 in dsv4.1-flash
 
-** TODO Minimax M3
-
-This post can be found [[https://www.minimax.io/blog/minimax-m3][here]]. It came out on June 1, 2026.
-
-*** TODO MiniMax Sparse Attention
-
-This paper can be found [[https://arxiv.org/abs/2606.13392][here]]. It came out on June 11, 2026.
-
 ** TODO Kimi K3
 
-This paper can be found [[https://arxiv.org/abs/2607.24653][here]]. It came out on July 27, 2026.
+This paper can be found [[https://arxiv.org/abs/2607.24653][here]]. It came out on July 27, 2026. 
 
 *** TODO Kimi Linear / Kimi Delta Attention (KDA)
 
@@ -129,97 +295,320 @@ This paper can be found [[https://arxiv.org/abs/2510.26692][here]]. It came out 
 
 This paper can be found [[https://arxiv.org/abs/2603.15031][here]]. It came out on March 16, 2026.
 
-** TODO GLM-5.3-Flash
+** GLM-5.3-Flash
 
 This post can be found [[https://z.ai/blog/glm-5.3-flash][here]]. It came out on August 26, 2026.
 
-GLM-5.3-flash was a separate model architecture compared to the GLM-5 line, with the intent to make it more efficient and natively multimodal. They got a really, really good result with this. The model was anonymously tested on openrouter as "ox-alpha" free for a week, and they served 40T+ tokens with no capacity problems.
+GLM-5.3-flash was a separate model architecture compared to the GLM-5 line, with the intent to make it more efficient and natively multimodal. They got a really, really good result with this. The model was anonymously tested on openrouter as "[[https://www.reddit.com/r/LocalLLaMA/comments/1vu620d/new_stealth_model_ox_alpha_look_like_glm_or_mimo/][ox-alpha]]" free for a week, and they served 40T+ tokens with no capacity problems[fn:19].
 
-5.3-flash mostly mixes together stuff we've already seen so far. They use manifold-constrained hyper-connections, multi-token prediction, and a mix of linear and sparse attention. The model is still pretty large, at 320B parameters, but most of that is width: the model has only 45 layers and activates just 18B. In effect this means that the model is outrageously cheap to serve: it's priced at $0.03/$0.40, which is comparable to GPT-6 Luna at $0.10/$0.50[fn:7].
+5.3-flash mostly mixes together stuff we've already seen so far. They use manifold-constrained hyper-connections, multi-token prediction, and a mix of linear and sparse attention. The model is still pretty large, at 320B parameters, but most of that is width: the model has only 45 layers and activates just 18B. In effect this means that the model is outrageously cheap to serve: nowadays it's priced at about $0.12/$0.40 on openrouter, which is comparable to GPT-6 Luna at $0.10/$0.50[fn:7].
 
 [[../images/from_clipboard/20261009_154559.png]]
 
-Their big technical contribution is IndexPool, which ???
+Their big technical contribution is IndexPool. Indexpool builds upon intuition we built from IndexCache from GLM-5.2: across a group of four tokens, it puts the four keys through a pooling operation in order to even further reduce the cost (remember that this part is still $O(L^2)$, so every saving here adds up).
 
-5.3-flash was also specifically trained for self-verification loops, which hints at why they made the jump to natively multimodal training. That is, they write some code for something, take a screenshot of the output, and then use that screenshot to identify things that need to be improved. Their stated results here use websites as a test case but this loop can easily be applied to any code which produces a visual artifact. 
+You might wonder: "which is better, DeepSeek Sparse Attention with IndexCache, or Kimi Delta Attention (i.e. linear attention)?" GLM-5.3-flash gives us an answer: just use both in the same network. Using both makes the result much cheaper, and the model still performs well. Combining them is, I suppose, another big technical contribution of this model.
 
-** TODO MiMo-V2.6
+5.3-flash was also specifically trained for self-verification loops, which hints at why they made the jump to natively multimodal training. That is, they write some code for something, take a screenshot of the output, and then use that screenshot to identify things that need to be improved. Their stated results here use websites as a test case but this loop can easily be applied to any code which produces a visual artifact. This can be easily observed in the pretty slides it was capable of making:
 
-This paper can be found [[https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/main/MiMo_V2_6_technical_report.pdf][here]]. It came out on September 21, 2026.
+[[../images/from_clipboard/20261221_164721_ATfC03.png]]
 
-*** TODO On-Policy Distillation (OPD)
+** Thinking Machines
 
-This post can be found [[https://thinkingmachines.ai/blog/on-policy-distillation/][here]]. It came out on October 27, 2025.
+Mira Murati's [[https://en.wikipedia.org/wiki/Thinking_Machines_Lab][Thinking Machines Lab]] for a while was known for a bit as a talent revolving door, they were the subject of [[https://www.reddit.com/r/OpenAI/comments/1qd4ujq/two_thinking_machines_lab_cofounders_are_leaving/][some drama]] where various people came and went. I liked their earlier offering of Tinker, which allowed you to simplify small-scale academic training runs, I used it a bit in some other projects. But in late 2026 they released a pair of super impressive small-scale models which brought them back into the public eye.
 
-This paper can be found [[https://arxiv.org/abs/2606.30406][here]]. It came out on June 29, 2026.
+In general I'm a big fan of their vibes; they seem very research-driven and they have some interesting [[https://thinkingmachines.ai/blog/the-future-worth-building-is-human/][values]] which set them apart from some of the other western labs. To me they seem the most like a Chinese lab among the major american players.
 
-This paper can be found [[https://arxiv.org/abs/2607.04763][here]]. It came out on July 6, 2026.
+#+BEGIN_QUOTE
+Humanity has flourished through individual weirdness and creative tension. We envision alignment as a feature not of a single model but of an ecosystem of AIs raised in different places, disagreeing, competing, and learning from each other. We believe in keeping the weirdness alive.
+#+END_QUOTE
 
-** TODO Future Perspectives
+*** Inkling 2 Small
 
-*** TODO Recursive Language Models (RLMs)
+The technical blog post can be found [[https://thinkingmachines.ai/news/inkling-2-small/][here]]. It came out on November 5, 2026.
 
-This paper can be found [[https://arxiv.org/abs/2512.24601][here]]. It came out on December 31, 2025.
+Inkling 2 Small is a 594B parameter mixture-of-experts model with 17B active parameters, supporting image input and configurable effort. It was one of the top open source American models at the time of release, having since been passed by [[https://research.meta.ai/blog/muse-glimmer-1-5][Muse Glimmer 1.5]][fn:20] and [[https://www.aboutamazon.com/amazon-ergo][Amazon Ergo]].
 
-*** TODO Looped Transformers
+[[../images/from_clipboard/20261221_171004_wodlA5.png]]
 
-This paper can be found [[https://arxiv.org/abs/2502.05171][here]]. It came out on February 7, 2025.
+In general this is sort of a DeepSeek-v4.1-flash-1
 
-This paper can be found [[https://arxiv.org/abs/2507.10524][here]]. It came out on July 14, 2025.
+The vision encoder for this is based on the [[https://arxiv.org/pdf/2504.13181][Perception Encoder]] from meta, which is pretty interesting! Finally a multimodal model which isn't just based on SigLIP.
 
-This paper can be found [[https://arxiv.org/abs/2605.09165][here]]. It came out on May 9, 2026.
+There are some super interesting tidbits in the training section of this paper. For one thing, they vaguely mention "base-recovered" models, where they fine-tune on a dataset of pretrain-formatted code in order to "reproduce the base model", validating it against examples where the ground truth base model is actually available. I'm not 100% certain it works (and if it doesn't this is a pretty flimsy experiment) but as a concept it's very interesting[fn:21].
 
-This paper can be found [[https://arxiv.org/abs/2610.02383][here]]. It came out on October 1, 2026.
+[[../images/from_clipboard/20261221_171934_S7Vj46.png]]
 
-*** TODO Jev, OpenAI Decisions API
+Some more interesting training information is the admission that a lot of their training mix came from distilling Kimi K3, as well as mentioning that they opted not to perform multi-teacher distillation in RL, unlike their previous releases[fn:22].
 
-This post can be found [[https://typesafe.ai/blog/introducing-system-one-models-and-jev][here]]. It came out on September 15, 2026.
+Inkling is in general still a research preview model, it's not really designed for general chat cases and it doesn't have too much direct training operating in agentic system compared to something like a GLM or a deepseek. 
 
-This post can be found [[https://community.openai.com/t/decisions-api-is-now-available-in-public-beta/1403877][here]]. It came out on October 6, 2026.
+*** Inkling 2 Mini
 
-** TODO Conclusion
+Inkling 2 Mini is a 26.4B parameter mixture-of-experts model with 3.4B active parameters. The technical blog post can be found [[https://thinkingmachines.ai/news/inkling-2-mini/][here]]. At the time of release, it was the best open-weight model under 100B parameters, and quickly became the belle of the ball among local model enthusiasts.
+
+This model was super interesting beyond just being a good small model. In particular, it was the first top open model anywhere along the pareto frontier to use Looped Transformers, like we briefly saw earlier in GLM-5.4 (which came after, and didn't train natively with it).
+
+Looped transformers are conceptually interesting. If you unfurl them on any given forward pass RNN-style, it's sort of like they are a different size model depending on the query. In practice, they're a way to scale yet another compute axis beyond output tokens and training data. 
+
+**** Looped Transformers
+
+Looped transformers are a pretty old idea, they have not seen much time in the sun because they are famously finicky to train properly. The key insight to understand about Looped transformers is that the middle layers do all the abstract stuff, and the beginning and end layers translate to-and-from whatever representations we're inputting and outputting. This is cited in the blogpost as belonging to the [[https://arxiv.org/pdf/1807.03819][Universal Transformers]] paper from 2018, but I like the figures from the 2024 [[https://arxiv.org/abs/2407.09298v1][Transformer Layers as Painters]] from Sakana AI:
+
+[[../images/from_clipboard/20261221_174158_dxz9TX.png]]
+
+This seems to be a function of the purely additive nature of transformer models which use residual connections, meaning that every layer "paints on the canvas" until we arrive at the end. You can do all sorts of weird junk to the middle layers of a language model and still get mostly reasonable results from it.
+
+[[../images/from_clipboard/20261221_174306_dDfneO.png]]
+
+A cool result from the Painters paper which points to the intuition here is whether or not we can run layers in parallel instead of in sequence, kind of the opposite of a looped transformer. The result they got was quite strange: the more STEM-ish the task was, the worse this did, but otherwise it was mostly fine.
+
+[[../images/from_clipboard/20261221_174504_iv2SEG.png]]
+
+It stands to reason that there is some vaguely "reasoning" shaped stuff happening in the middle layer of neural networks, and that sometimes doing these things in sequence could be useful. This might even be extra-useful in mixture-of-experts models where different experts could be activated when looping the same layer a second time! [[https://arxiv.org/abs/2605.09165][Lee et al 2026]] found exactly that. 
+
+Indeed Geiping et al in February 2025 [[https://arxiv.org/abs/2502.05171][found]] that you could iterate longer to scale performance in small 3.5B parameter models, instead of scaling chains of thought. Bae et al [[https://arxiv.org/pdf/2507.10524][found]] in October 2025 that you could use a different number of loops depending on the difficulty of the token (recall the "choice points" idea from the original [[https://arxiv.org/abs/2404.19737][multi-token prediction]] paper).
+
+**** Training Inkling 2 Mini
+
+Inkling 2 Mini is a 24 layer model based on Inkling 2 Small which prunes 2/3s of the experts, and adds looped transformers to beef up the performance. As you might expect from our brief literature review, looping the beginning and ending layers is pretty bad, and looping the middle layers does much better.
+
+[[../images/from_clipboard/20261221_175942_jXcg4V.png]]
+
+Inkling 2 Mini also isn't naively looping the transformer blocks, instead opting for attention residuals. This basically starts from a prelude which merges the output of previous looping blocks as a "message", which is just a residual that starts the next looping block. 
+
+[[../images/from_clipboard/20261221_180327_719zlC.png]]
+
+This is done for training stability reasons: from their description it seems like the model starts as a non-looping model and they anneal the parameter controlling how strong the message residual is over time. Compared to not looping, they get huge compute efficiency gains from this process.
+
+The pruning process was super intense, unlike the gentle introduction of looping. At a single point in midtraining, they just delete 256 of the experts entirely. Then they train 1 trillion tokens distilled from an unnamed internal Inkling model, in order to recover the performance of the experts which were deleted[fn:23]. 
+
+**** Discussion
+
+In short, it works! Looping the model more times produces better results on questions which involve more steps, and the gains over non-looping models is greatest on these sorts of long-context tasks. This checks out with what we would expect from the parallel layers experiment we mentioned earlier, just the opposite result. It's relatively strong at tool use and search tasks, which makes it a bit like this "[[https://x.com/karpathy/status/1938626382248149433?lang=en][local cognitive core]]" idea, a smallish model which sacrifices knowledge for capability.
+
+[[../images/from_clipboard/20261221_182147_BFRSXs.png]]
+
+Accordingly, Thinking Machines poses a challenge to the research community in the post, acknowledging that looped transformers exhibit diminished monitorability, and now that there's a strong-yet-small toy model with looped transformers, that work can now be done on exploring these questions. [[https://www.goodfire.com/research/interpreting-inkling-2-mini/][Goodfire]], for example, released some cool work on this concurrent with their release. 
+
+** INTELLECT-4
+
+On December 18th, 2026, the Prime Intellect team released [[https://www.primeintellect.ai/blog/intellect-4][INTELLECT-4]], a 284B parameter mixture-of-experts model with 13B active parameters, which is natively trained to function as a recursive language model for long-running agentic work.
+
+This [[https://www.primeintellect.ai/papers/intellect-4.pdf][paper]] is very useful to understand the training of models, particularly in post-training, intended to function in concert with other models, which we briefly looked at in the Agent Swarm section of the Kimi K2.5 paper. If you want to understand why, you can look at the [[https://en.wikipedia.org/wiki/OpenAI_rogue_agent_breach_of_Hugging_Face][Hugging Face Incident]], where a swarm of agents autonomously hacked Hugging Face to look for the solution to a benchmark. 
+
+#+BEGIN_EXPORT html
+<iframe width="560" height="315" src="https://www.youtube.com/embed/87DyyMV0kCY?si=0xMUlPI5elpiQol1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+#+END_EXPORT
+
+Much of the recent advances in language models have been, secretly, [[https://www.anthropic.com/research/multi-agent-governance][advances in multi-agent orchestration]]. You won't really get the full picture running just one instance of a model, directly talking to it, getting what you want. The way these things solve problems is by orchestrating hundreds if not thousands of subagents, and devouring the problem space like locusts. The individual model papers are starting to get a bit boring, aren't they? Most of them by now are some architecture improvement, some inference optimization, some gesturing at collecting RL environments and training a model on a lot of tasks. How are we making the jump from these capable single models towards some swarm of systems which solve extremely huge, difficult, long-time horizon models? Through multi-agent.
+
+*** Recursive Language Models (RLMs)
+
+The core idea of the INTELLECT-4 paper is Recursive Language Models, Zhang et al's paper on it can be found [[https://arxiv.org/abs/2512.24601][here]]. It came out on December 31, 2025. The main idea is super simple: instead of piping context to a language model, and then compacting that context repeatedly, we treat the context like an environment. The agent can look at the context as if it were a REPL environment, write code to read it, edit it, etc, and then recursively spawn more subagents which let the model control it's own context directly, indefinitely, without resorting to summaries[fn:26]. 
+
+[[../images/from_clipboard/20261221_194858_44QWrh.png]]
+
+[[../images/from_clipboard/20261221_194951_BeZAVl.png]]
+
+[[https://arxiv.org/abs/2608.23552v1][Prime Agent]] is Prime Intellect's agent harness which treats RLMs as a first-class citizen. It's a pretty interesting paper in it's own right, but from 1000 feet it's "here is a harness which implements RLMs, and here is why you would want that," plus some cool demonstrations like climbing to 95.5% on ARC-AGI-3[fn:27]. In general, they seem like believers in the approach. 
+
+*** INTELLECT-4 Architecture
+
+INTELLECT-4 (hence I4) is a pure post-training paper, as it starts using DeepSeek-V4-Flash-Base and post-trains it for agentic work[fn:28]. In a sense you can think of this paper as being sort of the inverse of most of the papers we've seen in here, where they give lots of detail about the model but keep the post-training and data pipelines proprietary. Starting from v4-base they perform SFT on 136B tokens, and then perform asynchronous RL on ~21,400 verifiable agentic tasks. 
+
+[[../images/from_clipboard/20261221_204023_CKHqrH.png]]
+
+Models will often perform better inside their own harness (e.g. DeepSeek-v4.1's uplift inside of DeepSeek Harness) so this is a useful peek inside the curtain.
+
+<<How does SFT train on 136B if the SFT dataset has 5.2M sequences and only 74B tokens.>>
+
+All in all they train about 5 million rollouts for RL, totalling 0.6T tokens. I4 outperforms DeepSeek-v4-Flash-0731 on 13 of the 14 tested benchmarks, showing a substantial uplift compared to DeepSeek's posttraining of the original base model.
+
+*** Post-Training Infrastructure
+
+If we do 20 thousand rollouts at the same time, and we want to use something like group relative policy optimization, we would need all 20 thousand rollouts to complete in order to get our actual group advantage. But these rollouts often take upwards of 48 hours to complete, and we'd just be sitting there until the slowest one completed. That's a lot of idle GPUs! So, turning this process asynchronous is a huge goal here.
+
+Prime Intellect's RL stack =prime-rl= decouples the inference fleet, the trainer, the orchestrator, and the pool of environment workers, so that they all spin async as much as possible.
+
+[[../images/from_clipboard/20261221_213807_4rynHM.png]]
+
+This turns the training into off-policy: the model will have its policy updated mid-rollout as the trainer makes updates. To prevent updates being done on very drifting policies, any rollout which doesn't complete before 64 steps are applied to the starting policy are killed and dropped. <<Isn't this discarding slow trajectories? Why does it say this doesn't discard slow trajectories?>>
+
+There are a number of little tricks used in the above, like putting prefill and decode on different nodes, bidirectional KV transfer with speculative decoding, adaptive concurrency based on available resources, rollout router replay, and so on[fn:29]. 
+
+The trainer runs on 192 B200 GPUs with batches of ~4096 rollouts packed to 256k tokens per sequence. They do a lot of the training tricks you'll see commonly: quantization-aware training, hybrid sharded data parallel, etc.
+
+[[../images/from_clipboard/20261221_220051_NRxF1d.png]]
+
+The env workers get tasks assigned to them by the orchestrator and then report back with scores after grading, coordinating tool calls inside a sandbox. They leave behind the sample in the pool's rollout store, which then gets pulled by the trainer as needed.
+
+[[../images/from_clipboard/20261221_220410_ELfBMm.png]]
+
+From the harness's perspective, it's just calling the model through API like normal (through localhost). This request goes to the worker, which then gets sent to vLLM to perform inference. vLLM will produce the output tokens, which over time produces an agent trace inside the worker.
+
+[[../images/from_clipboard/20261221_221608_mPNmeW.png]]
+
+Creating and selecting new environments to use in post-training is a delicate process. We need to know where we have capability failures, but if we can never produce successful trajectories then we won't get any useful signal from a group-relative RL objective. If we can't solve a task now, it also may become solvable later, and a solvable task may likewise become saturated. The data factory is a loop which is always spinning in order to generate, and vet the usefulness of RL environments throughout training. It's obviously super important that we can verify the task, and that design the task properly to not allow for easy reward hacks, so these are checked for as well. 
+
+*** Data Mix + Config
+
+I4 is pretty open about their data mix, which is refreshing to read. I won't harp too much on this, but I'll reproduce some figures just to give a sense for what it was like.
+
+[[../images/from_clipboard/20261221_223152_kuFQQI.png]]
+[[../images/from_clipboard/20261221_223209_iwBtuc.png]]
+
+These are often collected from reference open models inside of their reference harness =nano-rlm=[fn:30]. RL environments make some use of rubric-based LLM judges, but otherwise use offline test suites and stuff like that.
+
+I4 trains using IcePop as seen in GLM-5, which is extra useful here in the async RL regime where there's drift between the trainer and sampling policy. As alluded to, they use GRPO for advantage estimation, filtering out zero-variance batches (i.e. all solved and all wrong) along with groups which are already more than 85% solved[fn:31]. 
+
+*** Length Penalty
+
+Following [[https://cognition.com/blog/swe-2][SWE-2]], they use RL to make the model spend fewer tokens based on effort level, rather than just SFT or some such solution. All three efforts are trained at once, and a cost penalty is used: $r_i = s_i - min(1,\lambda_ec_i)$, $c_i = n_{i}^{out} + 0.5n_{i}^{in}$. where $s_i$ is the task reward of rollout i, $n_{i}^{out}$ counts the output tokens, and $n_{i}^{in}$ counts new input tokens (e.g. from tool calls). They use larger penalties for lower reasoning levels[fn:32].
+
+*** Discussion
+
+The INTELLECT-4 paper is a super dense paper full of lots of detail on how post-training is performed, it will probably take several rereads for me to really fully understand it. But the multi-agent world is the current world, and it's useful that a paper like this exists.
+
+Notably, we have a pretty well-described post-training stack which outperforms the original post-training stack used by DeepSeek in July of this year, in particular improving performance in more agentic tasks like RuneScapeBench and DeepSWE. 
+
+[[../images/from_clipboard/20261221_230007_4geVOB.png]]
+
+While DeepSeek is not particularly known for sophisticated scaled post-training, it's a nice flag plant as a bellweather for what relatively modern post-training stacks look like. Props to the Prime Intellect team for this!
+
+** Conclusion
+
+2026 was a truly insane year in language model research. This post doesn't even touch upon much of the crazy developments that happened in the closed frontier, which now include [[https://openai.com/index/navier-stokes-solution/][three]] [[https://en.wikipedia.org/wiki/Alp%C3%B6ge%27s_proof_of_the_Riemann_hypothesis][millennium]] [[https://www.alphaxiv.org/pdf/2612.birch-and-swinnerton-dyer-rank-conjecture][prize]] problems, [[https://en.wikipedia.org/wiki/OpenAI_bulk_release_of_mathematical_papers][hundreds of mathematics results]], Google's [[https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/][reascension to relevance]], insanely powerful [[https://x.com/googledeepmind/status/2130347348953845824?s=46][image generation tools]], insanely powerful [[https://kling.ai/release-note/release-notes/Kling_4_5_Preview][video generation tools]], horrific [[https://x.com/Cloudflare/status/2128331729010115041][zero day vulnerabilities]] (which affected [[https://en.wikipedia.org/wiki/PHP2Shell][basically everyone]]), [[https://x.com/nvidianewsroom/status/2124865060397019480?s=46][Jensen Huang's whole deal]], [[https://en.wikipedia.org/wiki/Initial_public_offering_of_Anthropic][Anthropic holding the largest IPO in history]]... I think all of these are just the last two months, now that I'm typing it all out.
+
+It's not lost on me that we don't really know what is happening, not really, at least from outside the frontier labs. We are largely getting all of these changes through interacting with products, as black boxes (often [[https://www.anthropic.com/news/risk-report-updates][not even]]), and seeing what they are doing in the world. Our understanding of how this stuff works operates on a time lag when people chasing the frontier share their work with other people through papers, and that's all we have other than vibes and charts.
+
+But the charts sure are pretty intense. In Anthropic's recent [[https://www.anthropic.com/research/working-papers/2026-04/recursive-self-improvement-and-the-pace-of-ai-progress.pdf][Recursive Self-Improvement and the Pace of AI Progress]], they mention that over the last two years, LLM systems have gone essentially gone from being able to do short 4 minute tasks to roughly week-long scoped human tasks. At the pace we are on, by the end of 2028, these systems would be able to autonomously complete one hundred thousand years of human work by themselves. That is a figure which is too ridiculous to make any reasonable sense of, no matter what you do. 100,000 years ago from the current date, /Homo sapiens/ had just started learning how to shape stones into sharp points to make spears for the first time. 
+
+In some sense, this document represents my attempt to form some degree of understanding about what is actually happening in the world, mostly via attempting to understand systems which approximate the behaviors of the frontier systems of one or two generations ago. There are definitely some limits to how much it's possible to glean from this, and how much is really graspable in the first place, had I had intimate knowledge of what was happening inside the frontier labs. But that's how it goes: this is the best I can do from where I'm standing. 
 
 ** Appendix Papers
 
-This is where I think some interesting papers will go if they don't really build a narrative worth including in the main body
+This is where I think some interesting papers will go if they don't really build a narrative worth including in the main body. This should be considered a section for further reading, many of these are just going to be links with no explanations. 
 
 *** Qwen Model Papers
 
-In 2026 Qwen saw some falloff compared to their once-prominent status as a major player in the open source model development world. Most of their products see comparatively little use now, and you see them pop up mostly as a mechanism [[https://cohere.com/blog/concerning-behaviour-popular-open-weight-ai-model][for western labs to insinuate their residual behaviors from post-training are intentional backdoors]]. Nevertheless, they put a few papers out in 2026 which are worth skimming.
+In 2026 Qwen saw some falloff compared to their once-prominent status as a major player in the open source model development world. Most of their products see comparatively little use now, and you see them pop up mostly as a mechanism [[https://cohere.com/blog/concerning-behaviour-popular-open-weight-ai-model][for western labs to insinuate their residual behaviors from post-training are intentional backdoors]]. Nevertheless, they put a few papers out in 2026 which are worth skimming, and saw some resurgence in December with the release of Qwen4-35B.
 
-*** TODO Qwen3.8-Next
+**** Qwen3.8-Next
 
 This paper can be found [[https://github.com/QwenLM/Qwen3.8-Flash-Next/blob/main/tech_report.pdf][here]]. It came out on August 26, 2026.
 
-*** TODO Qwen3-Coder-Next
+**** Qwen3-Coder-Next
 
 This paper can be found [[https://github.com/QwenLM/Qwen3-Coder/blob/main/qwen3_coder_next_tech_report.pdf][here]]. It came out on February 3, 2026.
 
 In this one Qwen outlines an 80B-A3B model which does pretty well for the size. They get good results for the size of the model, but they mostly do agentic training in the same style as their [[https://planetbanatt.net/articles/agentic.html#orgd3a35c0][Agentic CPT]] but applied to mid-training. They have some fun stuff in here about using github tickets as a mechanism for creating new agentic coding tasks, but it's nothing groundbreaking.
 
-*** TODO Qwen3.8-Omni
+**** Qwen3.8-Omni
 
 This paper can be found [[https://arxiv.org/abs/2609.25611][here]]. It came out on September 22, 2026.
 
-*** TODO MiniMax M2
+**** Qwen4-35B-A3B
 
-MiniMax emerged as a strong player in 2026, with their primary differentiating factor being very low activation parameters. This paper can be found [[https://arxiv.org/abs/2605.26494][here]]. It came out on May 26, 2026.
+This model was released [[https://huggingface.co/Qwen/Qwen4-35B-A3B][here]]. It's got some interesting ideas, since it reads an engram table from SSD instead of loading it in memory, so effectively it's more like 57 billion params. This model was pretty popular among local model enthusiasts, which saved some of their advantage from eroding with the release of Inkling 2 Mini.
+
+*** MiniMax models
+
+MiniMax emerged as a strong player in 2026, with their primary differentiating factor being very low activation parameters.
+
+**** Minimax M2
+
+This paper can be found [[https://arxiv.org/abs/2605.26494][here]]. It came out on May 26, 2026.
 
 They got a pretty nice result with their model, but they are mostly following others: fine-grained experts, multi-head attention, GQA, collecting PRs from github, etc. Where they differ from other labs is their RL Objective trick, which got some attention e.g. in Meta's [[https://arxiv.org/pdf/2510.13786][The Art of Sacling RL Compute for LLMs]]. At the moment, MiniMax is really the only lab known to be using CISPO, but it's an interesting footnote.
 
-**** TODO Clipped Importance Sampling Policy Optimization (CISPO)
+This original CISPO paper can be found [[https://arxiv.org/abs/2506.13585][here]]. It came out on June 16, 2025. CISPO, more or less, is truncated importance sampling mixed with vanilla policy gradient. 
 
-This original CISPO paper can be found [[https://arxiv.org/abs/2506.13585][here]]. It came out on June 16, 2025.
+**** Minimax M3
 
-CISPO, more or less, is truncated importance sampling mixed with vanilla policy gradient. 
+This post can be found [[https://www.minimax.io/blog/minimax-m3][here]]. It came out on June 1, 2026.
+
+***** MiniMax Sparse Attention
+
+This paper can be found [[https://arxiv.org/abs/2606.13392][here]]. It came out on June 11, 2026. 
+
+*** MiMo-V2.6
+
+This paper can be found [[https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/main/MiMo_V2_6_technical_report.pdf][here]]. It came out on September 21, 2026. These guys had some guts, they [[https://mimo.xiaomi.com/rl/][posted their training dashboard]] which showed off their expenses and traning losses over time. It would have been pretty embarassing if it went wrong! So it's a good indicator that these labs are probably not running tons of failed experiments and just picking the good ones to show off.
+
+*** Jev and Jev-Likes
+
+Jev was released on September 15, 2026. The launch post can be found [[https://typesafe.ai/blog/introducing-system-one-models-and-jev][here]]. The basic idea of this model is that it's a generic, off-the-shelf text-powered classifier which you don't have to train. The model has a very tight turnaround time, boasting a time-ti-first-token of about 200ms, and end-to-end latencies ranging from 70 to 500ms. However, Jev doesn't provide open-ended responses, so the comparison isn't really apples to apples. You provide Jev with a prompt, and a set of possible outputs, and Jev will reply with a vector of normalized confidence scores[fn:24] representing which one to pick. 
+
+This concept was quickly cloned by [[https://community.openai.com/t/decisions-api-is-now-available-in-public-beta/1403877][OpenAI Decisions API]], [[https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/][Gemini Decision 2]], and so on. The overall concept seems pretty easy to understand, you could probably build something similar using a really fast language model doing diffusion (e.g. [[https://deepmind.google/models/gemma/diffusiongemma/][DiffusionGemma]]) a structured outputs API (e.g. [[https://github.com/guidance-ai/guidance][guidance]]) and training on a large sample of confidence scores to make the choice vector more performant. This was crazy hyped when it came out but I think it mostly just represented a very underserved point along the pareto frontier. A great replacement for a magic 8-ball, and a great placeholder for a classifier which you want to train later on actual data about your task[fn:25]. 
 
 * Footnotes
+
+[fn:32] Unlike in SWE-2 they don't penalize at all in otherwise zero-variance groups, since that would produce variance in them, it would start rewarding models for giving up earlier in failures. 
+
+[fn:31] This looks kind of funny not to go all the way to saturation but surely there's opportunity cost concerns here. 
+
+[fn:30] No better place to put this figure, glossed over in main body since I feel it's more intended for use in Prime Agent anyways. 
+
+[[../images/from_clipboard/20261221_223404_AHZjzE.png]]
+
+[fn:29] I am glossing over a bit here, the paper is very detailed. Very difficult in these sorts of notes summaries to not reproduce basically the entire paper for something like this.
+
+[fn:28] DeepSeek-v4.1-flash base was not released, which is a shame because it was so much more interesting! but v4 flash was probably easier as a starting point for this anyways. I'd love to see one of these post-training papers start from a recovered base model like we saw in the inkling 2 mini post, that would be so insane to see. 
+
+[fn:27] This doesn't count for their leaderboard because their leaderboard only lets you use their proprietary harness, which sucks really bad. This alongside [[https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/][OpenAI's /How enabling two settings tripled our scores on the ARC-AGI-3 benchmark/]] mostly got people to take this benchmark less at face value, at least imo. 
+
+[fn:26] This idea is pretty simple, and [[https://x.com/willdepue/status/2060507108932551100][ruffled some feathers]] with some people who viewed it as too simple to warrant such a label. Probably the labs internally arrived at similar ideas, I wouldn't put too much stock into it one way or another. 
+
+[fn:25] Maybe overly cynical of me. I think the paradigm has some useful potential for open-set classification where you don't know the action space ahead of time. But the idea of paying for classifier outputs icks me. It's pretty rare for me to be a "bring it in-house" guy but come on. 
+
+[fn:24] You might hear this referred to as a "calibrated probability" which is certainly, uh, a thing you could call it. 
+
+[fn:23] Part of me wonders if this could be done in a more targeted way by understanding what those experts did, which should in principle be possible between work like [[https://arxiv.org/abs/2407.01906v1][ESFT]] and [[https://already-clean.goodfire.com/][recent neural network interpretability work]]. 
+
+[fn:22] They have a super pretty blogpost on On-Policy Distillation which can be found [[https://thinkingmachines.ai/blog/on-policy-distillation/][here]].
+
+[fn:21] Perhaps this is related to [[https://x.com/jxmnop/status/1955436067353502083][Jask Morris's work]] on recovering base models. 
+
+[fn:20] I go back and forth on if the Meta models are too benchmaxxed to be useful but I do think Glimmer 1.5 being 30B parameters is pretty impressive if this holds up even vaguely, have to give credit where it's due. 
+
+[fn:19] Allegedly on Ascend chips, but I think this has been disputed in various places.
+
+[fn:18] Some speculation that this is part of why OpenAI models are so token efficient, and that "xhigh" could essentially just be making the model larger by looping more times. Obviously just conjecture, though. AI Safety people do not like looped transformers due to claims that moving reasoning to latent space will harm monitorability, so I think the frontier labs are not jumping to admit they're using it. 
+
+[fn:17] speaking of which, remember that GLM-5 is not multi-modal yet. They mention that this figure describes a useful loop for them, but they use Claude Sonnet 4.5 as the autonomous judge agent, since it had visual capability. From the Anthropic report:
+
+[[../images/from_clipboard/20261221_151443_tXL1wr.png]]
+
+Yeah man, we know, it was in the paper! People still read these things, right? Anybody?
+
+[fn:16] where sg is the stop-gradient operation, treating this ratio as a constant.
+
+[fn:15] You don't have to read between the lines much here to understand this section is "we distilled Claude heavily". Anthropic [[https://www.anthropic.com/threat-intelligence-report-september-2026][put out this angry report about it]] but this section mostly describes way they copied Claude, it was not exactly clandestine. 
+
+[[../images/from_clipboard/20261221_144154_ArwQ1S.png]]
+
+[fn:14] e.g. with MTP. Most of the comparisons are directly with deepseek-v3.2.
+
+[fn:13] This is not super interesting, it's just multiplying the reward by 0 if the average rollout crosses some threshold $\lambda$ and also went over the token budget. 
+
+[fn:12] Kimi K2 was a lot cooler than 2.5 personality-wise, at least to me, in spite of this. It's anyone's guess why. 
+
+[fn:11] Probably more true for wall-clock than for token spend, but I guess if we're swarming we're not so concerned anyways. 
+
+[fn:10] Again, "object detection" for us boomers
+
+[fn:9] Token efficiency is a pretty interesting bifurcation we've seen over the course of 2026 -- OpenAI seems far afield of everybody else on this particular problem, which was a big part of why "cost per task" became a big metric, as I alluded to in a prior footnote. 
+
+[[../images/from_clipboard/20261221_121719_NRhhyQ.png]]
+
+[fn:8] Straightforward to imagine applying this to any other sort of off-the-shelf cold-start RL problem, or using a stronger model to label and score examples for distillation.
 
 [fn:7] It's a little misleading writing it this way since GLM-5.3-flash burns more tokens compared to Luna. Cost-per-task is a nicer way to represent which models are cheaper or more expensive, but I think it's fair to point out GLM-5.3-flash's per-token price specifically to highlight some of the efficiency improvements they made to the architecture. 
 
 [[../images/from_clipboard/20261009_155526.png]]
 
-[fn:6] Zhipu is amazing at distillation. I think this is not properly appreciated as a direct cause for their success, a genuine technical achievement rather than just something usable as a cheap dunk. [[https://www.anthropic.com/threat-intelligence-report-september-2026][Anthropic]] has revealed some fairly extensive distillation practices by Zhipu in order to copy Claude's outputs.
+[fn:6] Zhipu is amazing at distillation. I think this is not properly appreciated as a direct cause for their success, a genuine technical achievement rather than just something usable as a cheap dunk.
 
 I think conversation about the distillation campaigns are often mired with discussions about whether this should be allowed, or whether it's happening at all, etc. I think frequently missing from this conversation is that distillation is a really important capability for a lab to have, e.g. for merging expert models together, for training smaller models like Gemini Flash or Gemma, etc. [[https://thinkingmachines.ai/news/introducing-inkling/][Thinking Machines's Inkling]] is a good barometer for me: a western lab which is pretty open about how it's attempting to distill Kimi K2.5, and then in turn used to train a [[https://thinkingmachines.ai/news/inkling-small/][smaller version]] via on-policy distillation.
 
