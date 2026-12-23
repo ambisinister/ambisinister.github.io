@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-22 Tue 20:10 -->
+<!-- 2026-12-22 Tue 22:36 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Understanding 2026 LLMs</title>
@@ -157,131 +157,135 @@ $(function() {
 <h1>Table of Contents</h1>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org7f1070c">Understanding 2026 LLM Developments</a>
+<li><a href="#orgd48cdeb">Understanding 2026 LLM Developments</a>
 <ul>
-<li><a href="#orgbbd5073">Intro</a></li>
-<li><a href="#org54a735a">DeepSeekMath-V2</a>
+<li><a href="#orgdc2f67c">Intro</a></li>
+<li><a href="#org867070c">DeepSeekMath-V2</a>
 <ul>
-<li><a href="#org0299ee5">Proof Verification</a></li>
-<li><a href="#org89531d0">Proof Generation</a></li>
-<li><a href="#org816c65b">The Cycle</a></li>
-<li><a href="#org2a8bc71">Results, Discussion</a></li>
+<li><a href="#orgff28831">Proof Verification</a></li>
+<li><a href="#org28a1eb6">Proof Generation</a></li>
+<li><a href="#orgc7dd440">The Cycle</a></li>
+<li><a href="#orgc1dd4b8">Results, Discussion</a></li>
 </ul>
 </li>
-<li><a href="#org5b8d308">Kimi K2.5</a>
+<li><a href="#org7c9b73e">Kimi K2.5</a>
 <ul>
-<li><a href="#org1dfc0d4">Text + Vision</a></li>
-<li><a href="#org6d03306">Multimodal RL</a></li>
-<li><a href="#orgf4a3489">Zerging</a></li>
-<li><a href="#orgedecb92">Methods</a></li>
-<li><a href="#orgb3c60de">Results and Discussion</a></li>
+<li><a href="#org5ae4793">Text + Vision</a></li>
+<li><a href="#org1178d23">Multimodal RL</a></li>
+<li><a href="#orgd2077f0">Zerging</a></li>
+<li><a href="#org9ea8bfd">Methods</a></li>
+<li><a href="#orga0c6c9f">Results and Discussion</a></li>
 </ul>
 </li>
-<li><a href="#org8d2ec1f">GLM 5 -&gt; 5V -&gt; 5.2 -&gt; 5.3 -&gt; 5.4</a>
+<li><a href="#orgce01823">GLM 5 -&gt; 5V -&gt; 5.2 -&gt; 5.3 -&gt; 5.4</a>
 <ul>
-<li><a href="#org95483d6">GLM-5</a>
+<li><a href="#org21bbc77">GLM-5</a>
 <ul>
-<li><a href="#orga390071">Architecture</a></li>
-<li><a href="#org3266068">Post-Training</a></li>
-<li><a href="#org44daffd">Discussion</a></li>
+<li><a href="#org1d5eeef">Architecture</a></li>
+<li><a href="#orgc87d0d9">Post-Training</a></li>
+<li><a href="#org92271b4">Discussion</a></li>
 </ul>
 </li>
-<li><a href="#org36ea56b">GLM-5V-Turbo</a></li>
-<li><a href="#orgfe6d05d">GLM-5.2</a>
+<li><a href="#orga37bcb9">GLM-5V-Turbo</a></li>
+<li><a href="#org774b3ee">GLM-5.2</a>
 <ul>
-<li><a href="#org63c8121">IndexCache</a></li>
-<li><a href="#org814ee2a">GLM-5.2 Long Context</a></li>
+<li><a href="#org46a1f06">IndexCache</a></li>
+<li><a href="#orgdfd822a">GLM-5.2 Long Context</a></li>
 </ul>
 </li>
-<li><a href="#orgfcbc5ad">GLM-5.3</a></li>
-<li><a href="#org765d5ee">GLM-5.4</a></li>
+<li><a href="#orgcc18a8c">GLM-5.3</a></li>
+<li><a href="#org15bebf4">GLM-5.4</a></li>
 </ul>
 </li>
-<li><a href="#org8f25c8b">DeepSeek-V4 -&gt; V4.1-Flash</a>
+<li><a href="#orge58e33b">DeepSeek-V4 -&gt; V4.1-Flash</a>
 <ul>
-<li><a href="#org4ea8a53">Manifold-Constrained Hyper-Connections (mHC)</a></li>
-<li><a href="#orgc8e61af">DeepSeek-V4</a>
+<li><a href="#org43e457a">Manifold-Constrained Hyper-Connections (mHC)</a></li>
+<li><a href="#org27ec899">DeepSeek-V4</a>
 <ul>
-<li><a href="#org9631e08">Hybrid Attention (CSA+HCA)</a></li>
-<li><a href="#org3562171">Muon</a></li>
-<li><a href="#org6cddd60">Efficiency</a></li>
-<li><a href="#org3c06a7b">Training</a></li>
-<li><a href="#orgba7401f">On-Policy Distillation</a></li>
-<li><a href="#orgd2b0d12">Discussion</a></li>
+<li><a href="#orgdd4d5e8">Hybrid Attention (CSA+HCA)</a></li>
+<li><a href="#org5b6acf9">Muon</a></li>
+<li><a href="#org7ee4dd0">Efficiency</a></li>
+<li><a href="#org71bd87c">Training</a></li>
+<li><a href="#orgc101b71">On-Policy Distillation</a></li>
+<li><a href="#org17b5db0">Discussion</a></li>
 </ul>
 </li>
-<li><a href="#orgba276d2">DeepSeek-v4.1-Flash</a>
+<li><a href="#org1beca40">DeepSeek-v4.1-Flash</a>
 <ul>
-<li><a href="#org5c22f32">Model Architecture</a></li>
-<li><a href="#orgb6f61e3">Compressed Sparse Attention 2 + Bounded SWA</a></li>
-<li><a href="#org729483e">Engram</a></li>
-<li><a href="#orgf059262">DSpark</a></li>
-<li><a href="#orgf3068a7">Multimodal</a></li>
-<li><a href="#org70e9637">Post-Training</a></li>
+<li><a href="#orgc1e09b0">Model Architecture</a></li>
+<li><a href="#orgba63687">Compressed Sparse Attention 2 + Bounded SWA</a></li>
+<li><a href="#orgcf83fda">Engram</a></li>
+<li><a href="#orgd37f656">DSpark</a></li>
+<li><a href="#org4a714da">Multimodal</a></li>
+<li><a href="#orgb03938e">Post-Training</a></li>
 </ul>
 </li>
-<li><a href="#org7d09051">Discussion</a></li>
+<li><a href="#orga83fefe">Discussion</a></li>
 </ul>
 </li>
-<li><a href="#orgac15a0f"><span class="todo TODO">TODO</span> Kimi K3</a>
+<li><a href="#org4b25aa8">Kimi K3 -&gt; K3.1</a>
 <ul>
-<li><a href="#org640a091"><span class="todo TODO">TODO</span> Kimi Linear / Kimi Delta Attention (KDA)</a></li>
-<li><a href="#org65ace34"><span class="todo TODO">TODO</span> Attention Residuals</a></li>
+<li><a href="#orgd03de91">Kimi Linear / Kimi Delta Attention (KDA)</a></li>
+<li><a href="#orge146428">Attention Residuals</a></li>
+<li><a href="#org7c018a7">Stable LatentMoE</a></li>
+<li><a href="#orge753420">Training, Post-Training</a></li>
+<li><a href="#org9698542">Kimi K3.1 Pro</a></li>
+<li><a href="#org9df6f8d">Discussion</a></li>
 </ul>
 </li>
-<li><a href="#org4ec1b94">GLM-5.3-Flash</a></li>
-<li><a href="#org7d26427">Thinking Machines</a>
+<li><a href="#orgd0158f4">GLM-5.3-Flash</a></li>
+<li><a href="#orgc647ff2">Thinking Machines</a>
 <ul>
-<li><a href="#org2ec3550">Inkling 2 Small</a></li>
-<li><a href="#org45fa9a3">Inkling 2 Mini</a>
+<li><a href="#orgbfa66e9">Inkling 2 Small</a></li>
+<li><a href="#orgeaa978a">Inkling 2 Mini</a>
 <ul>
-<li><a href="#org2ad372b">Looped Transformers</a></li>
-<li><a href="#orgf407886">Training Inkling 2 Mini</a></li>
-<li><a href="#org461b032">Discussion</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li><a href="#org667d32c">INTELLECT-4</a>
-<ul>
-<li><a href="#org4da974d">Recursive Language Models (RLMs)</a></li>
-<li><a href="#orgf025fa2">INTELLECT-4 Architecture</a></li>
-<li><a href="#org2ba34cc">Post-Training Infrastructure</a></li>
-<li><a href="#org9ac9ac4">Data Mix + Config</a></li>
-<li><a href="#org92b0d26">Length Penalty</a></li>
-<li><a href="#org58fbc75">Discussion</a></li>
-</ul>
-</li>
-<li><a href="#org0ec8168">Aside: Navier-Stokes, Closed Labs</a>
-<ul>
-<li><a href="#org725dcda">Lean</a></li>
-<li><a href="#orge45faa1">Multi-Agent</a></li>
-<li><a href="#org2c20d91">GPT-6 Astra System Card</a></li>
-</ul>
-</li>
-<li><a href="#org6f8574f">Conclusion</a></li>
-<li><a href="#orgfa533dd">Appendix Papers</a>
-<ul>
-<li><a href="#orgf230d1b">Qwen Model Papers</a>
-<ul>
-<li><a href="#org5097cb8">Qwen3.8-Next</a></li>
-<li><a href="#org838938d">Qwen3-Coder-Next</a></li>
-<li><a href="#org8764171">Qwen3.8-Omni</a></li>
-<li><a href="#org2317042">Qwen4-35B-A3B</a></li>
-</ul>
-</li>
-<li><a href="#org9e95d6c">MiniMax models</a>
-<ul>
-<li><a href="#orga55d710">Minimax M2</a></li>
-<li><a href="#org57bf544">Minimax M3</a>
-<ul>
-<li><a href="#org6daa368">MiniMax Sparse Attention</a></li>
+<li><a href="#orgae0b28b">Looped Transformers</a></li>
+<li><a href="#org1c615b1">Training Inkling 2 Mini</a></li>
+<li><a href="#orge52c968">Discussion</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#orga967149">MiMo-V2.6</a></li>
-<li><a href="#org086eec1">Jev and Jev-Likes</a></li>
+<li><a href="#org77e5fd6">INTELLECT-4</a>
+<ul>
+<li><a href="#org3ccd81f">Recursive Language Models (RLMs)</a></li>
+<li><a href="#org495c662">INTELLECT-4 Architecture</a></li>
+<li><a href="#org6bcbb3c">Post-Training Infrastructure</a></li>
+<li><a href="#org94290a0">Data Mix + Config</a></li>
+<li><a href="#org58f0d11">Length Penalty</a></li>
+<li><a href="#org86f7e7d">Discussion</a></li>
+</ul>
+</li>
+<li><a href="#org5abe2c9">Aside: Navier-Stokes, Closed Labs</a>
+<ul>
+<li><a href="#orge4e8346">Lean</a></li>
+<li><a href="#org9f36c5a">Multi-Agent</a></li>
+<li><a href="#org918aa05">GPT-6 Astra System Card</a></li>
+</ul>
+</li>
+<li><a href="#org464a06a">Conclusion</a></li>
+<li><a href="#org5be221d">Appendix Papers</a>
+<ul>
+<li><a href="#org2464dda">Qwen Model Papers</a>
+<ul>
+<li><a href="#orgaac8004">Qwen3.8-Next</a></li>
+<li><a href="#orgadb849c">Qwen3-Coder-Next</a></li>
+<li><a href="#org3529bdd">Qwen3.8-Omni</a></li>
+<li><a href="#org5d7aaae">Qwen4-35B-A3B</a></li>
+</ul>
+</li>
+<li><a href="#orgdf8a2a8">MiniMax models</a>
+<ul>
+<li><a href="#orgc2c0e1c">Minimax M2</a></li>
+<li><a href="#org144506a">Minimax M3</a>
+<ul>
+<li><a href="#org9764b2b">MiniMax Sparse Attention</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#orgd2405ea">MiMo-V2.6</a></li>
+<li><a href="#org97c3269">Jev and Jev-Likes</a></li>
 </ul>
 </li>
 </ul>
@@ -289,19 +293,19 @@ $(function() {
 </ul>
 </div>
 </div>
-<div id="outline-container-org7f1070c" class="outline-1">
-<h1 id="org7f1070c">Understanding 2026 LLM Developments</h1>
-<div class="outline-text-1" id="text-org7f1070c">
+<div id="outline-container-orgd48cdeb" class="outline-1">
+<h1 id="orgd48cdeb">Understanding 2026 LLM Developments</h1>
+<div class="outline-text-1" id="text-orgd48cdeb">
 </div>
-<div id="outline-container-orgbbd5073" class="outline-2">
-<h2 id="orgbbd5073">Intro</h2>
-<div class="outline-text-2" id="text-orgbbd5073">
+<div id="outline-container-orgdc2f67c" class="outline-2">
+<h2 id="orgdc2f67c">Intro</h2>
+<div class="outline-text-2" id="text-orgdc2f67c">
 <p>
 On November 24th, 2025, Anthropic released <a href="https://www.anthropic.com/news/claude-opus-4-5">Claude Opus 4.5</a>. To many people who were not <a href="https://planetbanatt.net/articles/deepseek.html">plugged in</a> <a href="https://planetbanatt.net/articles/deepseek2.html">to how LLMs</a> <a href="https://planetbanatt.net/articles/agentic.html">have been improving</a>, this release came as <a href="https://www.reddit.com/r/ClaudeAI/comments/1pmgk5c/opus_45_is_the_first_model_that_makes_me_actually/">a big shock</a>. It was the first model release where the average software engineer finally started thinking "this might write better code than me."<sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup>
 </p>
 
 
-<div id="orgd73d125" class="figure">
+<div id="orgf5a51ab" class="figure">
 <p><img src="../images/from_clipboard/20261222_161353_KkCi2s.png" alt="20261222_161353_KkCi2s.png" />
 </p>
 </div>
@@ -318,7 +322,7 @@ The Epoch Capabilities index suggests that the open weight frontier lags behind 
 </p>
 
 
-<div id="org73b6415" class="figure">
+<div id="org2e5ee61" class="figure">
 <p><img src="../images/from_clipboard/20261008_143236.png" alt="20261008_143236.png" />
 </p>
 </div>
@@ -328,9 +332,9 @@ In <a href="https://planetbanatt.net/articles/agentic.html">Understanding Agenti
 </p>
 </div>
 </div>
-<div id="outline-container-org54a735a" class="outline-2">
-<h2 id="org54a735a">DeepSeekMath-V2</h2>
-<div class="outline-text-2" id="text-org54a735a">
+<div id="outline-container-org867070c" class="outline-2">
+<h2 id="org867070c">DeepSeekMath-V2</h2>
+<div class="outline-text-2" id="text-org867070c">
 <p>
 Perhaps an appropriate place to start answering a question like "how did we go to average-ish coders to solving Navier-Stokes in under a year?" is DeepSeekMath-V2. This paper can be found <a href="https://arxiv.org/abs/2511.22570">here</a>. It came out on November 27, 2025.
 </p>
@@ -351,9 +355,9 @@ DeepSeekMath-V2 operates on a pretty straightforward heuristic: if a proof is re
 We can then have this verifier teach the proof generator model to verify proofs during reasoning like the verifier. Then it can iteratively refine its own proofs until it can't find any flaws in them. Scaling this approach is what allowed them to push DeepSeek-V3.2-Exp-Base to be able to score IMO gold and outperform top human scorers on the <a href="https://en.wikipedia.org/wiki/Putnam_Competition">Putnam</a>.
 </p>
 </div>
-<div id="outline-container-org0299ee5" class="outline-3">
-<h3 id="org0299ee5">Proof Verification</h3>
-<div class="outline-text-3" id="text-org0299ee5">
+<div id="outline-container-orgff28831" class="outline-3">
+<h3 id="orgff28831">Proof Verification</h3>
+<div class="outline-text-3" id="text-orgff28831">
 <p>
 Given some large set of math problems (17,503 AoPS contests), they generate cold start RL data by generating candidate proofs using DeepSeek-V3.2-Exp-Thinking, prompted to iteratively refine the proof over multiple rounds. These were then hand-labeled as 1 for "complete and justified", 0.5 for "sound with minor errors or omitted details", and 0 for "flawed or wrong", yielding a dataset \(D_v = \{(X_i, Y_i, s_i)\}\) where \(X_i\) is the problem, \(Y_i\) is the proof, and \(s_i\) is the score<sup><a id="fnr.5" class="footref" href="#fn.5" role="doc-backlink">5</a></sup>. 
 </p>
@@ -375,9 +379,9 @@ Once we have this de-bullshitification model, we can train a new verifier with n
 </p>
 </div>
 </div>
-<div id="outline-container-org89531d0" class="outline-3">
-<h3 id="org89531d0">Proof Generation</h3>
-<div class="outline-text-3" id="text-org89531d0">
+<div id="outline-container-org28a1eb6" class="outline-3">
+<h3 id="org28a1eb6">Proof Generation</h3>
+<div class="outline-text-3" id="text-org28a1eb6">
 <p>
 With the verifier in hand, we shift our attention to how to actually train a model which generates proofs (at the IMO gold level).
 </p>
@@ -387,7 +391,7 @@ The RL objective here is dead simple, we just want to maximize the score output 
 </p>
 
 
-<div id="orgbaf6ad0" class="figure">
+<div id="orgc3c8bda" class="figure">
 <p><img src="../images/from_clipboard/20261221_115144_9Vi5dl.png" alt="20261221_115144_9Vi5dl.png" />
 </p>
 </div>
@@ -397,9 +401,9 @@ Where \(\alpha = 0.76\) and \(\beta = 0.24\). Basically: the model has good ince
 </p>
 </div>
 </div>
-<div id="outline-container-org816c65b" class="outline-3">
-<h3 id="org816c65b">The Cycle</h3>
-<div class="outline-text-3" id="text-org816c65b">
+<div id="outline-container-orgc7dd440" class="outline-3">
+<h3 id="orgc7dd440">The Cycle</h3>
+<div class="outline-text-3" id="text-orgc7dd440">
 <p>
 This is not so bad to understand a single loop of. Train verifier, train meta-analyzer with verifier, train proof generator with meta-analyzer. But the big unlock that allows good performance is by using this in a loop where the proof generator creates more training data to generate a better verifier. We could just hand-label this data once again, but that would take forever every time you did any loop.
 </p>
@@ -413,11 +417,11 @@ They did a few loops via human annotation, but mentioned that their last two tra
 </p>
 </div>
 </div>
-<div id="outline-container-org2a8bc71" class="outline-3">
-<h3 id="org2a8bc71">Results, Discussion</h3>
-<div class="outline-text-3" id="text-org2a8bc71">
+<div id="outline-container-orgc1dd4b8" class="outline-3">
+<h3 id="orgc1dd4b8">Results, Discussion</h3>
+<div class="outline-text-3" id="text-orgc1dd4b8">
 
-<div id="org4531d75" class="figure">
+<div id="org5165b96" class="figure">
 <p><img src="../images/from_clipboard/20261221_120728_PaQVqv.png" alt="20261221_120728_PaQVqv.png" />
 </p>
 </div>
@@ -435,7 +439,7 @@ In comparison, the DSM-V2 approach still leaves this step untouched, and relies 
 </p>
 
 
-<div id="orgab7616d" class="figure">
+<div id="org640fe56" class="figure">
 <p><img src="../images/from_clipboard/20261221_121445_sJ9Cz4.png" alt="20261221_121445_sJ9Cz4.png" />
 </p>
 </div>
@@ -450,9 +454,9 @@ This is, in fact, what happened! IMO problems were such a huge deal in late 2025
 </div>
 </div>
 </div>
-<div id="outline-container-org5b8d308" class="outline-2">
-<h2 id="org5b8d308">Kimi K2.5</h2>
-<div class="outline-text-2" id="text-org5b8d308">
+<div id="outline-container-org7c9b73e" class="outline-2">
+<h2 id="org7c9b73e">Kimi K2.5</h2>
+<div class="outline-text-2" id="text-org7c9b73e">
 <p>
 Moonshot's Kimi line has some interesting ideas that make their approach somewhat different from the other Chinese labs. In particular, their 2.5 technical report offers two primary contributions: first, native multimodal training; second, RL training for multi-agent swarms. This paper can be found <a href="https://arxiv.org/abs/2602.02276">here</a>. It came out on February 2, 2026.
 </p>
@@ -465,9 +469,9 @@ Native multimodal training is the de facto standard for frontier language models
 Likewise, parallel agents are one paradigm we <a href="https://planetbanatt.net/articles/agentic.html#org4b2d990">briefly hinted at</a> when we talked about Tongyi WebResearcher. There's two main ways you can manage context: you can either summarize the trajectory and compact the context, or you can delegate tasks to another disposable agent with an independent context. Kimi K2.5 is perhaps the first general-purpose open model to openly successfully train with this in mind. What might this unlock? How does that work?
 </p>
 </div>
-<div id="outline-container-org1dfc0d4" class="outline-3">
-<h3 id="org1dfc0d4">Text + Vision</h3>
-<div class="outline-text-3" id="text-org1dfc0d4">
+<div id="outline-container-org5ae4793" class="outline-3">
+<h3 id="org5ae4793">Text + Vision</h3>
+<div class="outline-text-3" id="text-org5ae4793">
 <p>
 Like DeepSeek-VL / DeepSeek-VL2, Kimi K2.5 finds good results moving much of the vision stuff to the pretraining phase, breaking from approaches like Qwen-3-VL or Seed-1.5-VL which do most of it bolted onto posttraining. In fact, they find that a gentle 90-10 text-vision ratio super early in training produces the best results across all modalities, compared to more aggressive approaches closer to the end.
 </p>
@@ -492,9 +496,9 @@ Again, this makes sense from what we've seen in DeepSeek-VL and VL2. Many of the
 </p>
 </div>
 </div>
-<div id="outline-container-org6d03306" class="outline-3">
-<h3 id="org6d03306">Multimodal RL</h3>
-<div class="outline-text-3" id="text-org6d03306">
+<div id="outline-container-org1178d23" class="outline-3">
+<h3 id="org1178d23">Multimodal RL</h3>
+<div class="outline-text-3" id="text-org1178d23">
 <p>
 Like most good RL posttraining, we can hill climb anything which is verifiable or uses some good labeled examples. In particular, Kimi points out a few tasks in particular which are useful for reactivating this vision capability after SFT in a goal-oriented way. Namely, visual grounding<sup><a id="fnr.7" class="footref" href="#fn.7" role="doc-backlink">7</a></sup>, chart and document understanding, and vision-critical STEM problems.
 </p>
@@ -504,11 +508,11 @@ They actually found that doing this type of post-training not only retained, but
 </p>
 </div>
 </div>
-<div id="outline-container-orgf4a3489" class="outline-3">
-<h3 id="orgf4a3489">Zerging</h3>
-<div class="outline-text-3" id="text-orgf4a3489">
+<div id="outline-container-orgd2077f0" class="outline-3">
+<h3 id="orgd2077f0">Zerging</h3>
+<div class="outline-text-3" id="text-orgd2077f0">
 
-<div id="org7a1ad78" class="figure">
+<div id="orgf58e35a" class="figure">
 <p><img src="../images/from_clipboard/20261221_131455_uYZW0I.png" alt="20261221_131455_uYZW0I.png" />
 </p>
 </div>
@@ -522,7 +526,7 @@ The post-training method used here by Kimi is <i>Parallel Agent Reinforcement Le
 </p>
 
 
-<div id="orge45171d" class="figure">
+<div id="org534d60d" class="figure">
 <p><img src="../images/from_clipboard/20261221_131951_8GZnJ6.png" alt="20261221_131951_8GZnJ6.png" />
 </p>
 </div>
@@ -536,15 +540,15 @@ More directly, the model is considered better at parallelization if the subagent
 </p>
 </div>
 </div>
-<div id="outline-container-orgedecb92" class="outline-3">
-<h3 id="orgedecb92">Methods</h3>
-<div class="outline-text-3" id="text-orgedecb92">
+<div id="outline-container-org9ea8bfd" class="outline-3">
+<h3 id="org9ea8bfd">Methods</h3>
+<div class="outline-text-3" id="text-org9ea8bfd">
 <p>
 Kimi K2.5 uses the Kimi K2 base model, covered previously. Architectually, it introduces MoonViT-3D, which incoporates the "patch n pack" idea from <a href="https://arxiv.org/abs/2307.06304">NaViT</a>, which similar to Intern-VL / NVLM / other modern ViT methods will allow higher resolution images to use more tokens. 
 </p>
 
 
-<div id="org7e449f4" class="figure">
+<div id="org9213f32" class="figure">
 <p><img src="../images/from_clipboard/20261221_134712_s0xQIc.png" alt="20261221_134712_s0xQIc.png" />
 </p>
 </div>
@@ -558,7 +562,7 @@ For RL training, it uses this scary-looking objective similar to their original 
 </p>
 
 
-<div id="org90db901" class="figure">
+<div id="orgabb1d31" class="figure">
 <p><img src="../images/from_clipboard/20261221_135610_1GdokJ.png" alt="20261221_135610_1GdokJ.png" />
 </p>
 </div>
@@ -572,15 +576,15 @@ Like Kimi K2, it also uses rubric self-critique in training, extending this to <
 </p>
 </div>
 </div>
-<div id="outline-container-orgb3c60de" class="outline-3">
-<h3 id="orgb3c60de">Results and Discussion</h3>
-<div class="outline-text-3" id="text-orgb3c60de">
+<div id="outline-container-orga0c6c9f" class="outline-3">
+<h3 id="orga0c6c9f">Results and Discussion</h3>
+<div class="outline-text-3" id="text-orga0c6c9f">
 <p>
 Like all of these papers, they get a pretty good result. Most of the ideas in this paper are not super groundbreaking, but they are important. The multimodal text-vision tradeoff is starting to become solved, and now those two are synergizing instead of fighitng. Likewise, multi-agent is starting to become a first-class capability: we can get huge improvements parallelizing work over just using a single agent.
 </p>
 
 
-<div id="orgf84974b" class="figure">
+<div id="orge9e599e" class="figure">
 <p><img src="../images/from_clipboard/20261221_141100_Hw1bfz.png" alt="20261221_141100_Hw1bfz.png" />
 </p>
 </div>
@@ -591,9 +595,9 @@ Scaling the number of agents is yet another axis we can use to scale compute, al
 </div>
 </div>
 </div>
-<div id="outline-container-org8d2ec1f" class="outline-2">
-<h2 id="org8d2ec1f">GLM 5 -&gt; 5V -&gt; 5.2 -&gt; 5.3 -&gt; 5.4</h2>
-<div class="outline-text-2" id="text-org8d2ec1f">
+<div id="outline-container-orgce01823" class="outline-2">
+<h2 id="orgce01823">GLM 5 -&gt; 5V -&gt; 5.2 -&gt; 5.3 -&gt; 5.4</h2>
+<div class="outline-text-2" id="text-orgce01823">
 <p>
 Z.ai emerged as a true powerhouse in 2026, so much so that Anthropic released <a href="https://www.anthropic.com/research/glm-5-3-and-the-spread-of-advanced-cyber-capabilities">a blogpost about GLM-5.3</a> being too capable of enabling cybercrime<sup><a id="fnr.11" class="footref" href="#fn.11" role="doc-backlink">11</a></sup>. 
 </p>
@@ -602,15 +606,15 @@ Z.ai emerged as a true powerhouse in 2026, so much so that Anthropic released <a
 GLM, in my view, can be viewed as the lab which is attempting to reach the frontier in the most "conventional" way compared to e.g. DeepSeek, Moonshot, MiniMax, etc. They got good at a few very specific things: 1) Inference on Huawei Ascend chips, 2) On-Policy Distillation, 3) scaling up.
 </p>
 </div>
-<div id="outline-container-org95483d6" class="outline-3">
-<h3 id="org95483d6">GLM-5</h3>
-<div class="outline-text-3" id="text-org95483d6">
+<div id="outline-container-org21bbc77" class="outline-3">
+<h3 id="org21bbc77">GLM-5</h3>
+<div class="outline-text-3" id="text-org21bbc77">
 <p>
 The original GLM-5 paper can be found <a href="https://arxiv.org/abs/2602.15763">here</a>. It came out on February 17, 2026. Per Artificial Analysis, GLM-5.3 was roughly the most similar open model to Opus 4.5's capabilities, freely available for download on huggingface. 
 </p>
 
 
-<div id="org2b6f8f8" class="figure">
+<div id="org76d1b41" class="figure">
 <p><img src="../images/from_clipboard/20261008_161354.png" alt="20261008_161354.png" />
 </p>
 </div>
@@ -628,14 +632,14 @@ On post-training, GLM-5 was able to maximize GPU utilization during post-trainin
 </p>
 
 
-<div id="org41adfe9" class="figure">
+<div id="org4c6c6bd" class="figure">
 <p><img src="../images/from_clipboard/20261008_172951.png" alt="20261008_172951.png" />
 </p>
 </div>
 </div>
-<div id="outline-container-orga390071" class="outline-4">
-<h4 id="orga390071">Architecture</h4>
-<div class="outline-text-4" id="text-orga390071">
+<div id="outline-container-org1d5eeef" class="outline-4">
+<h4 id="org1d5eeef">Architecture</h4>
+<div class="outline-text-4" id="text-org1d5eeef">
 <p>
 GLM-5 largely follows GLM-4.5 with a few main differences, mainly in the attention mechanism and the post-training.
 </p>
@@ -645,21 +649,21 @@ GLM is able to scale up to 744B parameters primarily by adopting Deepseek Sparse
 </p>
 
 
-<div id="org628ef61" class="figure">
+<div id="org029aa84" class="figure">
 <p><img src="../images/from_clipboard/20261221_142345_ZeUsG2.png" alt="20261221_142345_ZeUsG2.png" />
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-org3266068" class="outline-4">
-<h4 id="org3266068">Post-Training</h4>
-<div class="outline-text-4" id="text-org3266068">
+<div id="outline-container-orgc87d0d9" class="outline-4">
+<h4 id="orgc87d0d9">Post-Training</h4>
+<div class="outline-text-4" id="text-orgc87d0d9">
 <p>
-They used a much larger agentic base for SFT for GLM-5, which uses Claude's interleaved thinking and preserved thinking characteristics<sup><a id="fnr.13" class="footref" href="#fn.13" role="doc-backlink">13</a></sup>. For reinforcement learning, they largely follow GRPO like DeepSeek-v3.2 but include <a href="https://arxiv.org/pdf/2510.18855">IcePop</a> as an extra trick to differentiate training policy and inference policy. <a id="org49a7382"></a>
+They used a much larger agentic base for SFT for GLM-5, which uses Claude's interleaved thinking and preserved thinking characteristics<sup><a id="fnr.13" class="footref" href="#fn.13" role="doc-backlink">13</a></sup>. For reinforcement learning, they largely follow GRPO like DeepSeek-v3.2 but include <a href="https://arxiv.org/pdf/2510.18855">IcePop</a> as an extra trick to differentiate training policy and inference policy. <a id="org7900431"></a>
 </p>
 
 
-<div id="org6e6397e" class="figure">
+<div id="orge8a11c9" class="figure">
 <p><img src="../images/from_clipboard/20261221_144541_EWhRjz.png" alt="20261221_144541_EWhRjz.png" />
 </p>
 </div>
@@ -673,7 +677,7 @@ The training loss for this uses the same objective as the one above, but with th
 </p>
 
 
-<div id="orgfb79fc8" class="figure">
+<div id="org07445cb" class="figure">
 <p><img src="../images/from_clipboard/20261221_145643_1p8Aku.png" alt="20261221_145643_1p8Aku.png" />
 </p>
 </div>
@@ -683,7 +687,7 @@ They also do an agent-trace level GRPO-like, for agentic tasks, in order to bias
 </p>
 
 
-<div id="org453cba0" class="figure">
+<div id="org48ed173" class="figure">
 <p><img src="../images/from_clipboard/20261221_150003_hvNcLp.png" alt="20261221_150003_hvNcLp.png" />
 </p>
 </div>
@@ -693,9 +697,9 @@ A fair bit of this paper is just examples of various RL environments they used i
 </p>
 </div>
 </div>
-<div id="outline-container-org44daffd" class="outline-4">
-<h4 id="org44daffd">Discussion</h4>
-<div class="outline-text-4" id="text-org44daffd">
+<div id="outline-container-org92271b4" class="outline-4">
+<h4 id="org92271b4">Discussion</h4>
+<div class="outline-text-4" id="text-org92271b4">
 <p>
 There are a lot of patterns which should start to look pretty repeatable across these papers, most of all a big shift towards environment-driven training as the main difference-maker for models getting better and better.
 </p>
@@ -710,9 +714,9 @@ I'm glossing over a number of details in this paper: for example their work on m
 </div>
 </div>
 </div>
-<div id="outline-container-org36ea56b" class="outline-3">
-<h3 id="org36ea56b">GLM-5V-Turbo</h3>
-<div class="outline-text-3" id="text-org36ea56b">
+<div id="outline-container-orga37bcb9" class="outline-3">
+<h3 id="orga37bcb9">GLM-5V-Turbo</h3>
+<div class="outline-text-3" id="text-orga37bcb9">
 <p>
 GLM-5V-Turbo was a slightly adjacent architecture compared to GLM-5, whose importance will become more clear later when we talk about other multimodal models. This paper can be found <a href="https://arxiv.org/abs/2604.26752">here</a>. It came out on April 29, 2026.
 </p>
@@ -722,7 +726,7 @@ GLM-5V-Turbo was a slightly adjacent architecture compared to GLM-5, whose impor
 </p>
 
 
-<div id="org7b430e9" class="figure">
+<div id="org77e9b3d" class="figure">
 <p><img src="../images/from_clipboard/20261221_150938_jLIbvw.png" alt="20261221_150938_jLIbvw.png" />
 </p>
 </div>
@@ -732,9 +736,9 @@ This paper is actually not so interesting; most of it is about skills, drop-in-a
 </p>
 </div>
 </div>
-<div id="outline-container-orgfe6d05d" class="outline-3">
-<h3 id="orgfe6d05d">GLM-5.2</h3>
-<div class="outline-text-3" id="text-orgfe6d05d">
+<div id="outline-container-org774b3ee" class="outline-3">
+<h3 id="org774b3ee">GLM-5.2</h3>
+<div class="outline-text-3" id="text-org774b3ee">
 <p>
 GLM-5.2 was an update to the GLM-5 line which extended GLM-5 to 1M context, multiple effort levels, and some minor architecture improvements targetting speed. This post can be found <a href="https://z.ai/blog/glm-5.2">here</a>. It came out on June 16, 2026.
 </p>
@@ -747,9 +751,9 @@ GLM-5.2 scales up their <i>Expert Models</i> approach from GLM-4.5. Recall <a hr
 Because this was a blogpost and not a technical report, some things are not explained (for example: how intermediate "medium" type effort level settings work). 
 </p>
 </div>
-<div id="outline-container-org63c8121" class="outline-4">
-<h4 id="org63c8121">IndexCache</h4>
-<div class="outline-text-4" id="text-org63c8121">
+<div id="outline-container-org46a1f06" class="outline-4">
+<h4 id="org46a1f06">IndexCache</h4>
+<div class="outline-text-4" id="text-org46a1f06">
 <p>
 The IndexCache paper can be found <a href="https://arxiv.org/pdf/2603.12201">here</a>, and explains how Zhipu scaled up to 1M context. This paper points out an important limitation with these indexer-based sparse attention mechanisms. If we only attend to \(k\) tokens instead of all \(L\), we reduce from \(O(L^2)\) to \(O(Lk)\). However, the indexer still operates at \(O(L^2)\) every layer, it's just a much smaller component. Therefore, we want to reduce burden on the indexer if we want to do long-context really well.
 </p>
@@ -763,21 +767,21 @@ It turns out that yes, you can do this without much problem. Adjacent layers sha
 </p>
 
 
-<div id="org85e0972" class="figure">
+<div id="orgb554396" class="figure">
 <p><img src="../images/from_clipboard/20261221_154624_oJlVTJ.png" alt="20261221_154624_oJlVTJ.png" />
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-org814ee2a" class="outline-4">
-<h4 id="org814ee2a">GLM-5.2 Long Context</h4>
-<div class="outline-text-4" id="text-org814ee2a">
+<div id="outline-container-orgdfd822a" class="outline-4">
+<h4 id="orgdfd822a">GLM-5.2 Long Context</h4>
+<div class="outline-text-4" id="text-orgdfd822a">
 <p>
 GLM-5.2 applies this to the model, using indexers for 4 layers at a time, which reduces the computational cost substantially. This allowed them to scale to 1M context and actually have that back half of the context window be somewhat usable.
 </p>
 
 
-<div id="org4f5b46b" class="figure">
+<div id="org76a524b" class="figure">
 <p><img src="../images/from_clipboard/20261221_154715_GwCOCX.png" alt="20261221_154715_GwCOCX.png" />
 </p>
 </div>
@@ -788,15 +792,15 @@ This allows them to just start scoping out some true long-context problems durin
 </div>
 </div>
 </div>
-<div id="outline-container-orgfcbc5ad" class="outline-3">
-<h3 id="orgfcbc5ad">GLM-5.3</h3>
-<div class="outline-text-3" id="text-orgfcbc5ad">
+<div id="outline-container-orgcc18a8c" class="outline-3">
+<h3 id="orgcc18a8c">GLM-5.3</h3>
+<div class="outline-text-3" id="text-orgcc18a8c">
 <p>
 GLM-5.3 was an update to the GLM-5 line which scaled up the post-training. This was a big upgrade in ability over GLM-5.2 despite using the same underlying model. However, it's one example of the shifting trend in frontier language modeling away from pretraining: the majority of compute nowadays is spent on post-training and inference, and intuitions on how these models work based on insights from pretraining may not hold up as well as they used to.
 </p>
 
 
-<div id="orgbe2648b" class="figure">
+<div id="org3cf1ae5" class="figure">
 <p><img src="../images/from_clipboard/20261222_111238_J6HvCJ.png" alt="20261222_111238_J6HvCJ.png" />
 </p>
 </div>
@@ -806,15 +810,15 @@ Z.ai's post on GLM-5.3 can be found <a href="https://z.ai/blog/glm-5.3">here</a>
 </p>
 </div>
 </div>
-<div id="outline-container-org765d5ee" class="outline-3">
-<h3 id="org765d5ee">GLM-5.4</h3>
-<div class="outline-text-3" id="text-org765d5ee">
+<div id="outline-container-org15bebf4" class="outline-3">
+<h3 id="org15bebf4">GLM-5.4</h3>
+<div class="outline-text-3" id="text-org15bebf4">
 <p>
 Finally, we arrive at GLM-5.4, released on November 23, 2026. The blog post can be found <a href="https://z.ai/blog/glm-5.4">here</a>. For now, this is included for completeness; GLM-5.4 is a more finicky, generally less reliable model compared to GLM-5.3. But it's notable for being the first in the GLM line to include <a href="https://arxiv.org/abs/2502.05171">Looped Transformers</a>, which allow the model to perform latent reasoning in addition to using reasoning tokens:
 </p>
 
 
-<div id="orgb0e2830" class="figure">
+<div id="org9f09fb3" class="figure">
 <p><img src="../images/from_clipboard/20261221_155557_PLoSXU.png" alt="20261221_155557_PLoSXU.png" />
 </p>
 </div>
@@ -837,9 +841,9 @@ The flagship is still prone to overthinking and instability, but it's an interes
 </div>
 </div>
 </div>
-<div id="outline-container-org8f25c8b" class="outline-2">
-<h2 id="org8f25c8b">DeepSeek-V4 -&gt; V4.1-Flash</h2>
-<div class="outline-text-2" id="text-org8f25c8b">
+<div id="outline-container-orge58e33b" class="outline-2">
+<h2 id="orge58e33b">DeepSeek-V4 -&gt; V4.1-Flash</h2>
+<div class="outline-text-2" id="text-orge58e33b">
 <p>
 DeepSeek had a pretty interesting year in 2026, starting off pretty slow but landing upon the classic DeepSeek "pushing architecture work and making everything way cheaper" pattern they've come to be known for.
 </p>
@@ -856,9 +860,9 @@ DeepSeek-V4 was generally considered somewhat underwhelming upon release, but a 
 In general the v4 line is primarily notable for making speed and efficiency gains in the open-source language modeling landscape. DeepSeek-v4.1-flash is outrageously cheap, and there are ample providers for it, since DeepSeek would later <a href="https://github.com/deepseek-ai/DeepInfer">open source their inference framework</a> for it<sup><a id="fnr.18" class="footref" href="#fn.18" role="doc-backlink">18</a></sup>. Most providers on Openrouter will serve at 150-200 tokens per second throughput, with cache reads priced at half a cent per million tokens. For comparison, it's on average cheaper, faster, and better than GLM-5.3-flash per <a href="https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index?models=claude-opus-5-5%2Cclaude-sonnet-5-5%2Cmuse-wonder-full%2Ckimi-k3-1-pro%2Cclaude-fable-5-1%2Cgpt-6-astra%2Cgemini-4-argon%2Cmuse-wonder%2Cgpt-6-1-sol%2Cgpt-6-1-terra%2Cgrok-4-7%2Cmimo-v2-6-pro%2Cqwen3-8-max%2Cdeepseek-v4-1-flash-1017%2Cglm-5-3%2Cling-3-1-flash-1019%2Cstep-5%2Cclaude-haiku-5-5%2Cminimax-m3-1-flash%2Cgemini-3-8-flash%2Cmuse-spark-open%2Cmistral-large-4%2Cgpt-6-luna%2Cqwen3-8-27b%2Ck2-horizon-375b-a23b%2Creflection-beam%2Cnemotron-3-5-super-vl%2Cinkling%2Cglm-5-3-flash">artificial analysis</a>. Further improvements to the model were made on 10/17 and 12/14, so it remains a very popular model today. 
 </p>
 </div>
-<div id="outline-container-org4ea8a53" class="outline-3">
-<h3 id="org4ea8a53">Manifold-Constrained Hyper-Connections (mHC)</h3>
-<div class="outline-text-3" id="text-org4ea8a53">
+<div id="outline-container-org43e457a" class="outline-3">
+<h3 id="org43e457a">Manifold-Constrained Hyper-Connections (mHC)</h3>
+<div class="outline-text-3" id="text-org43e457a">
 <p>
 This paper can be found <a href="https://arxiv.org/abs/2512.24880">here</a>. It came out on December 31, 2025.
 </p>
@@ -868,7 +872,7 @@ One of the most ubiquitous architecture primitives in neural networks is the <a 
 </p>
 
 
-<div id="org2172122" class="figure">
+<div id="orgaa8127b" class="figure">
 <p><img src="../images/from_clipboard/20261222_122736_mWu6Mx.png" alt="20261222_122736_mWu6Mx.png" />
 </p>
 </div>
@@ -878,7 +882,7 @@ Over the years many attempts have been made to make improvements to the residual
 </p>
 
 
-<div id="org74b9dc6" class="figure">
+<div id="orga71cf92" class="figure">
 <p><img src="../images/from_clipboard/20261222_123429_GOsijn.png" alt="20261222_123429_GOsijn.png" />
 </p>
 </div>
@@ -892,7 +896,7 @@ To make them not blow up, DeepSeek creates Manifold-Constrained Hyper-Connection
 </p>
 
 
-<div id="org63315fc" class="figure">
+<div id="org6b56d17" class="figure">
 <p><img src="../images/from_clipboard/20261222_122937_WxcETc.png" alt="20261222_122937_WxcETc.png" />
 </p>
 </div>
@@ -902,21 +906,21 @@ Recall <a href="https://arxiv.org/abs/2507.20534">the Kimi K2 paper</a> where th
 </p>
 </div>
 </div>
-<div id="outline-container-orgc8e61af" class="outline-3">
-<h3 id="orgc8e61af">DeepSeek-V4</h3>
-<div class="outline-text-3" id="text-orgc8e61af">
+<div id="outline-container-org27ec899" class="outline-3">
+<h3 id="org27ec899">DeepSeek-V4</h3>
+<div class="outline-text-3" id="text-org27ec899">
 <p>
 We're finally ready to talk a little bit about DeepSeek-v4. In particular, the big goal of deepseek-v4 is to make the tail end of long context much cheaper to run.
 </p>
 
 
-<div id="org5eeb57f" class="figure">
+<div id="orgf477fa6" class="figure">
 <p><img src="../images/from_clipboard/20261222_132950_wnD5E7.png" alt="20261222_132950_wnD5E7.png" />
 </p>
 </div>
 
 
-<div id="org9018440" class="figure">
+<div id="org6cda3bb" class="figure">
 <p><img src="../images/from_clipboard/20261222_133114_feMJTH.png" alt="20261222_133114_feMJTH.png" />
 </p>
 </div>
@@ -925,15 +929,15 @@ We're finally ready to talk a little bit about DeepSeek-v4. In particular, the b
 The main stars of this paper are the attention mechanism, the manifold-constrained hyperconnections, and the shift to the muon optimizer. Long agentic workflows being prohibitively expensive to run limits the ability to perform research on those contexts, so before wasting any time on those things, the long context problem needs to be tackled (this will become apparent when we look at INTELLECT-4 later).
 </p>
 </div>
-<div id="outline-container-org9631e08" class="outline-4">
-<h4 id="org9631e08">Hybrid Attention (CSA+HCA)</h4>
-<div class="outline-text-4" id="text-org9631e08">
+<div id="outline-container-orgdd4d5e8" class="outline-4">
+<h4 id="orgdd4d5e8">Hybrid Attention (CSA+HCA)</h4>
+<div class="outline-text-4" id="text-orgdd4d5e8">
 <p>
 The attention mechanism is yet again the subject of substantial engineering effort, since it's still the primary computational bottleneck in a language model. For DeepSeek-v4, they combine two types of attention: Compressed Sparse Attention (CSA) and Heavily Compressed Attention (HCA).
 </p>
 
 
-<div id="org8d9f89b" class="figure">
+<div id="orgc85effa" class="figure">
 <p><img src="../images/from_clipboard/20261222_141952_oaU50t.png" alt="20261222_141952_oaU50t.png" />
 </p>
 </div>
@@ -943,7 +947,7 @@ CSA is much like the DeepSeek Sparse Attention we've seen earlier in this post. 
 </p>
 
 
-<div id="org70a3a6d" class="figure">
+<div id="org6c15f81" class="figure">
 <p><img src="../images/from_clipboard/20261222_142711_8o72gy.png" alt="20261222_142711_8o72gy.png" />
 </p>
 </div>
@@ -953,27 +957,27 @@ HCA is even heavier (obviously), where a much larger number of tokens is compres
 </p>
 
 <p>
-<a id="orgd95a800"></a>
+<a id="orgcc5a416"></a>
 </p>
 </div>
 </div>
-<div id="outline-container-org3562171" class="outline-4">
-<h4 id="org3562171">Muon</h4>
-<div class="outline-text-4" id="text-org3562171">
+<div id="outline-container-org5b6acf9" class="outline-4">
+<h4 id="org5b6acf9">Muon</h4>
+<div class="outline-text-4" id="text-org5b6acf9">
 <p>
 Like the Kimi work, DeepSeek began using Muon in the v4 line for faster convergence. They still use AdamW for the embedding, prediction, gating factor, and RMSNorm modules. Critically, unlike Kimi, they don't use QK-Clipping, since the v4 architecture lets them apply RMSNorm on the attention queries and KV entires. This amounts to doing the same thing &ndash; preventing the attention logits from exploding &ndash; but in a slightly different way.
 </p>
 </div>
 </div>
-<div id="outline-container-org6cddd60" class="outline-4">
-<h4 id="org6cddd60">Efficiency</h4>
-<div class="outline-text-4" id="text-org6cddd60">
+<div id="outline-container-org7ee4dd0" class="outline-4">
+<h4 id="org7ee4dd0">Efficiency</h4>
+<div class="outline-text-4" id="text-org7ee4dd0">
 <p>
 A huge, huge portion of this paper is making sure they have everything implemented as efficiently as possible. I think these details are less useful to cover in detail in a summary, so I will hesitantly gloss over them<sup><a id="fnr.20" class="footref" href="#fn.20" role="doc-backlink">20</a></sup>. But it's important to understand that they're there, for understanding what kind of paper this is: section 3 describes in high detail all the little details that needed to be implemented for maximum throughput, determinism, performance, etc. 
 </p>
 
 
-<div id="org3bb20e2" class="figure">
+<div id="orge3b617c" class="figure">
 <p><img src="../images/from_clipboard/20261222_144421_8exQk4.png" alt="20261222_144421_8exQk4.png" />
 </p>
 </div>
@@ -983,9 +987,9 @@ One note I will mention is their KV Cache storage, which is a big detail. For CS
 </p>
 </div>
 </div>
-<div id="outline-container-org3c06a7b" class="outline-4">
-<h4 id="org3c06a7b">Training</h4>
-<div class="outline-text-4" id="text-org3c06a7b">
+<div id="outline-container-org71bd87c" class="outline-4">
+<h4 id="org71bd87c">Training</h4>
+<div class="outline-text-4" id="text-org71bd87c">
 <p>
 Training largely follows DeepSeek-v3, but with a larger dataset. Flash uses 43 layers with a hidden dim of 4096, Pro uses 61 layers with a hidden dim on 7168. Both interleave CSA and HCA as they go through the network. There's a bunch of cool new parameters to mess with now, like <i>mHC expansion factor</i>, but these are mostly just minor engineering details which you can see in the code yourself. DeepSeek pretrains on 32T and 33T tokens for flash and pro, respectively, and actually release the base models (which will again be important when we visit INTELLECT-4).
 </p>
@@ -1017,9 +1021,9 @@ Not much is given here but we can probably assume it's similar in concept to the
 </p>
 </div>
 </div>
-<div id="outline-container-orgba7401f" class="outline-4">
-<h4 id="orgba7401f">On-Policy Distillation</h4>
-<div class="outline-text-4" id="text-orgba7401f">
+<div id="outline-container-orgc101b71" class="outline-4">
+<h4 id="orgc101b71">On-Policy Distillation</h4>
+<div class="outline-text-4" id="text-orgc101b71">
 <p>
 As mentioned before, v4 trains 10 specialist models to be good in different domains (math, code, etc) and then combines them using On-Policy distillation. The way this works is that the student model gets to learn upon it's own trajectories, and and they learn from the output distributions of the teacher models, which are each given a weight. Formally:
 </p>
@@ -1037,18 +1041,18 @@ Interestingly, they call out their approach being different from GLM here: they 
 </p>
 </div>
 </div>
-<div id="outline-container-orgd2b0d12" class="outline-4">
-<h4 id="orgd2b0d12">Discussion</h4>
-<div class="outline-text-4" id="text-orgd2b0d12">
+<div id="outline-container-org17b5db0" class="outline-4">
+<h4 id="org17b5db0">Discussion</h4>
+<div class="outline-text-4" id="text-org17b5db0">
 <p>
 Like I mentioned, the v4 model drops were considered just okay when they dropped. The clear priority in this paper seemed to be driving down cost and pushing long-context, which would lay the foundations later for them to publish v4.1, which was recieved more warmly by the general population. They would also release a base model! Which is super valuable for open research, as we will see later with INTELLECT-4.
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-orgba276d2" class="outline-3">
-<h3 id="orgba276d2">DeepSeek-v4.1-Flash</h3>
-<div class="outline-text-3" id="text-orgba276d2">
+<div id="outline-container-org1beca40" class="outline-3">
+<h3 id="org1beca40">DeepSeek-v4.1-Flash</h3>
+<div class="outline-text-3" id="text-org1beca40">
 <p>
 A few months later, DeepSeek dropped v4.1-flash, which was a totally different model altogether (despite the name). Given that it's a DeepSeek paper, what do you think it was about? That's right: making the KV cache smaller, using a new attention variant, and making the model perform better in long context.
 </p>
@@ -1058,7 +1062,7 @@ DeepSeek-v4.1-Flash is very interesting, since it breaks from the ubiquitous dec
 </p>
 
 
-<div id="org588b861" class="figure">
+<div id="orgfded406" class="figure">
 <p><img src="../images/from_clipboard/20261222_172509_dAFXE9.png" alt="20261222_172509_dAFXE9.png" />
 </p>
 </div>
@@ -1071,11 +1075,11 @@ To me, we have arrived at a satifying answer here for how 1M context windows cou
 There's a lot to go over here, but the end result is that this model was quite strong, and can be blast through extremely cheap tokens very quickly.
 </p>
 </div>
-<div id="outline-container-org5c22f32" class="outline-4">
-<h4 id="org5c22f32">Model Architecture</h4>
-<div class="outline-text-4" id="text-org5c22f32">
+<div id="outline-container-orgc1e09b0" class="outline-4">
+<h4 id="orgc1e09b0">Model Architecture</h4>
+<div class="outline-text-4" id="text-orgc1e09b0">
 
-<div id="org62d76a1" class="figure">
+<div id="org364185e" class="figure">
 <p><img src="../images/from_clipboard/20261222_174026_zuW4Rx.png" alt="20261222_174026_zuW4Rx.png" />
 </p>
 </div>
@@ -1085,7 +1089,7 @@ Remember when you first got into language models, and you read Vaswani et al 201
 </p>
 
 
-<div id="orgfee2166" class="figure">
+<div id="orgd285f1b" class="figure">
 <p><img src="../images/from_clipboard/20261222_174130_sTqNPA.png" alt="20261222_174130_sTqNPA.png" />
 </p>
 </div>
@@ -1103,7 +1107,7 @@ You might recognize this idea as being pretty similar to the core idea behind Mu
 </p>
 
 
-<div id="orgfc69c22" class="figure">
+<div id="org30569b2" class="figure">
 <p><img src="../images/from_clipboard/20261222_181254_OZxA0D.png" alt="20261222_181254_OZxA0D.png" />
 </p>
 </div>
@@ -1113,11 +1117,11 @@ This basically cuts the amount of computation in half for prefill, which is a pr
 </p>
 </div>
 </div>
-<div id="outline-container-orgb6f61e3" class="outline-4">
-<h4 id="orgb6f61e3">Compressed Sparse Attention 2 + Bounded SWA</h4>
-<div class="outline-text-4" id="text-orgb6f61e3">
+<div id="outline-container-orgba63687" class="outline-4">
+<h4 id="orgba63687">Compressed Sparse Attention 2 + Bounded SWA</h4>
+<div class="outline-text-4" id="text-orgba63687">
 
-<div id="org60e6333" class="figure">
+<div id="org43fd6c7" class="figure">
 <p><img src="../images/from_clipboard/20261222_181742_oH34Fg.png" alt="20261222_181742_oH34Fg.png" />
 </p>
 </div>
@@ -1131,21 +1135,21 @@ The three strategies for storing the sliding window KV entries are also gone now
 </p>
 </div>
 </div>
-<div id="outline-container-org729483e" class="outline-4">
-<h4 id="org729483e">Engram</h4>
-<div class="outline-text-4" id="text-org729483e">
+<div id="outline-container-orgcf83fda" class="outline-4">
+<h4 id="orgcf83fda">Engram</h4>
+<div class="outline-text-4" id="text-orgcf83fda">
 <p>
 Engram is an idea from DeepSeek which was released in January 12, 2026. This paper can be found <a href="https://arxiv.org/abs/2601.07372">here</a>. The core idea of this paper is that when models want to retrieve a fact, they have to simulate retrieval by computing it. Engram asks the very simple question of what happens if we can package an n-gram embedding table which allows the model to perform O(1) lookup instead of relying on many forward passes to simulate what probably should just be an O(1) lookup<sup><a id="fnr.25" class="footref" href="#fn.25" role="doc-backlink">25</a></sup>.
 </p>
 
 
-<div id="org66a3562" class="figure">
+<div id="orged01bf7" class="figure">
 <p><img src="../images/from_clipboard/20261222_183732_5fL1rW.png" alt="20261222_183732_5fL1rW.png" />
 </p>
 </div>
 
 
-<div id="org5d116f7" class="figure">
+<div id="orge538af3" class="figure">
 <p><img src="../images/from_clipboard/20261222_183909_K1Ezfx.png" alt="20261222_183909_K1Ezfx.png" />
 </p>
 </div>
@@ -1168,15 +1172,15 @@ In DSV4.1-Flash, they use engram evenly across two modules, adding an additional
 </p>
 </div>
 </div>
-<div id="outline-container-orgf059262" class="outline-4">
-<h4 id="orgf059262">DSpark</h4>
-<div class="outline-text-4" id="text-orgf059262">
+<div id="outline-container-orgd37f656" class="outline-4">
+<h4 id="orgd37f656">DSpark</h4>
+<div class="outline-text-4" id="text-orgd37f656">
 <p>
 DSpark is another paper by DeepSeek which replaces the MTP module in previous DeepSeeks. This paper can be found <a href="https://arxiv.org/abs/2607.05147">here</a>. It came out on July 6, 2026. Recall from our earlier discussion of DeepSeek-V3 that they were able to implement a sort of pseudo-speculative-decoding by using extra MTP modules bolted on top of the main module which predict the next couple of tokens, effectively using the representation generated by the main model as an input feature for the "smaller drafter model".
 </p>
 
 
-<div id="org1c78a12" class="figure">
+<div id="org94dd9a8" class="figure">
 <p><img src="../images/from_clipboard/20261222_185805_WjKVcM.png" alt="20261222_185805_WjKVcM.png" />
 </p>
 </div>
@@ -1186,7 +1190,7 @@ DSpark is their improvement upon this idea. In DSpark, they do what they call "S
 </p>
 
 
-<div id="org5bffa8b" class="figure">
+<div id="org77761f6" class="figure">
 <p><img src="../images/from_clipboard/20261222_190058_Cf8q95.png" alt="20261222_190058_Cf8q95.png" />
 </p>
 </div>
@@ -1200,9 +1204,9 @@ This isn't trained concurrently with the model, but is instead added after pretr
 </p>
 </div>
 </div>
-<div id="outline-container-orgf3068a7" class="outline-4">
-<h4 id="orgf3068a7">Multimodal</h4>
-<div class="outline-text-4" id="text-orgf3068a7">
+<div id="outline-container-org4a714da" class="outline-4">
+<h4 id="org4a714da">Multimodal</h4>
+<div class="outline-text-4" id="text-org4a714da">
 <p>
 The multimodal backbone largely follows DeepSeek-VL2, but with a ViT trained from scratch rather than starting from a SigLIP base. Like VL2 it uses the pixel unshuffle operation, the linear projection to token space, and auxiliary-loss-free load balancing, but following <a href="https://arxiv.org/abs/2409.12191v2">Qwen-VL2</a> it uses 2D RoPE for position embeddings.
 </p>
@@ -1212,9 +1216,9 @@ Interestingly, this step is still kept at arms-length from the text-only part of
 </p>
 </div>
 </div>
-<div id="outline-container-org70e9637" class="outline-4">
-<h4 id="org70e9637">Post-Training</h4>
-<div class="outline-text-4" id="text-org70e9637">
+<div id="outline-container-orgb03938e" class="outline-4">
+<h4 id="orgb03938e">Post-Training</h4>
+<div class="outline-text-4" id="text-orgb03938e">
 <p>
 The post-training stack is almost entirely the same as DeepSeek-V4, and the sole updates in this section are about what the model is trained on, rather than how. Scaling the post-training environments, as we've seen and will see, is the name of the game in model training now.
 </p>
@@ -1228,7 +1232,7 @@ But mostly, they do tons of these. There's even an ominous note in here which co
 </p>
 
 
-<div id="org022add3" class="figure">
+<div id="orgfe176ec" class="figure">
 <p><img src="../images/from_clipboard/20261222_193318_dXXhBw.png" alt="20261222_193318_dXXhBw.png" />
 </p>
 </div>
@@ -1238,7 +1242,7 @@ New to v4.1 flash is a knob for reasoning level from 1-100, rather than just thr
 </p>
 
 
-<div id="orgb14ad96" class="figure">
+<div id="org4743e5f" class="figure">
 <p><img src="../images/from_clipboard/20261222_193519_5H2uYW.png" alt="20261222_193519_5H2uYW.png" />
 </p>
 </div>
@@ -1248,7 +1252,7 @@ I think it makes the most sense just to reproduce their description of how this 
 </p>
 
 
-<div id="org72b525d" class="figure">
+<div id="org6006190" class="figure">
 <p><img src="../images/from_clipboard/20261222_193828_rs18yV.png" alt="20261222_193828_rs18yV.png" />
 </p>
 </div>
@@ -1259,15 +1263,15 @@ At the last step of post-training, they do full-vocabulary on-policy distillatio
 </div>
 </div>
 </div>
-<div id="outline-container-org7d09051" class="outline-3">
-<h3 id="org7d09051">Discussion</h3>
-<div class="outline-text-3" id="text-org7d09051">
+<div id="outline-container-orga83fefe" class="outline-3">
+<h3 id="orga83fefe">Discussion</h3>
+<div class="outline-text-3" id="text-orga83fefe">
 <p>
 DeepSeek-v4.1-Flash is a model which works well in really big swarms with lots of agents. It's helpful that it's relatively small, fast, and cheap to run, since those are all very desirable properties of multi-agent systems.
 </p>
 
 
-<div id="orge564511" class="figure">
+<div id="orgae9ae98" class="figure">
 <p><img src="../images/from_clipboard/20261222_194149_6XmNXY.png" alt="20261222_194149_6XmNXY.png" />
 </p>
 </div>
@@ -1278,47 +1282,241 @@ I think it's a bit much for the claim in the paper that DeepSeek-v4.1-Flash "clo
 </div>
 </div>
 </div>
-<div id="outline-container-orgac15a0f" class="outline-2">
-<h2 id="orgac15a0f"><span class="todo TODO">TODO</span> Kimi K3</h2>
-<div class="outline-text-2" id="text-orgac15a0f">
+<div id="outline-container-org4b25aa8" class="outline-2">
+<h2 id="org4b25aa8">Kimi K3 -&gt; K3.1</h2>
+<div class="outline-text-2" id="text-org4b25aa8">
 <p>
-This paper can be found <a href="https://arxiv.org/abs/2607.24653">here</a>. It came out on July 27, 2026. 
+On July 27, 2026, Kimi put out the Kimi K3 paper. This paper can be found <a href="https://arxiv.org/abs/2607.24653">here</a>.
+</p>
+
+<p>
+Kimi compared to DeepSeek has taken a decidedly different approach compared to DeepSeek, opting for much larger, beefier models that perform really well. Kimi K3 is a 2.8 trillion parameter model with 104B active parameters &ndash; it is by some margin the largest open model out there by parameter count. That it exists at all is no small feat of engineering.
+</p>
+
+<p>
+Architecturally, Kimi K3 is pretty different from the models we've looked at so far. The main contributions here (other than just scaling to a huge parameter count) are Kimi Delta Attention, Attention Residuals, and Stable LatentMoE. We will see that these are conceptually similar to solutions we've seen so far, but philosophically different. 
+</p>
+
+
+<div id="orgb8546d1" class="figure">
+<p><img src="../images/from_clipboard/20261222_201539_nEQBNB.png" alt="20261222_201539_nEQBNB.png" />
 </p>
 </div>
-<div id="outline-container-org640a091" class="outline-3">
-<h3 id="org640a091"><span class="todo TODO">TODO</span> Kimi Linear / Kimi Delta Attention (KDA)</h3>
-<div class="outline-text-3" id="text-org640a091">
+</div>
+<div id="outline-container-orgd03de91" class="outline-3">
+<h3 id="orgd03de91">Kimi Linear / Kimi Delta Attention (KDA)</h3>
+<div class="outline-text-3" id="text-orgd03de91">
 <p>
-This paper can be found <a href="https://arxiv.org/abs/2510.26692">here</a>. It came out on October 30, 2025.
+Kimi Delta Attention is Kimi's own attention variant, which they demonstrated in a 48B/3B MoE model called <a href="https://arxiv.org/abs/2510.26692">Kimi Linear</a>. It came out on October 30, 2025. Their primary result is that this combining this variant with Multi-Head Latent Attention outperforms using MLA alone.
+</p>
+
+<p>
+Kimi Delta Attention is similar in concept to <a href="https://arxiv.org/abs/2412.06464">Gated DeltaNet</a>, a 2024 paper which is, itself, extending <a href="https://arxiv.org/abs/2405.21060">Mamba2</a>, which in turn was extending <a href="https://arxiv.org/abs/2312.00752">Mamba</a><sup><a id="fnr.27" class="footref" href="#fn.27" role="doc-backlink">27</a></sup>. The core idea behind Mamba is <i>Selective State Space Models</i> compress the entire previous context into a fixed-sized hidden state, allowing it to train in parallel like a transformer but run in inference like a vanilla <a href="https://en.wikipedia.org/wiki/Recurrent_neural_network">recurrent neural network</a>.
+</p>
+
+
+<div id="orga3e98d7" class="figure">
+<p><img src="../images/from_clipboard/20261222_212728_OkLysR.png" alt="20261222_212728_OkLysR.png" />
+</p>
+</div>
+
+<p>
+Much like RNNs, a fixed size hidden state can't hold everything, so it breaks down a little bit at long context lengths. Mamba2 improved upon Mamba by simplifying this state update so that it was more similar to <a href="https://arxiv.org/abs/2006.16236">Linear Attention</a>, an equivalence they called "state space duality". The main difference here is that Mamba2 can be trained via matrix multiplications, which are fast, instead of sequential scans, which are slow.
+</p>
+
+
+<div id="org686dff2" class="figure">
+<p><img src="../images/from_clipboard/20261222_212920_wVse0i.png" alt="20261222_212920_wVse0i.png" />
+</p>
+</div>
+
+<p>
+Gated DeltaNet extended Mamba2 by adding a <i>delta rule</i>. Mamba2's hidden state will decay over time as new information gets added, which means performance degrades signficiantly at long sequence lengths. Mamba2 works by decaying the state and then adding some new key \(S_t = \alpha_tS_{t-1} + v_tk_t^T\). Gated DeltaNet will instead subtract out the current value at a particular key for the given token, then write: \(S_t = \alpha_tS_{t-1}(I - \beta_tk_tk_t^T) + v_tk_t^T\)
+</p>
+
+
+<div id="orgc83cb67" class="figure">
+<p><img src="../images/from_clipboard/20261222_213337_nqgz1L.png" alt="20261222_213337_nqgz1L.png" />
+</p>
+</div>
+
+<p>
+And Kimi Delta Attention improves upon this by adding a finegrained diagonalized gate that lets the model decay each channel by a specific amount that it wants to, rather than a single scalar \(\alpha_t\)<sup><a id="fnr.28" class="footref" href="#fn.28" role="doc-backlink">28</a></sup>.
+</p>
+
+
+<div id="org88a2f4a" class="figure">
+<p><img src="../images/from_clipboard/20261222_201759_ZGKyyJ.png" alt="20261222_201759_ZGKyyJ.png" />
+</p>
+</div>
+
+
+<div id="orgc75ce54" class="figure">
+<p><img src="../images/from_clipboard/20261222_201659_B4nzhu.png" alt="20261222_201659_B4nzhu.png" />
+</p>
+</div>
+
+<p>
+In Kimi K3, they combine this with gated MLA, doing three blocks of KDA and then one block of gated MLA per group of blocks. 
 </p>
 </div>
 </div>
-<div id="outline-container-org65ace34" class="outline-3">
-<h3 id="org65ace34"><span class="todo TODO">TODO</span> Attention Residuals</h3>
-<div class="outline-text-3" id="text-org65ace34">
+<div id="outline-container-orge146428" class="outline-3">
+<h3 id="orge146428">Attention Residuals</h3>
+<div class="outline-text-3" id="text-orge146428">
 <p>
-This paper can be found <a href="https://arxiv.org/abs/2603.15031">here</a>. It came out on March 16, 2026.
+Attention Residuals is Kimi's attempt to improve the residual connection component, very similar to manifold-constrained hyper-connections from DeepSeek. Their original paper can be found <a href="https://arxiv.org/abs/2603.15031">here</a>. It came out on March 16, 2026.
+</p>
+
+
+<div id="org135b7fe" class="figure">
+<p><img src="../images/from_clipboard/20261222_202255_i8HtG0.png" alt="20261222_202255_i8HtG0.png" />
+</p>
+</div>
+
+<p>
+The high level idea here is again inspired by RNNs. Rather than just accumulating every layer with a standard residual, Attention Residuals add softmax attention weights there, and connect them to all previous attention blocks. This lets information travel across depth with only a single d-dimensional vector per layer. In their experiments, they show better results with this than with mHC. 
+</p>
+
+<p>
+They also introduce Block AttentionRes, which is a variant of this which is even easier to implement in regimes where you might have to shard the model and communicate information across pipeline stages. This is the variant used in Kimi K3, where they use Block Attention Residuals across 8 blocks of 12 layers. 
+</p>
+</div>
+</div>
+<div id="outline-container-org7c018a7" class="outline-3">
+<h3 id="org7c018a7">Stable LatentMoE</h3>
+<div class="outline-text-3" id="text-org7c018a7">
+<p>
+<a href="https://arxiv.org/pdf/2601.18089">LatentMoE</a> is a January 2026 paper by nvidia, which, to make a long story short, does the mixture of experts step in a projected down latent space.
+</p>
+
+
+<div id="org385d906" class="figure">
+<p><img src="../images/from_clipboard/20261222_220519_3TPKxJ.png" alt="20261222_220519_3TPKxJ.png" />
+</p>
+</div>
+
+<p>
+This is specifically targeting that DeepSeek-MoE style shared expert and fine-grained expert segmentation style of MoE. In their paper they keep the shared experts at full width and select a lot more experts, since they get to be smaller due to being projected down first.
+</p>
+
+<p>
+Kimi K3 uses this which lets them select 16 experts from a pool of 896, which is very sparse. But LatentMoE has two issues: first, that it produces exploding internal activations by doing too many chained matmuls in sequence; second, that having so many experts makes auxiliary-loss-free-balance stop working well. So they introduce what they call <i>Stable LatentMoE</i> which fixes these things with three strategies:
+</p>
+
+<ol class="org-ol">
+<li>adding RMSNorm before up-projection</li>
+<li>adding sigmoid tanh GLU (SiTU-FLU) to prevent activation explosions</li>
+<li>using Quantile Balancing instead of regular loss-free-balance.</li>
+</ol>
+
+<p>
+This last one is interesting, it adjusts a bunch of the experts at once based on which one is in the lowest quantile, in order to keep the global balance even with a lot more experts.
+</p>
+
+
+<div id="orge0ddf6e" class="figure">
+<p><img src="../images/from_clipboard/20261222_221119_1wtBJ9.png" alt="20261222_221119_1wtBJ9.png" />
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-org4ec1b94" class="outline-2">
-<h2 id="org4ec1b94">GLM-5.3-Flash</h2>
-<div class="outline-text-2" id="text-org4ec1b94">
+<div id="outline-container-orge753420" class="outline-3">
+<h3 id="orge753420">Training, Post-Training</h3>
+<div class="outline-text-3" id="text-orge753420">
+<p>
+Like DeepSeek-v4.1-Flash, Kimi K3 trains MoonViT-V2 entirely from scratch, a big departure from K2.5. They say this results in more stable training, and they actually do have an ablation starting from SigLIP which shows that it results in fewer loss spikes.
+</p>
+
+
+<div id="org1fc6314" class="figure">
+<p><img src="../images/from_clipboard/20261222_221522_Nx2eHY.png" alt="20261222_221522_Nx2eHY.png" />
+</p>
+</div>
+
+<p>
+Data mix for pretraining largely follows Kimi K2 and K2.5, but obviously bigger and better than ever. Post-training follows a recipe that should sound pretty familiar now: initialized baseline capabilities with supervised finetuning, create expert models via reinforcement learning, distill the expert models back into the SFT model with multi-teacher on-policy distillation<sup><a id="fnr.29" class="footref" href="#fn.29" role="doc-backlink">29</a></sup>. 
+</p>
+
+<p>
+There is some interesting stuff here about the task synthesis component, though. Kimi does this interesting thing I haven't seen elsewhere, where they will attempt to construct a knowledge graph of the model's capabilities. 
+</p>
+
+
+<div id="orgd000d7e" class="figure">
+<p><img src="../images/from_clipboard/20261222_202037_ydGUYu.png" alt="20261222_202037_ydGUYu.png" />
+</p>
+</div>
+
+<p>
+They will use this knowledge graph to keep track of concepts they don't know well, and agentically search the web to look for related concepts to add to the graph, for materials to base new task on, and to synthesize tasks which the model seems to struggle on.
+</p>
+</div>
+</div>
+<div id="outline-container-org9698542" class="outline-3">
+<h3 id="org9698542">Kimi K3.1 Pro</h3>
+<div class="outline-text-3" id="text-org9698542">
+<p>
+In October 2026, Kimi released <a href="https://www.kimi.ai/blog/kimi-k3-1-pro">Kimi K3.1 Pro</a> with an accompanying tech blog. This is a post-trained version of Kimi-K3 which currently sits as the most powerful open model available. 
+</p>
+
+
+<div id="org3a4bfaf" class="figure">
+<p><img src="../images/from_clipboard/20261222_203735_HCvJ3D.png" alt="20261222_203735_HCvJ3D.png" />
+</p>
+</div>
+
+<p>
+There's not much to say on how it was trained, though. The blog has mostly no details, but it's worth mentioning as a footnote (i.e. "later this was trained to be even better").
+</p>
+</div>
+</div>
+<div id="outline-container-org9df6f8d" class="outline-3">
+<h3 id="org9df6f8d">Discussion</h3>
+<div class="outline-text-3" id="text-org9df6f8d">
+<p>
+Kimi has held the top open model slot for quite some time now, having been mostly unchallenged. They are in a somewhat interesting spot, as seemingly the only open lab able to train at ~3T parameter scale, and therefore somewhat able to punch at the frontier more directly.
+</p>
+
+<p>
+This is somewhat directly stated as a part of their strategy, and I think it's good for the ecosystem. From the intro of their K3 paper:
+</p>
+
+<blockquote>
+<p>
+However, while the open-source model ecosystem has advanced rapidly on
+[test-time scaling], it has progressed slowly on [training larger
+models]: many recent models remain within or slightly above the
+1T-class parameter regime. As increasingly sophisticated reasoning and
+agentic reinforcement learning methods are applied to pre-trained
+foundations of similar scale, open-source progress risks converging
+while the gap to the strongest proprietary systems widens.
+</p>
+</blockquote>
+
+<p>
+I don't know if Kimi models get that much use right now, given the size and the price, but they might be the best we currently have at understanding some of the training challenges that might emerge past the 1T parameter scale. It's really hard to tell how large the western closed frontier models are, so this is really useful for us. 
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-orgd0158f4" class="outline-2">
+<h2 id="orgd0158f4">GLM-5.3-Flash</h2>
+<div class="outline-text-2" id="text-orgd0158f4">
 <p>
 This post can be found <a href="https://z.ai/blog/glm-5.3-flash">here</a>. It came out on August 26, 2026.
 </p>
 
 <p>
-GLM-5.3-flash was a separate model architecture compared to the GLM-5 line, with the intent to make it more efficient and natively multimodal. They got a really, really good result with this. The model was anonymously tested on openrouter as "<a href="https://www.reddit.com/r/LocalLLaMA/comments/1vu620d/new_stealth_model_ox_alpha_look_like_glm_or_mimo/">ox-alpha</a>" free for a week, and they served 40T+ tokens with no capacity problems<sup><a id="fnr.27" class="footref" href="#fn.27" role="doc-backlink">27</a></sup>.
+GLM-5.3-flash was a separate model architecture compared to the GLM-5 line, with the intent to make it more efficient and natively multimodal. They got a really, really good result with this. The model was anonymously tested on openrouter as "<a href="https://www.reddit.com/r/LocalLLaMA/comments/1vu620d/new_stealth_model_ox_alpha_look_like_glm_or_mimo/">ox-alpha</a>" free for a week, and they served 40T+ tokens with no capacity problems<sup><a id="fnr.30" class="footref" href="#fn.30" role="doc-backlink">30</a></sup>.
 </p>
 
 <p>
-5.3-flash mostly mixes together stuff we've already seen so far. They use manifold-constrained hyper-connections, multi-token prediction, and a mix of linear and sparse attention. The model is still pretty large, at 320B parameters, but most of that is width: the model has only 45 layers and activates just 18B. In effect this means that the model is outrageously cheap to serve: nowadays it's priced at about $0.12/$0.40 on openrouter, which is comparable to GPT-6 Luna at $0.10/$0.50<sup><a id="fnr.28" class="footref" href="#fn.28" role="doc-backlink">28</a></sup>.
+5.3-flash mostly mixes together stuff we've already seen so far. They use manifold-constrained hyper-connections, multi-token prediction, and a mix of linear and sparse attention. The model is still pretty large, at 320B parameters, but most of that is width: the model has only 45 layers and activates just 18B. In effect this means that the model is outrageously cheap to serve: nowadays it's priced at about $0.12/$0.40 on openrouter, which is comparable to GPT-6 Luna at $0.10/$0.50<sup><a id="fnr.31" class="footref" href="#fn.31" role="doc-backlink">31</a></sup>.
 </p>
 
 
-<div id="orgf64695a" class="figure">
+<div id="org6597cf1" class="figure">
 <p><img src="../images/from_clipboard/20261009_154559.png" alt="20261009_154559.png" />
 </p>
 </div>
@@ -1336,15 +1534,15 @@ You might wonder: "which is better, DeepSeek Sparse Attention with IndexCache, o
 </p>
 
 
-<div id="org9d9e6a7" class="figure">
+<div id="org1aa04ce" class="figure">
 <p><img src="../images/from_clipboard/20261221_164721_ATfC03.png" alt="20261221_164721_ATfC03.png" />
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-org7d26427" class="outline-2">
-<h2 id="org7d26427">Thinking Machines</h2>
-<div class="outline-text-2" id="text-org7d26427">
+<div id="outline-container-orgc647ff2" class="outline-2">
+<h2 id="orgc647ff2">Thinking Machines</h2>
+<div class="outline-text-2" id="text-orgc647ff2">
 <p>
 Mira Murati's <a href="https://en.wikipedia.org/wiki/Thinking_Machines_Lab">Thinking Machines Lab</a> for a while was known for a bit as a talent revolving door, they were the subject of <a href="https://www.reddit.com/r/OpenAI/comments/1qd4ujq/two_thinking_machines_lab_cofounders_are_leaving/">some drama</a> where various people came and went. I liked their earlier offering of Tinker, which allowed you to simplify small-scale academic training runs, I used it a bit in some other projects. But in late 2026 they released a pair of super impressive small-scale models which brought them back into the public eye.
 </p>
@@ -1359,19 +1557,19 @@ Humanity has flourished through individual weirdness and creative tension. We en
 </p>
 </blockquote>
 </div>
-<div id="outline-container-org2ec3550" class="outline-3">
-<h3 id="org2ec3550">Inkling 2 Small</h3>
-<div class="outline-text-3" id="text-org2ec3550">
+<div id="outline-container-orgbfa66e9" class="outline-3">
+<h3 id="orgbfa66e9">Inkling 2 Small</h3>
+<div class="outline-text-3" id="text-orgbfa66e9">
 <p>
 The technical blog post can be found <a href="https://thinkingmachines.ai/news/inkling-2-small/">here</a>. It came out on November 5, 2026.
 </p>
 
 <p>
-Inkling 2 Small is a 594B parameter mixture-of-experts model with 17B active parameters, supporting image input and configurable effort. It was one of the top open source American models at the time of release, having since been passed by <a href="https://research.meta.ai/blog/muse-glimmer-1-5">Muse Glimmer 1.5</a><sup><a id="fnr.29" class="footref" href="#fn.29" role="doc-backlink">29</a></sup> and <a href="https://www.aboutamazon.com/amazon-ergo">Amazon Ergo</a>.
+Inkling 2 Small is a 594B parameter mixture-of-experts model with 17B active parameters, supporting image input and configurable effort. It was one of the top open source American models at the time of release, having since been passed by <a href="https://research.meta.ai/blog/muse-glimmer-1-5">Muse Glimmer 1.5</a><sup><a id="fnr.32" class="footref" href="#fn.32" role="doc-backlink">32</a></sup> and <a href="https://www.aboutamazon.com/amazon-ergo">Amazon Ergo</a>.
 </p>
 
 
-<div id="orgd21c046" class="figure">
+<div id="org3f6ce24" class="figure">
 <p><img src="../images/from_clipboard/20261221_171004_wodlA5.png" alt="20261221_171004_wodlA5.png" />
 </p>
 </div>
@@ -1381,17 +1579,17 @@ The vision encoder for this is based on the <a href="https://arxiv.org/pdf/2504.
 </p>
 
 <p>
-There are some super interesting tidbits in the training section of this paper. For one thing, they vaguely mention "base-recovered" models, where they fine-tune on a dataset of pretrain-formatted code in order to "reproduce the base model", validating it against examples where the ground truth base model is actually available. I'm not 100% certain it works (and if it doesn't this is a pretty flimsy experiment) but as a concept it's very interesting<sup><a id="fnr.30" class="footref" href="#fn.30" role="doc-backlink">30</a></sup>.
+There are some super interesting tidbits in the training section of this paper. For one thing, they vaguely mention "base-recovered" models, where they fine-tune on a dataset of pretrain-formatted code in order to "reproduce the base model", validating it against examples where the ground truth base model is actually available. I'm not 100% certain it works (and if it doesn't this is a pretty flimsy experiment) but as a concept it's very interesting<sup><a id="fnr.33" class="footref" href="#fn.33" role="doc-backlink">33</a></sup>.
 </p>
 
 
-<div id="org880bbaf" class="figure">
+<div id="org3a4a101" class="figure">
 <p><img src="../images/from_clipboard/20261221_171934_S7Vj46.png" alt="20261221_171934_S7Vj46.png" />
 </p>
 </div>
 
 <p>
-Some more interesting training information is the admission that a lot of their training mix came from distilling Kimi K3, as well as mentioning that they opted not to perform multi-teacher distillation in RL, unlike their previous releases<sup><a id="fnr.31" class="footref" href="#fn.31" role="doc-backlink">31</a></sup>.
+Some more interesting training information is the admission that a lot of their training mix came from distilling Kimi K3, as well as mentioning that they opted not to perform multi-teacher distillation in RL, unlike their previous releases<sup><a id="fnr.34" class="footref" href="#fn.34" role="doc-backlink">34</a></sup>.
 </p>
 
 <p>
@@ -1399,9 +1597,9 @@ Inkling is in general still a research preview model, it's not really designed f
 </p>
 </div>
 </div>
-<div id="outline-container-org45fa9a3" class="outline-3">
-<h3 id="org45fa9a3">Inkling 2 Mini</h3>
-<div class="outline-text-3" id="text-org45fa9a3">
+<div id="outline-container-orgeaa978a" class="outline-3">
+<h3 id="orgeaa978a">Inkling 2 Mini</h3>
+<div class="outline-text-3" id="text-orgeaa978a">
 <p>
 Inkling 2 Mini is a 26.4B parameter mixture-of-experts model with 3.4B active parameters. The technical blog post can be found <a href="https://thinkingmachines.ai/news/inkling-2-mini/">here</a>. At the time of release, it was the best open-weight model under 100B parameters, and quickly became the belle of the ball among local model enthusiasts.
 </p>
@@ -1414,15 +1612,15 @@ This model was super interesting beyond just being a good small model. In partic
 Looped transformers are conceptually interesting. If you unfurl them on any given forward pass RNN-style, it's sort of like they are a different size model depending on the query. In practice, they're a way to scale yet another compute axis beyond output tokens and training data. 
 </p>
 </div>
-<div id="outline-container-org2ad372b" class="outline-4">
-<h4 id="org2ad372b">Looped Transformers</h4>
-<div class="outline-text-4" id="text-org2ad372b">
+<div id="outline-container-orgae0b28b" class="outline-4">
+<h4 id="orgae0b28b">Looped Transformers</h4>
+<div class="outline-text-4" id="text-orgae0b28b">
 <p>
 Looped transformers are a pretty old idea, they have not seen much time in the sun because they are famously finicky to train properly. The key insight to understand about Looped transformers is that the middle layers do all the abstract stuff, and the beginning and end layers translate to-and-from whatever representations we're inputting and outputting. This is cited in the blogpost as belonging to the <a href="https://arxiv.org/pdf/1807.03819">Universal Transformers</a> paper from 2018, but I like the figures from the 2024 <a href="https://arxiv.org/abs/2407.09298v1">Transformer Layers as Painters</a> from Sakana AI:
 </p>
 
 
-<div id="org1bdcc95" class="figure">
+<div id="org09df19c" class="figure">
 <p><img src="../images/from_clipboard/20261221_174158_dxz9TX.png" alt="20261221_174158_dxz9TX.png" />
 </p>
 </div>
@@ -1432,7 +1630,7 @@ This seems to be a function of the purely additive nature of transformer models 
 </p>
 
 
-<div id="org202347d" class="figure">
+<div id="org9b24bb9" class="figure">
 <p><img src="../images/from_clipboard/20261221_174306_dDfneO.png" alt="20261221_174306_dDfneO.png" />
 </p>
 </div>
@@ -1442,7 +1640,7 @@ A cool result from the Painters paper which points to the intuition here is whet
 </p>
 
 
-<div id="orgcc7275a" class="figure">
+<div id="org59528fc" class="figure">
 <p><img src="../images/from_clipboard/20261221_174504_iv2SEG.png" alt="20261221_174504_iv2SEG.png" />
 </p>
 </div>
@@ -1456,15 +1654,15 @@ Indeed Geiping et al in February 2025 <a href="https://arxiv.org/abs/2502.05171"
 </p>
 </div>
 </div>
-<div id="outline-container-orgf407886" class="outline-4">
-<h4 id="orgf407886">Training Inkling 2 Mini</h4>
-<div class="outline-text-4" id="text-orgf407886">
+<div id="outline-container-org1c615b1" class="outline-4">
+<h4 id="org1c615b1">Training Inkling 2 Mini</h4>
+<div class="outline-text-4" id="text-org1c615b1">
 <p>
 Inkling 2 Mini is a 24 layer model based on Inkling 2 Small which prunes 2/3s of the experts, and adds looped transformers to beef up the performance. As you might expect from our brief literature review, looping the beginning and ending layers is pretty bad, and looping the middle layers does much better.
 </p>
 
 
-<div id="org7716499" class="figure">
+<div id="org812fa14" class="figure">
 <p><img src="../images/from_clipboard/20261221_175942_jXcg4V.png" alt="20261221_175942_jXcg4V.png" />
 </p>
 </div>
@@ -1474,7 +1672,7 @@ Inkling 2 Mini also isn't naively looping the transformer blocks, instead opting
 </p>
 
 
-<div id="org26c7f84" class="figure">
+<div id="orgd3dca94" class="figure">
 <p><img src="../images/from_clipboard/20261221_180327_719zlC.png" alt="20261221_180327_719zlC.png" />
 </p>
 </div>
@@ -1484,19 +1682,19 @@ This is done for training stability reasons: from their description it seems lik
 </p>
 
 <p>
-The pruning process was super intense, unlike the gentle introduction of looping. At a single point in midtraining, they just delete 256 of the experts entirely. Then they train 1 trillion tokens distilled from an unnamed internal Inkling model, in order to recover the performance of the experts which were deleted<sup><a id="fnr.32" class="footref" href="#fn.32" role="doc-backlink">32</a></sup>. 
+The pruning process was super intense, unlike the gentle introduction of looping. At a single point in midtraining, they just delete 256 of the experts entirely. Then they train 1 trillion tokens distilled from an unnamed internal Inkling model, in order to recover the performance of the experts which were deleted<sup><a id="fnr.35" class="footref" href="#fn.35" role="doc-backlink">35</a></sup>. 
 </p>
 </div>
 </div>
-<div id="outline-container-org461b032" class="outline-4">
-<h4 id="org461b032">Discussion</h4>
-<div class="outline-text-4" id="text-org461b032">
+<div id="outline-container-orge52c968" class="outline-4">
+<h4 id="orge52c968">Discussion</h4>
+<div class="outline-text-4" id="text-orge52c968">
 <p>
 In short, it works! Looping the model more times produces better results on questions which involve more steps, and the gains over non-looping models is greatest on these sorts of long-context tasks. This checks out with what we would expect from the parallel layers experiment we mentioned earlier, just the opposite result. It's relatively strong at tool use and search tasks, which makes it a bit like this "<a href="https://x.com/karpathy/status/1938626382248149433?lang=en">local cognitive core</a>" idea, a smallish model which sacrifices knowledge for capability.
 </p>
 
 
-<div id="orgdb8b675" class="figure">
+<div id="orgc6f7049" class="figure">
 <p><img src="../images/from_clipboard/20261221_182147_BFRSXs.png" alt="20261221_182147_BFRSXs.png" />
 </p>
 </div>
@@ -1508,9 +1706,9 @@ Accordingly, Thinking Machines poses a challenge to the research community in th
 </div>
 </div>
 </div>
-<div id="outline-container-org667d32c" class="outline-2">
-<h2 id="org667d32c">INTELLECT-4</h2>
-<div class="outline-text-2" id="text-org667d32c">
+<div id="outline-container-org77e5fd6" class="outline-2">
+<h2 id="org77e5fd6">INTELLECT-4</h2>
+<div class="outline-text-2" id="text-org77e5fd6">
 <p>
 On December 18th, 2026, the Prime Intellect team released <a href="https://www.primeintellect.ai/blog/intellect-4">INTELLECT-4</a>, a 284B parameter mixture-of-experts model with 13B active parameters, which is natively trained to function as a recursive language model for long-running agentic work.
 </p>
@@ -1525,39 +1723,39 @@ This <a href="https://www.primeintellect.ai/papers/intellect-4.pdf">paper</a> is
 Much of the recent advances in language models have been, secretly, <a href="https://www.anthropic.com/research/multi-agent-governance">advances in multi-agent orchestration</a>. You won't really get the full picture running just one instance of a model, directly talking to it, getting what you want. The way these things solve problems is by orchestrating hundreds if not thousands of subagents, and devouring the problem space like locusts. The individual model papers are starting to get a bit boring, aren't they? Most of them by now are some architecture improvement, some inference optimization, some gesturing at collecting RL environments and training a model on a lot of tasks. How are we making the jump from these capable single models towards some swarm of systems which solve extremely huge, difficult, long-time horizon models? Through multi-agent.
 </p>
 </div>
-<div id="outline-container-org4da974d" class="outline-3">
-<h3 id="org4da974d">Recursive Language Models (RLMs)</h3>
-<div class="outline-text-3" id="text-org4da974d">
+<div id="outline-container-org3ccd81f" class="outline-3">
+<h3 id="org3ccd81f">Recursive Language Models (RLMs)</h3>
+<div class="outline-text-3" id="text-org3ccd81f">
 <p>
-The core idea of the INTELLECT-4 paper is Recursive Language Models, Zhang et al's paper on it can be found <a href="https://arxiv.org/abs/2512.24601">here</a>. It came out on December 31, 2025. The main idea is super simple: instead of piping context to a language model, and then compacting that context repeatedly, we treat the context like an environment. The agent can look at the context as if it were a REPL environment, write code to read it, edit it, etc, and then recursively spawn more subagents which let the model control it's own context directly, indefinitely, without resorting to summaries<sup><a id="fnr.33" class="footref" href="#fn.33" role="doc-backlink">33</a></sup>. 
+The core idea of the INTELLECT-4 paper is Recursive Language Models, Zhang et al's paper on it can be found <a href="https://arxiv.org/abs/2512.24601">here</a>. It came out on December 31, 2025. The main idea is super simple: instead of piping context to a language model, and then compacting that context repeatedly, we treat the context like an environment. The agent can look at the context as if it were a REPL environment, write code to read it, edit it, etc, and then recursively spawn more subagents which let the model control it's own context directly, indefinitely, without resorting to summaries<sup><a id="fnr.36" class="footref" href="#fn.36" role="doc-backlink">36</a></sup>. 
 </p>
 
 
-<div id="orgc9afff8" class="figure">
+<div id="org66fcb81" class="figure">
 <p><img src="../images/from_clipboard/20261221_194858_44QWrh.png" alt="20261221_194858_44QWrh.png" />
 </p>
 </div>
 
 
-<div id="orga9207b4" class="figure">
+<div id="org553a311" class="figure">
 <p><img src="../images/from_clipboard/20261221_194951_BeZAVl.png" alt="20261221_194951_BeZAVl.png" />
 </p>
 </div>
 
 <p>
-<a href="https://arxiv.org/abs/2608.23552v1">Prime Agent</a> is Prime Intellect's agent harness which treats RLMs as a first-class citizen. It's a pretty interesting paper in it's own right, but from 1000 feet it's "here is a harness which implements RLMs, and here is why you would want that," plus some cool demonstrations like climbing to 95.5% on ARC-AGI-3<sup><a id="fnr.34" class="footref" href="#fn.34" role="doc-backlink">34</a></sup>. In general, they seem like believers in the approach. 
+<a href="https://arxiv.org/abs/2608.23552v1">Prime Agent</a> is Prime Intellect's agent harness which treats RLMs as a first-class citizen. It's a pretty interesting paper in it's own right, but from 1000 feet it's "here is a harness which implements RLMs, and here is why you would want that," plus some cool demonstrations like climbing to 95.5% on ARC-AGI-3<sup><a id="fnr.37" class="footref" href="#fn.37" role="doc-backlink">37</a></sup>. In general, they seem like believers in the approach. 
 </p>
 </div>
 </div>
-<div id="outline-container-orgf025fa2" class="outline-3">
-<h3 id="orgf025fa2">INTELLECT-4 Architecture</h3>
-<div class="outline-text-3" id="text-orgf025fa2">
+<div id="outline-container-org495c662" class="outline-3">
+<h3 id="org495c662">INTELLECT-4 Architecture</h3>
+<div class="outline-text-3" id="text-org495c662">
 <p>
-INTELLECT-4 (hence I4) is a pure post-training paper, as it starts using DeepSeek-V4-Flash-Base and post-trains it for agentic work<sup><a id="fnr.35" class="footref" href="#fn.35" role="doc-backlink">35</a></sup>. In a sense you can think of this paper as being sort of the inverse of most of the papers we've seen in here, where they give lots of detail about the model but keep the post-training and data pipelines proprietary. Starting from v4-base they perform SFT on 136B tokens, and then perform asynchronous RL on ~21,400 verifiable agentic tasks. 
+INTELLECT-4 (hence I4) is a pure post-training paper, as it starts using DeepSeek-V4-Flash-Base and post-trains it for agentic work<sup><a id="fnr.38" class="footref" href="#fn.38" role="doc-backlink">38</a></sup>. In a sense you can think of this paper as being sort of the inverse of most of the papers we've seen in here, where they give lots of detail about the model but keep the post-training and data pipelines proprietary. Starting from v4-base they perform SFT on 136B tokens, and then perform asynchronous RL on ~21,400 verifiable agentic tasks. 
 </p>
 
 
-<div id="org986ebef" class="figure">
+<div id="orgd950850" class="figure">
 <p><img src="../images/from_clipboard/20261221_204023_CKHqrH.png" alt="20261221_204023_CKHqrH.png" />
 </p>
 </div>
@@ -1567,7 +1765,7 @@ Models will often perform better inside their own harness (e.g. DeepSeek-v4.1's 
 </p>
 
 <p>
-<a id="org994def9"></a>
+<a id="org7810432"></a>
 </p>
 
 <p>
@@ -1575,9 +1773,9 @@ All in all they train about 5 million rollouts for RL, totalling 0.6T tokens. I4
 </p>
 </div>
 </div>
-<div id="outline-container-org2ba34cc" class="outline-3">
-<h3 id="org2ba34cc">Post-Training Infrastructure</h3>
-<div class="outline-text-3" id="text-org2ba34cc">
+<div id="outline-container-org6bcbb3c" class="outline-3">
+<h3 id="org6bcbb3c">Post-Training Infrastructure</h3>
+<div class="outline-text-3" id="text-org6bcbb3c">
 <p>
 If we do 20 thousand rollouts at the same time, and we want to use something like group relative policy optimization, we would need all 20 thousand rollouts to complete in order to get our actual group advantage. But these rollouts often take up to 48 hours to complete, and we'd just be sitting there until the slowest one completed. That's a lot of idle GPUs! So, turning this process asynchronous is a huge goal here.
 </p>
@@ -1587,17 +1785,17 @@ Prime Intellect's RL stack <code>prime-rl</code> decouples the inference fleet, 
 </p>
 
 
-<div id="org518dcd5" class="figure">
+<div id="org6007b44" class="figure">
 <p><img src="../images/from_clipboard/20261221_213807_4rynHM.png" alt="20261221_213807_4rynHM.png" />
 </p>
 </div>
 
 <p>
-This turns the training into off-policy: the model will have its policy updated mid-rollout as the trainer makes updates. To prevent updates being done on very drifting policies, any rollout which doesn't complete before 64 steps are applied to the starting policy are killed and dropped. <a id="org141dbeb"></a>
+This turns the training into off-policy: the model will have its policy updated mid-rollout as the trainer makes updates. To prevent updates being done on very drifting policies, any rollout which doesn't complete before 64 steps are applied to the starting policy are killed and dropped. <a id="org7164e6a"></a>
 </p>
 
 <p>
-There are a number of little tricks used in the above, like putting prefill and decode on different nodes, bidirectional KV transfer with speculative decoding, adaptive concurrency based on available resources, rollout router replay, and so on<sup><a id="fnr.36" class="footref" href="#fn.36" role="doc-backlink">36</a></sup>. 
+There are a number of little tricks used in the above, like putting prefill and decode on different nodes, bidirectional KV transfer with speculative decoding, adaptive concurrency based on available resources, rollout router replay, and so on<sup><a id="fnr.39" class="footref" href="#fn.39" role="doc-backlink">39</a></sup>. 
 </p>
 
 <p>
@@ -1605,7 +1803,7 @@ The trainer runs on 192 B200 GPUs with batches of ~4096 rollouts packed to 256k 
 </p>
 
 
-<div id="orgd485b0b" class="figure">
+<div id="orga90ca56" class="figure">
 <p><img src="../images/from_clipboard/20261221_220051_NRxF1d.png" alt="20261221_220051_NRxF1d.png" />
 </p>
 </div>
@@ -1615,7 +1813,7 @@ The env workers get tasks assigned to them by the orchestrator and then report b
 </p>
 
 
-<div id="org82e83f9" class="figure">
+<div id="org9f59517" class="figure">
 <p><img src="../images/from_clipboard/20261221_220410_ELfBMm.png" alt="20261221_220410_ELfBMm.png" />
 </p>
 </div>
@@ -1625,7 +1823,7 @@ From the harness's perspective, it's just calling the model through API like nor
 </p>
 
 
-<div id="org4d62fbc" class="figure">
+<div id="orgc5aca81" class="figure">
 <p><img src="../images/from_clipboard/20261221_221608_mPNmeW.png" alt="20261221_221608_mPNmeW.png" />
 </p>
 </div>
@@ -1635,9 +1833,9 @@ Creating and selecting new environments to use in post-training is a delicate pr
 </p>
 </div>
 </div>
-<div id="outline-container-org9ac9ac4" class="outline-3">
-<h3 id="org9ac9ac4">Data Mix + Config</h3>
-<div class="outline-text-3" id="text-org9ac9ac4">
+<div id="outline-container-org94290a0" class="outline-3">
+<h3 id="org94290a0">Data Mix + Config</h3>
+<div class="outline-text-3" id="text-org94290a0">
 <p>
 I4 is pretty open about their data mix, which is refreshing to read. I won't harp too much on this, but I'll reproduce some figures just to give a sense for what it was like.
 </p>
@@ -1648,25 +1846,25 @@ I4 is pretty open about their data mix, which is refreshing to read. I won't har
 </p>
 
 <p>
-These are often collected from reference open models inside of their reference harness <code>nano-rlm</code><sup><a id="fnr.37" class="footref" href="#fn.37" role="doc-backlink">37</a></sup>. RL environments make some use of rubric-based LLM judges, but otherwise use offline test suites and stuff like that.
+These are often collected from reference open models inside of their reference harness <code>nano-rlm</code><sup><a id="fnr.40" class="footref" href="#fn.40" role="doc-backlink">40</a></sup>. RL environments make some use of rubric-based LLM judges, but otherwise use offline test suites and stuff like that.
 </p>
 
 <p>
-I4 trains using IcePop as seen in GLM-5, which is extra useful here in the async RL regime where there's drift between the trainer and sampling policy. As alluded to, they use GRPO for advantage estimation, filtering out zero-variance batches (i.e. all solved and all wrong) along with groups which are already more than 85% solved<sup><a id="fnr.38" class="footref" href="#fn.38" role="doc-backlink">38</a></sup>. 
+I4 trains using IcePop as seen in GLM-5, which is extra useful here in the async RL regime where there's drift between the trainer and sampling policy. As alluded to, they use GRPO for advantage estimation, filtering out zero-variance batches (i.e. all solved and all wrong) along with groups which are already more than 85% solved<sup><a id="fnr.41" class="footref" href="#fn.41" role="doc-backlink">41</a></sup>. 
 </p>
 </div>
 </div>
-<div id="outline-container-org92b0d26" class="outline-3">
-<h3 id="org92b0d26">Length Penalty</h3>
-<div class="outline-text-3" id="text-org92b0d26">
+<div id="outline-container-org58f0d11" class="outline-3">
+<h3 id="org58f0d11">Length Penalty</h3>
+<div class="outline-text-3" id="text-org58f0d11">
 <p>
-Following <a href="https://cognition.com/blog/swe-2">SWE-2</a>, they use RL to make the model spend fewer tokens based on effort level, rather than just SFT or some such solution. All three efforts are trained at once, and a cost penalty is used: \(r_i = s_i - min(1,\lambda_ec_i)\), \(c_i = n_{i}^{out} + 0.5n_{i}^{in}\). where \(s_i\) is the task reward of rollout i, \(n_{i}^{out}\) counts the output tokens, and \(n_{i}^{in}\) counts new input tokens (e.g. from tool calls). They use larger penalties for lower reasoning levels<sup><a id="fnr.39" class="footref" href="#fn.39" role="doc-backlink">39</a></sup>.
+Following <a href="https://cognition.com/blog/swe-2">SWE-2</a>, they use RL to make the model spend fewer tokens based on effort level, rather than just SFT or some such solution. All three efforts are trained at once, and a cost penalty is used: \(r_i = s_i - min(1,\lambda_ec_i)\), \(c_i = n_{i}^{out} + 0.5n_{i}^{in}\). where \(s_i\) is the task reward of rollout i, \(n_{i}^{out}\) counts the output tokens, and \(n_{i}^{in}\) counts new input tokens (e.g. from tool calls). They use larger penalties for lower reasoning levels<sup><a id="fnr.42" class="footref" href="#fn.42" role="doc-backlink">42</a></sup>.
 </p>
 </div>
 </div>
-<div id="outline-container-org58fbc75" class="outline-3">
-<h3 id="org58fbc75">Discussion</h3>
-<div class="outline-text-3" id="text-org58fbc75">
+<div id="outline-container-org86f7e7d" class="outline-3">
+<h3 id="org86f7e7d">Discussion</h3>
+<div class="outline-text-3" id="text-org86f7e7d">
 <p>
 The INTELLECT-4 paper is a super dense paper full of lots of detail on how post-training is performed, it will probably take several rereads for me to really fully understand it. But the multi-agent world is the current world, and it's useful that a paper like this exists.
 </p>
@@ -1676,7 +1874,7 @@ Notably, we have a pretty well-described post-training stack which outperforms t
 </p>
 
 
-<div id="org3305e8d" class="figure">
+<div id="org784b820" class="figure">
 <p><img src="../images/from_clipboard/20261221_230007_4geVOB.png" alt="20261221_230007_4geVOB.png" />
 </p>
 </div>
@@ -1687,16 +1885,16 @@ While DeepSeek is not particularly known for sophisticated scaled post-training,
 </div>
 </div>
 </div>
-<div id="outline-container-org0ec8168" class="outline-2">
-<h2 id="org0ec8168">Aside: Navier-Stokes, Closed Labs</h2>
-<div class="outline-text-2" id="text-org0ec8168">
+<div id="outline-container-org5abe2c9" class="outline-2">
+<h2 id="org5abe2c9">Aside: Navier-Stokes, Closed Labs</h2>
+<div class="outline-text-2" id="text-org5abe2c9">
 <p>
 On September 8th, 2026, OpenAI announced <a href="https://openai.com/index/navier-stokes-solution/">a claimed solution to the Navier-Stokes Millennium Prize Problem</a>, which included a post which had some interesting technical details that hint a little bit at what was happening technically behind the scenes at the frontier labs. I wanted to dedicate a section to some of the little tidbits we've gotten throughout the year from these closed labs other than just their results, and how it might relate to some of the stuff we've seen above.
 </p>
 </div>
-<div id="outline-container-org725dcda" class="outline-3">
-<h3 id="org725dcda">Lean</h3>
-<div class="outline-text-3" id="text-org725dcda">
+<div id="outline-container-orge4e8346" class="outline-3">
+<h3 id="orge4e8346">Lean</h3>
+<div class="outline-text-3" id="text-orge4e8346">
 <p>
 For starters, the key artifact output by the models was a program written in <a href="https://en.wikipedia.org/wiki/Lean_(proof_assistant)">Lean</a>, which is a functional program for mathematics proofs. We've discussed Lean a bit in prior posts (e.g. DeepSeek-Prover), so I won't go over it in much detail here. Lean is a way to turn mathematics into something extremely verifiable: if you have a correct problem statement (easily checkable), then a solution will compile if the result is correct, or will fail to compile otherwise.
 </p>
@@ -1706,9 +1904,9 @@ I won't harp much on this, but it should be clear that it's possible to hill cli
 </p>
 </div>
 </div>
-<div id="outline-container-orge45faa1" class="outline-3">
-<h3 id="orge45faa1">Multi-Agent</h3>
-<div class="outline-text-3" id="text-orge45faa1">
+<div id="outline-container-org9f36c5a" class="outline-3">
+<h3 id="org9f36c5a">Multi-Agent</h3>
+<div class="outline-text-3" id="text-org9f36c5a">
 <p>
 The post's "How we found the proof" section describes a huge multi-agent system pointed at the problem, using a powerful internal model. They describe what sounds like huge web of agents: 10,000 concurrent agents of this powerful internal model, subdivided into pods where they could work and discuss on variants of the problem.
 </p>
@@ -1722,44 +1920,44 @@ Relatedly, Anthropic released this interesting post <a href="https://www.anthrop
 </p>
 
 
-<div id="org5f6ce22" class="figure">
+<div id="orgc1c814a" class="figure">
 <p><img src="../images/from_clipboard/20261222_160800_1HGPjT.png" alt="20261222_160800_1HGPjT.png" />
 </p>
 </div>
 
 <p>
-In general it seems like the labs care a lot about scaling up these multi-agent systems. In <a href="https://darioamodei.com/essay/machines-of-loving-grace">Machines of Loving Grace</a> Dario Amodei describes their vision as "a country of geniuses in a datacenter"<sup><a id="fnr.40" class="footref" href="#fn.40" role="doc-backlink">40</a></sup>. 
+In general it seems like the labs care a lot about scaling up these multi-agent systems. In <a href="https://darioamodei.com/essay/machines-of-loving-grace">Machines of Loving Grace</a> Dario Amodei describes their vision as "a country of geniuses in a datacenter"<sup><a id="fnr.43" class="footref" href="#fn.43" role="doc-backlink">43</a></sup>. 
 </p>
 </div>
 </div>
-<div id="outline-container-org2c20d91" class="outline-3">
-<h3 id="org2c20d91">GPT-6 Astra System Card</h3>
-<div class="outline-text-3" id="text-org2c20d91">
+<div id="outline-container-org918aa05" class="outline-3">
+<h3 id="org918aa05">GPT-6 Astra System Card</h3>
+<div class="outline-text-3" id="text-org918aa05">
 <p>
 The <a href="https://deploymentsafety.openai.com/gpt-6-astra/gpt-6-astra.pdf">system card</a> for Astra has some tells which suggest it might have some looping. Namely, that Astra exhibits <a href="https://deploymentsafety.openai.com/gpt-6-astra/cot-controllability">a higher degree of control over its chain-of-thought</a>. They say this is correlated with the increase in no-CoT capabilities, which is the same general pattern demonstrated by Inkling 2 Mini (due to looped transformers).
 </p>
 
 
-<div id="orgc73e05e" class="figure">
+<div id="orgeb326e7" class="figure">
 <p><img src="../images/from_clipboard/20261222_160138_mVc8Tq.png" alt="20261222_160138_mVc8Tq.png" />
 </p>
 </div>
 
 
-<div id="orgfdcba6e" class="figure">
+<div id="orgf6e7947" class="figure">
 <p><img src="../images/from_clipboard/20261222_160241_0vDVCE.png" alt="20261222_160241_0vDVCE.png" />
 </p>
 </div>
 
 <p>
-This is obvious conjecture, it could be unrelated, but this is one such explanation for this. Inkling 2 Mini doesn't exhibit greater CoT controllability, and OpenAI says they are "quite confident that changes&hellip; are not differentially<sup><a id="fnr.41" class="footref" href="#fn.41" role="doc-backlink">41</a></sup> due to any architectural changes," though, so it's hard to say concretely. 
+This is obvious conjecture, it could be unrelated, but this is one such explanation for this. Inkling 2 Mini doesn't exhibit greater CoT controllability, and OpenAI says they are "quite confident that changes&hellip; are not differentially<sup><a id="fnr.44" class="footref" href="#fn.44" role="doc-backlink">44</a></sup> due to any architectural changes," though, so it's hard to say concretely. 
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-org6f8574f" class="outline-2">
-<h2 id="org6f8574f">Conclusion</h2>
-<div class="outline-text-2" id="text-org6f8574f">
+<div id="outline-container-org464a06a" class="outline-2">
+<h2 id="org464a06a">Conclusion</h2>
+<div class="outline-text-2" id="text-org464a06a">
 <p>
 2026 was a truly insane year in language model research. This post still only scratched the surface regarding much of the crazy developments that happened in the closed frontier, which now include <a href="https://openai.com/index/navier-stokes-solution/">three</a> <a href="https://en.wikipedia.org/wiki/Alp%C3%B6ge%27s_proof_of_the_Riemann_hypothesis">millennium</a> <a href="https://www.alphaxiv.org/pdf/2612.birch-and-swinnerton-dyer-rank-conjecture">prize</a> problems, <a href="https://en.wikipedia.org/wiki/OpenAI_bulk_release_of_mathematical_papers">hundreds of mathematics results</a>, Google's <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/">reascension to relevance</a>, insanely powerful <a href="https://x.com/googledeepmind/status/2130347348953845824?s=46">image generation tools</a>, insanely powerful <a href="https://kling.ai/release-note/release-notes/Kling_4_5_Preview">video generation tools</a>, horrific <a href="https://x.com/Cloudflare/status/2128331729010115041">zero day vulnerabilities</a> (which affected <a href="https://en.wikipedia.org/wiki/PHP2Shell">basically everyone</a>), <a href="https://x.com/nvidianewsroom/status/2124865060397019480?s=46">Jensen Huang's whole deal</a>, <a href="https://en.wikipedia.org/wiki/Initial_public_offering_of_Anthropic">Anthropic holding the largest IPO in history</a>&hellip; I think all of these are just the last two months, now that I'm typing it all out.
 </p>
@@ -1784,31 +1982,31 @@ In some sense, this document represents my attempt to form some degree of unders
 </p>
 </div>
 </div>
-<div id="outline-container-orgfa533dd" class="outline-2">
-<h2 id="orgfa533dd">Appendix Papers</h2>
-<div class="outline-text-2" id="text-orgfa533dd">
+<div id="outline-container-org5be221d" class="outline-2">
+<h2 id="org5be221d">Appendix Papers</h2>
+<div class="outline-text-2" id="text-org5be221d">
 <p>
 This is where I think some interesting papers will go if they don't really build a narrative worth including in the main body. This should be considered a section for further reading, many of these are just going to be links with no explanations. 
 </p>
 </div>
-<div id="outline-container-orgf230d1b" class="outline-3">
-<h3 id="orgf230d1b">Qwen Model Papers</h3>
-<div class="outline-text-3" id="text-orgf230d1b">
+<div id="outline-container-org2464dda" class="outline-3">
+<h3 id="org2464dda">Qwen Model Papers</h3>
+<div class="outline-text-3" id="text-org2464dda">
 <p>
 In 2026 Qwen saw some falloff compared to their once-prominent status as a major player in the open source model development world. Most of their products see comparatively little use now, and you see them pop up mostly as a mechanism <a href="https://cohere.com/blog/concerning-behaviour-popular-open-weight-ai-model">for western labs to insinuate their residual behaviors from post-training are intentional backdoors</a>. Nevertheless, they put a few papers out in 2026 which are worth skimming, and saw some resurgence in December with the release of Qwen4-35B.
 </p>
 </div>
-<div id="outline-container-org5097cb8" class="outline-4">
-<h4 id="org5097cb8">Qwen3.8-Next</h4>
-<div class="outline-text-4" id="text-org5097cb8">
+<div id="outline-container-orgaac8004" class="outline-4">
+<h4 id="orgaac8004">Qwen3.8-Next</h4>
+<div class="outline-text-4" id="text-orgaac8004">
 <p>
 This paper can be found <a href="https://github.com/QwenLM/Qwen3.8-Flash-Next/blob/main/tech_report.pdf">here</a>. It came out on August 26, 2026.
 </p>
 </div>
 </div>
-<div id="outline-container-org838938d" class="outline-4">
-<h4 id="org838938d">Qwen3-Coder-Next</h4>
-<div class="outline-text-4" id="text-org838938d">
+<div id="outline-container-orgadb849c" class="outline-4">
+<h4 id="orgadb849c">Qwen3-Coder-Next</h4>
+<div class="outline-text-4" id="text-orgadb849c">
 <p>
 This paper can be found <a href="https://github.com/QwenLM/Qwen3-Coder/blob/main/qwen3_coder_next_tech_report.pdf">here</a>. It came out on February 3, 2026.
 </p>
@@ -1818,33 +2016,33 @@ In this one Qwen outlines an 80B-A3B model which does pretty well for the size. 
 </p>
 </div>
 </div>
-<div id="outline-container-org8764171" class="outline-4">
-<h4 id="org8764171">Qwen3.8-Omni</h4>
-<div class="outline-text-4" id="text-org8764171">
+<div id="outline-container-org3529bdd" class="outline-4">
+<h4 id="org3529bdd">Qwen3.8-Omni</h4>
+<div class="outline-text-4" id="text-org3529bdd">
 <p>
 This paper can be found <a href="https://arxiv.org/abs/2609.25611">here</a>. It came out on September 22, 2026.
 </p>
 </div>
 </div>
-<div id="outline-container-org2317042" class="outline-4">
-<h4 id="org2317042">Qwen4-35B-A3B</h4>
-<div class="outline-text-4" id="text-org2317042">
+<div id="outline-container-org5d7aaae" class="outline-4">
+<h4 id="org5d7aaae">Qwen4-35B-A3B</h4>
+<div class="outline-text-4" id="text-org5d7aaae">
 <p>
 This model was released <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">here</a>. It's got some interesting ideas, since it reads an engram table from SSD instead of loading it in memory, so effectively it's more like 57 billion params. This model was pretty popular among local model enthusiasts, which saved some of their advantage from eroding with the release of Inkling 2 Mini.
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-org9e95d6c" class="outline-3">
-<h3 id="org9e95d6c">MiniMax models</h3>
-<div class="outline-text-3" id="text-org9e95d6c">
+<div id="outline-container-orgdf8a2a8" class="outline-3">
+<h3 id="orgdf8a2a8">MiniMax models</h3>
+<div class="outline-text-3" id="text-orgdf8a2a8">
 <p>
 MiniMax emerged as a strong player in 2026, with their primary differentiating factor being very low activation parameters.
 </p>
 </div>
-<div id="outline-container-orga55d710" class="outline-4">
-<h4 id="orga55d710">Minimax M2</h4>
-<div class="outline-text-4" id="text-orga55d710">
+<div id="outline-container-orgc2c0e1c" class="outline-4">
+<h4 id="orgc2c0e1c">Minimax M2</h4>
+<div class="outline-text-4" id="text-orgc2c0e1c">
 <p>
 This paper can be found <a href="https://arxiv.org/abs/2605.26494">here</a>. It came out on May 26, 2026.
 </p>
@@ -1858,16 +2056,16 @@ This original CISPO paper can be found <a href="https://arxiv.org/abs/2506.13585
 </p>
 </div>
 </div>
-<div id="outline-container-org57bf544" class="outline-4">
-<h4 id="org57bf544">Minimax M3</h4>
-<div class="outline-text-4" id="text-org57bf544">
+<div id="outline-container-org144506a" class="outline-4">
+<h4 id="org144506a">Minimax M3</h4>
+<div class="outline-text-4" id="text-org144506a">
 <p>
 This post can be found <a href="https://www.minimax.io/blog/minimax-m3">here</a>. It came out on June 1, 2026.
 </p>
 </div>
-<div id="outline-container-org6daa368" class="outline-5">
-<h5 id="org6daa368">MiniMax Sparse Attention</h5>
-<div class="outline-text-5" id="text-org6daa368">
+<div id="outline-container-org9764b2b" class="outline-5">
+<h5 id="org9764b2b">MiniMax Sparse Attention</h5>
+<div class="outline-text-5" id="text-org9764b2b">
 <p>
 This paper can be found <a href="https://arxiv.org/abs/2606.13392">here</a>. It came out on June 11, 2026. 
 </p>
@@ -1875,23 +2073,23 @@ This paper can be found <a href="https://arxiv.org/abs/2606.13392">here</a>. It 
 </div>
 </div>
 </div>
-<div id="outline-container-orga967149" class="outline-3">
-<h3 id="orga967149">MiMo-V2.6</h3>
-<div class="outline-text-3" id="text-orga967149">
+<div id="outline-container-orgd2405ea" class="outline-3">
+<h3 id="orgd2405ea">MiMo-V2.6</h3>
+<div class="outline-text-3" id="text-orgd2405ea">
 <p>
 This paper can be found <a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/main/MiMo_V2_6_technical_report.pdf">here</a>. It came out on September 21, 2026. These guys had some guts, they <a href="https://mimo.xiaomi.com/rl/">posted their training dashboard</a> which showed off their expenses and traning losses over time. It would have been pretty embarassing if it went wrong! So it's a good indicator that these labs are probably not running tons of failed experiments and just picking the good ones to show off.
 </p>
 </div>
 </div>
-<div id="outline-container-org086eec1" class="outline-3">
-<h3 id="org086eec1">Jev and Jev-Likes</h3>
-<div class="outline-text-3" id="text-org086eec1">
+<div id="outline-container-org97c3269" class="outline-3">
+<h3 id="org97c3269">Jev and Jev-Likes</h3>
+<div class="outline-text-3" id="text-org97c3269">
 <p>
-Jev was released on September 15, 2026. The launch post can be found <a href="https://typesafe.ai/blog/introducing-system-one-models-and-jev">here</a>. The basic idea of this model is that it's a generic, off-the-shelf text-powered classifier which you don't have to train. The model has a very tight turnaround time, boasting a time-to-first-token of about 200ms, and end-to-end latencies ranging from 70 to 500ms. However, Jev doesn't provide open-ended responses, so the comparison isn't really apples to apples. You provide Jev with a prompt, and a set of possible outputs, and Jev will reply with a vector of normalized confidence scores<sup><a id="fnr.42" class="footref" href="#fn.42" role="doc-backlink">42</a></sup> representing which one to pick. 
+Jev was released on September 15, 2026. The launch post can be found <a href="https://typesafe.ai/blog/introducing-system-one-models-and-jev">here</a>. The basic idea of this model is that it's a generic, off-the-shelf text-powered classifier which you don't have to train. The model has a very tight turnaround time, boasting a time-to-first-token of about 200ms, and end-to-end latencies ranging from 70 to 500ms. However, Jev doesn't provide open-ended responses, so the comparison isn't really apples to apples. You provide Jev with a prompt, and a set of possible outputs, and Jev will reply with a vector of normalized confidence scores<sup><a id="fnr.45" class="footref" href="#fn.45" role="doc-backlink">45</a></sup> representing which one to pick. 
 </p>
 
 <p>
-This concept was quickly cloned by <a href="https://community.openai.com/t/decisions-api-is-now-available-in-public-beta/1403877">OpenAI Decisions API</a>, <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/">Gemini Decision 2</a>, and so on. The overall concept seems pretty easy to understand, you could probably build something similar using a really fast language model doing diffusion (e.g. <a href="https://deepmind.google/models/gemma/diffusiongemma/">DiffusionGemma</a>) a structured outputs API (e.g. <a href="https://github.com/guidance-ai/guidance">guidance</a>) and training on a large sample of confidence scores to make the choice vector more performant. This was crazy hyped when it came out but I think it mostly just represented a very underserved point along the pareto frontier. A great replacement for a magic 8-ball, and a great placeholder for a classifier which you want to train later on actual data about your task<sup><a id="fnr.43" class="footref" href="#fn.43" role="doc-backlink">43</a></sup>. 
+This concept was quickly cloned by <a href="https://community.openai.com/t/decisions-api-is-now-available-in-public-beta/1403877">OpenAI Decisions API</a>, <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/">Gemini Decision 2</a>, and so on. The overall concept seems pretty easy to understand, you could probably build something similar using a really fast language model doing diffusion (e.g. <a href="https://deepmind.google/models/gemma/diffusiongemma/">DiffusionGemma</a>) a structured outputs API (e.g. <a href="https://github.com/guidance-ai/guidance">guidance</a>) and training on a large sample of confidence scores to make the choice vector more performant. This was crazy hyped when it came out but I think it mostly just represented a very underserved point along the pareto frontier. A great replacement for a magic 8-ball, and a great placeholder for a classifier which you want to train later on actual data about your task<sup><a id="fnr.46" class="footref" href="#fn.46" role="doc-backlink">46</a></sup>. 
 </p>
 </div>
 </div>
@@ -1930,7 +2128,7 @@ Token efficiency is a pretty interesting bifurcation we've seen over the course 
 </p>
 
 
-<div id="orga4e4bee" class="figure">
+<div id="org94afe8f" class="figure">
 <p><img src="../images/from_clipboard/20261221_121719_NRhhyQ.png" alt="20261221_121719_NRhhyQ.png" />
 </p>
 </div></div></div>
@@ -1974,7 +2172,7 @@ You don't have to read between the lines too much here to understand this sectio
 </p>
 
 
-<div id="orge774724" class="figure">
+<div id="org318770a" class="figure">
 <p><img src="../images/from_clipboard/20261221_144154_ArwQ1S.png" alt="20261221_144154_ArwQ1S.png" />
 </p>
 </div>
@@ -1996,7 +2194,7 @@ speaking of which, remember that GLM-5 is not multimodal yet. They mention that 
 </p>
 
 
-<div id="orgbb7f70b" class="figure">
+<div id="org1a084fc" class="figure">
 <p><img src="../images/from_clipboard/20261221_151443_tXL1wr.png" alt="20261221_151443_tXL1wr.png" />
 </p>
 </div>
@@ -2058,82 +2256,112 @@ Nostalgic citation of <a href="https://arxiv.org/pdf/1706.04599">Guo et al 2017<
 </p></div></div>
 
 <div class="footdef"><sup><a id="fn.27" class="footnum" href="#fnr.27" role="doc-backlink">27</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
-Allegedly on Ascend chips, but I think this has been disputed in various places.
+I was really banking on not having to go over Mamba in these posts, so there's this ridiculous chain of dependencies. Sorry!
 </p></div></div>
 
 <div class="footdef"><sup><a id="fn.28" class="footnum" href="#fnr.28" role="doc-backlink">28</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
-It's a little misleading writing it this way since GLM-5.3-flash burns more tokens compared to Luna. Cost-per-task is a nicer way to represent which models are cheaper or more expensive, but I think it's fair to point out GLM-5.3-flash's per-token price specifically to highlight some of the efficiency improvements they made to the architecture. 
+Okay just to be forthright, all of these papers are super intense, mathy papers. Just the Mamba evolutionary line could probably be its own entire blogpost, I'm trying to keep it high level so we can quickly compare to other approaches. For example, take the hardware-efficient chunkwise training sections for Gated DeltaNet and Kimi Linear
 </p>
 
 
-<div id="orgbd3c889" class="figure">
-<p><img src="../images/from_clipboard/20261009_155526.png" alt="20261009_155526.png" />
+<div id="org14dc30a" class="figure">
+<p><img src="../images/from_clipboard/20261222_214753_31y0OF.png" alt="20261222_214753_31y0OF.png" />
+</p>
+</div>
+
+
+<div id="orga48a797" class="figure">
+<p><img src="../images/from_clipboard/20261222_214727_3dH1m9.png" alt="20261222_214727_3dH1m9.png" />
 </p>
 </div></div></div>
 
 <div class="footdef"><sup><a id="fn.29" class="footnum" href="#fnr.29" role="doc-backlink">29</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
-I go back and forth on if the Meta models are too benchmaxxed to be useful but I do think Glimmer 1.5 being 30B parameters is pretty impressive if this holds up even vaguely, have to give credit where it's due. 
-</p></div></div>
+the objective here uses token ratio like GLM rather than full-vocabulary like deepseek
+</p>
+
+
+<div id="orgd68350d" class="figure">
+<p><img src="../images/from_clipboard/20261222_222355_Vk3Lb6.png" alt="20261222_222355_Vk3Lb6.png" />
+</p>
+</div></div></div>
 
 <div class="footdef"><sup><a id="fn.30" class="footnum" href="#fnr.30" role="doc-backlink">30</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
-Perhaps this is related to <a href="https://x.com/jxmnop/status/1955436067353502083">Jack Morris's work</a> on recovering base models. 
+Allegedly on Ascend chips, but I think this has been disputed in various places.
 </p></div></div>
 
 <div class="footdef"><sup><a id="fn.31" class="footnum" href="#fnr.31" role="doc-backlink">31</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
-They have a super pretty blogpost on On-Policy Distillation which can be found <a href="https://thinkingmachines.ai/blog/on-policy-distillation/">here</a>.
-</p></div></div>
+It's a little misleading writing it this way since GLM-5.3-flash burns more tokens compared to Luna. Cost-per-task is a nicer way to represent which models are cheaper or more expensive, but I think it's fair to point out GLM-5.3-flash's per-token price specifically to highlight some of the efficiency improvements they made to the architecture. 
+</p>
+
+
+<div id="org9e87146" class="figure">
+<p><img src="../images/from_clipboard/20261009_155526.png" alt="20261009_155526.png" />
+</p>
+</div></div></div>
 
 <div class="footdef"><sup><a id="fn.32" class="footnum" href="#fnr.32" role="doc-backlink">32</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
-Part of me wonders if this could be done in a more targeted way by understanding what those experts did, which should in principle be possible between work like <a href="https://arxiv.org/abs/2407.01906v1">ESFT</a> and <a href="https://already-clean.goodfire.com/">recent neural network interpretability work</a>. 
+I go back and forth on if the Meta models are too benchmaxxed to be useful but I do think Glimmer 1.5 being 30B parameters is pretty impressive if this holds up even vaguely, have to give credit where it's due. 
 </p></div></div>
 
 <div class="footdef"><sup><a id="fn.33" class="footnum" href="#fnr.33" role="doc-backlink">33</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
-This idea is pretty simple, and <a href="https://x.com/willdepue/status/2060507108932551100">ruffled some feathers</a> with some people who viewed it as too simple to warrant such a label. Probably the labs internally arrived at similar ideas, I wouldn't put too much stock into it one way or another. 
+Perhaps this is related to <a href="https://x.com/jxmnop/status/1955436067353502083">Jack Morris's work</a> on recovering base models. 
 </p></div></div>
 
 <div class="footdef"><sup><a id="fn.34" class="footnum" href="#fnr.34" role="doc-backlink">34</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
-This doesn't count for their leaderboard because their leaderboard only lets you use their proprietary harness, which sucks really bad. This alongside <a href="https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/">OpenAI's <i>How enabling two settings tripled our scores on the ARC-AGI-3 benchmark</i></a> mostly got people to take this benchmark less at face value, at least imo. 
+They have a super pretty blogpost on On-Policy Distillation which can be found <a href="https://thinkingmachines.ai/blog/on-policy-distillation/">here</a>.
 </p></div></div>
 
 <div class="footdef"><sup><a id="fn.35" class="footnum" href="#fnr.35" role="doc-backlink">35</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
-DeepSeek-v4.1-flash base was not released, which is a shame because it was so much more interesting! but v4 flash was probably easier as a starting point for this anyways. I'd love to see one of these post-training papers start from a recovered base model like we saw in the inkling 2 small post, that would be so insane to see. 
+Part of me wonders if this could be done in a more targeted way by understanding what those experts did, which should in principle be possible between work like <a href="https://arxiv.org/abs/2407.01906v1">ESFT</a> and <a href="https://already-clean.goodfire.com/">recent neural network interpretability work</a>. 
 </p></div></div>
 
 <div class="footdef"><sup><a id="fn.36" class="footnum" href="#fnr.36" role="doc-backlink">36</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
-I am glossing over a bit here, the paper is very detailed. Very difficult in these sorts of notes summaries to not reproduce basically the entire paper for something like this.
+This idea is pretty simple, and <a href="https://x.com/willdepue/status/2060507108932551100">ruffled some feathers</a> with some people who viewed it as too simple to warrant such a label. Probably the labs internally arrived at similar ideas, I wouldn't put too much stock into it one way or another. 
 </p></div></div>
 
 <div class="footdef"><sup><a id="fn.37" class="footnum" href="#fnr.37" role="doc-backlink">37</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+This doesn't count for their leaderboard because their leaderboard only lets you use their proprietary harness, which sucks really bad. This alongside <a href="https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/">OpenAI's <i>How enabling two settings tripled our scores on the ARC-AGI-3 benchmark</i></a> mostly got people to take this benchmark less at face value, at least imo. 
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.38" class="footnum" href="#fnr.38" role="doc-backlink">38</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+DeepSeek-v4.1-flash base was not released, which is a shame because it was so much more interesting! but v4 flash was probably easier as a starting point for this anyways. I'd love to see one of these post-training papers start from a recovered base model like we saw in the inkling 2 small post, that would be so insane to see. 
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.39" class="footnum" href="#fnr.39" role="doc-backlink">39</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+I am glossing over a bit here, the paper is very detailed. Very difficult in these sorts of notes summaries to not reproduce basically the entire paper for something like this.
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.40" class="footnum" href="#fnr.40" role="doc-backlink">40</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
 No better place to put this figure, glossed over in main body since I feel it's more intended for use in Prime Agent anyways. 
 </p>
 
 
-<div id="orge052b52" class="figure">
+<div id="org75321b9" class="figure">
 <p><img src="../images/from_clipboard/20261221_223404_AHZjzE.png" alt="20261221_223404_AHZjzE.png" />
 </p>
 </div></div></div>
 
-<div class="footdef"><sup><a id="fn.38" class="footnum" href="#fnr.38" role="doc-backlink">38</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+<div class="footdef"><sup><a id="fn.41" class="footnum" href="#fnr.41" role="doc-backlink">41</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
 This looks kind of funny not to go all the way to saturation but surely there's opportunity cost concerns here. 
 </p></div></div>
 
-<div class="footdef"><sup><a id="fn.39" class="footnum" href="#fnr.39" role="doc-backlink">39</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+<div class="footdef"><sup><a id="fn.42" class="footnum" href="#fnr.42" role="doc-backlink">42</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
 Unlike in SWE-2 they don't penalize at all in otherwise zero-variance groups, since that would produce variance in them, it would start rewarding models for giving up earlier in failures. 
 </p></div></div>
 
-<div class="footdef"><sup><a id="fn.40" class="footnum" href="#fnr.40" role="doc-backlink">40</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+<div class="footdef"><sup><a id="fn.43" class="footnum" href="#fnr.43" role="doc-backlink">43</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
 I've heard some other people use "God in a box" but I think this one sounds a bit better. 
 </p></div></div>
 
-<div class="footdef"><sup><a id="fn.41" class="footnum" href="#fnr.41" role="doc-backlink">41</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+<div class="footdef"><sup><a id="fn.44" class="footnum" href="#fnr.44" role="doc-backlink">44</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
 Seems like a very careful word choice. 
 </p></div></div>
 
-<div class="footdef"><sup><a id="fn.42" class="footnum" href="#fnr.42" role="doc-backlink">42</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+<div class="footdef"><sup><a id="fn.45" class="footnum" href="#fnr.45" role="doc-backlink">45</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
 You might hear this referred to as a "calibrated probability" which is certainly, uh, a thing you could call it. 
 </p></div></div>
 
-<div class="footdef"><sup><a id="fn.43" class="footnum" href="#fnr.43" role="doc-backlink">43</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+<div class="footdef"><sup><a id="fn.46" class="footnum" href="#fnr.46" role="doc-backlink">46</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
 Maybe overly cynical of me. I think the paradigm has some useful potential for open-set classification where you don't know the action space ahead of time. But the idea of paying for classifier outputs icks me. It's pretty rare for me to be a "bring it in-house" guy but come on. 
 </p></div></div>
 

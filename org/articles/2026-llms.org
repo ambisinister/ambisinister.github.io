@@ -464,17 +464,107 @@ DeepSeek-v4.1-Flash is a model which works well in really big swarms with lots o
 
 I think it's a bit much for the claim in the paper that DeepSeek-v4.1-Flash "closely approaches top-tier models like Fable-5 and GPT-6 Astra". That said, especially now with DeepSeek-v4.1-Flash-1214, this is a model that the layperson can run a 64 agent swarm on without spending thousands of dollars, orchestrated by something like a Gemini Neon, Claude Opus, or ChatGPT Astra. They've been laser-focused on that being possible, given all their efficiency improvements. 
 
-** TODO Kimi K3
+** Kimi K3 -> K3.1
 
-This paper can be found [[https://arxiv.org/abs/2607.24653][here]]. It came out on July 27, 2026. 
+On July 27, 2026, Kimi put out the Kimi K3 paper. This paper can be found [[https://arxiv.org/abs/2607.24653][here]].
 
-*** TODO Kimi Linear / Kimi Delta Attention (KDA)
+Kimi compared to DeepSeek has taken a decidedly different approach compared to DeepSeek, opting for much larger, beefier models that perform really well. Kimi K3 is a 2.8 trillion parameter model with 104B active parameters -- it is by some margin the largest open model out there by parameter count. That it exists at all is no small feat of engineering.
 
-This paper can be found [[https://arxiv.org/abs/2510.26692][here]]. It came out on October 30, 2025.
+Architecturally, Kimi K3 is pretty different from the models we've looked at so far. The main contributions here (other than just scaling to a huge parameter count) are Kimi Delta Attention, Attention Residuals, and Stable LatentMoE. We will see that these are conceptually similar to solutions we've seen so far, but philosophically different. 
 
-*** TODO Attention Residuals
+[[../images/from_clipboard/20261222_201539_nEQBNB.png]]
 
-This paper can be found [[https://arxiv.org/abs/2603.15031][here]]. It came out on March 16, 2026.
+*** Kimi Linear / Kimi Delta Attention (KDA)
+
+Kimi Delta Attention is Kimi's own attention variant, which they demonstrated in a 48B/3B MoE model called [[https://arxiv.org/abs/2510.26692][Kimi Linear]]. It came out on October 30, 2025. Their primary result is that this combining this variant with Multi-Head Latent Attention outperforms using MLA alone.
+
+Kimi Delta Attention is similar in concept to [[https://arxiv.org/abs/2412.06464][Gated DeltaNet]], a 2024 paper which is, itself, extending [[https://arxiv.org/abs/2405.21060][Mamba2]], which in turn was extending [[https://arxiv.org/abs/2312.00752][Mamba]][fn:44]. The core idea behind Mamba is /Selective State Space Models/ compress the entire previous context into a fixed-sized hidden state, allowing it to train in parallel like a transformer but run in inference like a vanilla [[https://en.wikipedia.org/wiki/Recurrent_neural_network][recurrent neural network]].
+
+[[../images/from_clipboard/20261222_212728_OkLysR.png]]
+
+Much like RNNs, a fixed size hidden state can't hold everything, so it breaks down a little bit at long context lengths. Mamba2 improved upon Mamba by simplifying this state update so that it was more similar to [[https://arxiv.org/abs/2006.16236][Linear Attention]], an equivalence they called "state space duality". The main difference here is that Mamba2 can be trained via matrix multiplications, which are fast, instead of sequential scans, which are slow.
+
+[[../images/from_clipboard/20261222_212920_wVse0i.png]]
+
+Gated DeltaNet extended Mamba2 by adding a /delta rule/. Mamba2's hidden state will decay over time as new information gets added, which means performance degrades signficiantly at long sequence lengths. Mamba2 works by decaying the state and then adding some new key $S_t = \alpha_tS_{t-1} + v_tk_t^T$. Gated DeltaNet will instead subtract out the current value at a particular key for the given token, then write: $S_t = \alpha_tS_{t-1}(I - \beta_tk_tk_t^T) + v_tk_t^T$
+
+[[../images/from_clipboard/20261222_213337_nqgz1L.png]]
+
+And Kimi Delta Attention improves upon this by adding a finegrained diagonalized gate that lets the model decay each channel by a specific amount that it wants to, rather than a single scalar $\alpha_t$[fn:45].
+
+[[../images/from_clipboard/20261222_201759_ZGKyyJ.png]]
+
+[[../images/from_clipboard/20261222_201659_B4nzhu.png]]
+
+In Kimi K3, they combine this with gated MLA, doing three blocks of KDA and then one block of gated MLA per group of blocks. 
+
+*** Attention Residuals
+
+Attention Residuals is Kimi's attempt to improve the residual connection component, very similar to manifold-constrained hyper-connections from DeepSeek. Their original paper can be found [[https://arxiv.org/abs/2603.15031][here]]. It came out on March 16, 2026.
+
+[[../images/from_clipboard/20261222_202255_i8HtG0.png]]
+
+The high level idea here is again inspired by RNNs. Rather than just accumulating every layer with a standard residual, Attention Residuals add softmax attention weights there, and connect them to all previous attention blocks. This lets information travel across depth with only a single d-dimensional vector per layer. In their experiments, they show better results with this than with mHC. 
+
+They also introduce Block AttentionRes, which is a variant of this which is even easier to implement in regimes where you might have to shard the model and communicate information across pipeline stages. This is the variant used in Kimi K3, where they use Block Attention Residuals across 8 blocks of 12 layers. 
+
+*** Stable LatentMoE
+
+[[https://arxiv.org/pdf/2601.18089][LatentMoE]] is a January 2026 paper by nvidia, which, to make a long story short, does the mixture of experts step in a projected down latent space.
+
+[[../images/from_clipboard/20261222_220519_3TPKxJ.png]]
+
+This is specifically targeting that DeepSeek-MoE style shared expert and fine-grained expert segmentation style of MoE. In their paper they keep the shared experts at full width and select a lot more experts, since they get to be smaller due to being projected down first.
+
+Kimi K3 uses this which lets them select 16 experts from a pool of 896, which is very sparse. But LatentMoE has two issues: first, that it produces exploding internal activations by doing too many chained matmuls in sequence; second, that having so many experts makes auxiliary-loss-free-balance stop working well. So they introduce what they call /Stable LatentMoE/ which fixes these things with three strategies:
+
+1. adding RMSNorm before up-projection
+2. adding sigmoid tanh GLU (SiTU-FLU) to prevent activation explosions
+3. using Quantile Balancing instead of regular loss-free-balance.
+
+This last one is interesting, it adjusts a bunch of the experts at once based on which one is in the lowest quantile, in order to keep the global balance even with a lot more experts.
+
+[[../images/from_clipboard/20261222_221119_1wtBJ9.png]]
+
+*** Training, Post-Training
+
+Like DeepSeek-v4.1-Flash, Kimi K3 trains MoonViT-V2 entirely from scratch, a big departure from K2.5. They say this results in more stable training, and they actually do have an ablation starting from SigLIP which shows that it results in fewer loss spikes.
+
+[[../images/from_clipboard/20261222_221522_Nx2eHY.png]]
+
+Data mix for pretraining largely follows Kimi K2 and K2.5, but obviously bigger and better than ever. Post-training follows a recipe that should sound pretty familiar now: initialized baseline capabilities with supervised finetuning, create expert models via reinforcement learning, distill the expert models back into the SFT model with multi-teacher on-policy distillation[fn:46]. 
+
+There is some interesting stuff here about the task synthesis component, though. Kimi does this interesting thing I haven't seen elsewhere, where they will attempt to construct a knowledge graph of the model's capabilities. 
+
+[[../images/from_clipboard/20261222_202037_ydGUYu.png]]
+
+They will use this knowledge graph to keep track of concepts they don't know well, and agentically search the web to look for related concepts to add to the graph, for materials to base new task on, and to synthesize tasks which the model seems to struggle on.
+
+*** Kimi K3.1 Pro
+
+In October 2026, Kimi released [[https://www.kimi.ai/blog/kimi-k3-1-pro][Kimi K3.1 Pro]] with an accompanying tech blog. This is a post-trained version of Kimi-K3 which currently sits as the most powerful open model available. 
+
+[[../images/from_clipboard/20261222_203735_HCvJ3D.png]]
+
+There's not much to say on how it was trained, though. The blog has mostly no details, but it's worth mentioning as a footnote (i.e. "later this was trained to be even better").
+
+*** Discussion
+
+Kimi has held the top open model slot for quite some time now, having been mostly unchallenged. They are in a somewhat interesting spot, as seemingly the only open lab able to train at ~3T parameter scale, and therefore somewhat able to punch at the frontier more directly.
+
+This is somewhat directly stated as a part of their strategy, and I think it's good for the ecosystem. From the intro of their K3 paper:
+
+#+BEGIN_QUOTE
+However, while the open-source model ecosystem has advanced rapidly on
+[test-time scaling], it has progressed slowly on [training larger
+models]: many recent models remain within or slightly above the
+1T-class parameter regime. As increasingly sophisticated reasoning and
+agentic reinforcement learning methods are applied to pre-trained
+foundations of similar scale, open-source progress risks converging
+while the gap to the strongest proprietary systems widens.
+#+END_QUOTE
+
+I don't know if Kimi models get that much use right now, given the size and the price, but they might be the best we currently have at understanding some of the training challenges that might emerge past the 1T parameter scale. It's really hard to tell how large the western closed frontier models are, so this is really useful for us. 
 
 ** GLM-5.3-Flash
 
@@ -761,6 +851,19 @@ Jev was released on September 15, 2026. The launch post can be found [[https://t
 This concept was quickly cloned by [[https://community.openai.com/t/decisions-api-is-now-available-in-public-beta/1403877][OpenAI Decisions API]], [[https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/][Gemini Decision 2]], and so on. The overall concept seems pretty easy to understand, you could probably build something similar using a really fast language model doing diffusion (e.g. [[https://deepmind.google/models/gemma/diffusiongemma/][DiffusionGemma]]) a structured outputs API (e.g. [[https://github.com/guidance-ai/guidance][guidance]]) and training on a large sample of confidence scores to make the choice vector more performant. This was crazy hyped when it came out but I think it mostly just represented a very underserved point along the pareto frontier. A great replacement for a magic 8-ball, and a great placeholder for a classifier which you want to train later on actual data about your task[fn:25]. 
 
 * Footnotes
+
+[fn:46] the objective here uses token ratio like GLM rather than full-vocabulary like deepseek
+
+[[../images/from_clipboard/20261222_222355_Vk3Lb6.png]]
+
+[fn:45] Okay just to be forthright, all of these papers are super intense, mathy papers. Just the Mamba evolutionary line could probably be its own entire blogpost, I'm trying to keep it high level so we can quickly compare to other approaches. For example, take the hardware-efficient chunkwise training sections for Gated DeltaNet and Kimi Linear
+
+[[../images/from_clipboard/20261222_214753_31y0OF.png]]
+
+[[../images/from_clipboard/20261222_214727_3dH1m9.png]]
+
+
+[fn:44] I was really banking on not having to go over Mamba in these posts, so there's this ridiculous chain of dependencies. Sorry!
 
 [fn:43] I found this sort of icky but it does shrink the persistent KV cache compared to flash an extreme degree, about 1/8th as much.
 
