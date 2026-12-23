@@ -67,7 +67,7 @@ They did a few loops via human annotation, but mentioned that their last two tra
 
 [[../images/from_clipboard/20261221_120728_PaQVqv.png]]
 
-They get good results with this, and as mentioned, they match gemini and gpt5's IMO gold result, with a clear explanation of how that actually works.
+They get good results with this, and as mentioned, they match Gemini and OpenAI's IMO gold result, with a clear explanation of how that actually works.
 
 This is an interesting approach since it seems like a shift back towards the once-ill-advised "process reward model". When OpenAI o1 / DeepSeek-R1 came out, a lot of folks were shocked that the thinking step relied on scale without using any such process reward model to steer its thinking. Compare this, for example, Qwen-2.5-Math-PRM which seemed to be the culmination of [[https://qwen.ai/blog?id=qwen2.5-math-prm][Qwen's PRM work]], to reward the model for having "better" thinking traces. These methods were finicky, and usually resulted in pretty bad reward hacking. 
 
@@ -155,7 +155,7 @@ GLM, in my view, can be viewed as the lab which is attempting to reach the front
 
 *** GLM-5
 
-The original GLM-5 paper can be found [[https://arxiv.org/abs/2602.15763][here]]. It came out on February 17, 2026. Per Artificial Analysis, GLM-5.3 was just about the closest open model to Opus 4.5's capabilities, freely available for download on huggingface. 
+The original GLM-5 paper can be found [[https://arxiv.org/abs/2602.15763][here]]. It came out on February 17, 2026. Per Artificial Analysis, GLM-5.3 was roughly the most similar open model to Opus 4.5's capabilities, freely available for download on huggingface. 
 
 [[../images/from_clipboard/20261008_161354.png]]
 
@@ -181,7 +181,7 @@ They used a much larger agentic base for SFT for GLM-5, which uses Claude's inte
 
 [[../images/from_clipboard/20261221_144541_EWhRjz.png]]
 
-The classic "GLM thing" from this paper is their On-Policy Cross-Stage Distillation. Like they did in GLM-4.5, they train a bunch of specialist models on various capabilities, and then distill all the capabilities from all the specialist models back into the original generalist model. Unlike in 4.5, GLM-5 doesn't do these as parallel specialists, it uses the previous stages during training. 
+The classic "GLM thing" from this paper is their On-Policy Cross-Stage Distillation. In GLM-4.5, they train a bunch of specialist models on various capabilities, and then distill all the capabilities from all the specialist models back into the original generalist model. Unlike in 4.5, GLM-5 doesn't do these as parallel specialists, it uses the previous stages during training, but still performs this distillation step at the end.
 
 The training loss for this uses the same objective as the one above, but with the advantage function replaced with this log ratio between the teacher and student policies[fn:16].
 
@@ -205,7 +205,7 @@ I'm glossing over a number of details in this paper: for example their work on m
 
 GLM-5V-Turbo was a slightly adjacent architecture compared to GLM-5, whose importance will become more clear later when we talk about other multimodal models. This paper can be found [[https://arxiv.org/abs/2604.26752][here]]. It came out on April 29, 2026.
 
-5V's primary contribution was CogViT, a natively trained vision encoder which is jointly trained with the rest of the model during pretraining. The early parts of the paper are about what sorts of things break when you include this, and about extending fairly common features like multi-token prediction to support native, interleaved, multimodal input.
+5V's primary contribution was CogViT, a natively trained vision encoder which is distilled from SigLIP2 and DINOv3. The early parts of the paper are about what sorts of things break when you include this, and about extending fairly common features like multi-token prediction to support native, interleaved, multimodal input.
 
 [[../images/from_clipboard/20261221_150938_jLIbvw.png]]
 
@@ -323,7 +323,7 @@ A huge, huge portion of this paper is making sure they have everything implement
 
 [[../images/from_clipboard/20261222_144421_8exQk4.png]]
 
-One note I will mention is their KV Cache storage, which is a big detail. For CSA and HCA, they just store these on disk, because they're very small. For the sliding window KV entries, they have three different strategies for this depending on their current load: full SWA caching (write-intensive, inefficient), periodic checkpointing (involves some computation, but reduces the amount needed), and Zero SWA caching (involves the most computation, but the least storage, and only needs to compute the last N tokens instead of the entire context). They mention selecting "the most suitable strategy" for their given deployment scenario.  
+One note I will mention is their KV Cache storage, which is a big detail. For CSA and HCA, they just store these on disk, because they're very small. For the sliding window KV entries, they have three different strategies for this depending on their current load: full SWA caching (write-intensive, inefficient), periodic checkpointing (involves some computation, but reduces the amount needed), and Zero SWA caching (involves the most computation, but the least storage, and only needs to compute the last $N \times L$ tokens instead of the entire context). They mention selecting "the most suitable strategy" for their given deployment scenario.  
 
 **** Training
 
@@ -383,19 +383,21 @@ Remember when you first got into language models, and you read Vaswani et al 201
 
 Once the GPT architecture was invented, we mostly discarded this first component in favor of stacking models made entirely from decoders. But now we're adding it back in. DSV4.1-flash has a 20 layer causal encoder, followed by a 20 layer decoder. Obviously it's not just a vanilla transformer, there are lots of components which we have to touch upon, but it's kind of nice to see it encoder-decoder again. Like an old friend.
 
-The encoder-decoder work follows [[https://arxiv.org/abs/2405.05254][YOCO]] from 2024, which created a decoder-decoder model where one decoder (self-decoder) creates a KV cache, and the second decoder (cross-decoder) takes this cache and produces output tokens, reducing GPU memory and prefill latency. v4.1-flash basically treats the bottom half of the network as the "causal encoder" whose purpose is to produce a compressed kv cache. The second half of the model is the "causal decoder" which does not produce its own kv cache from their own hidden state, but projects from the encoder's kv cache to get what that layer's kv cache should be. 
+The encoder-decoder work follows [[https://arxiv.org/abs/2405.05254][YOCO]] from 2024, which created a decoder-decoder model where one decoder (self-decoder) creates a KV cache, and the second decoder (cross-decoder) takes this cache and produces output tokens, reducing GPU memory and prefill latency. v4.1-flash basically treats the bottom half of the network as the "causal encoder" whose purpose is to produce a compressed kv cache. The second half of the model is the "causal decoder" which does not produce its own kv cache from their own hidden state, but projects from the encoder's hidden state to get what that layer's kv cache should be. 
 
 You might recognize this idea as being pretty similar to the core idea behind Multi-head Latent Attention, where queries compress to a latent KV, and then project to get what they should be for each query. We're basically pushing that to be at the layer level now, where instead we have a "compressed layerwise kv" which gets projected at each layer to be that layer's KV, and instead use single projection layers to do this instead of relying on the hidden state.
 
 [[../images/from_clipboard/20261222_181254_OZxA0D.png]]
 
-This basically cuts the amount of computation in half, which is a pretty big gain. 
+This basically cuts the amount of computation in half for prefill, which is a pretty big gain. 
 
-**** Compressed Sparse Attention 2
+**** Compressed Sparse Attention 2 + Bounded SWA
 
 [[../images/from_clipboard/20261222_181742_oH34Fg.png]]
 
-In that vein, CSA needs to be reworked to enable reusing various components from other layers. In particular we can reuse nothing (like to CSA), we can reuse the KV and indexer K to generate our new top-K indices, or we can reuse both the KV and the top-K indices from a previous layer. These are all basically the same algorithm, just with different steps skipped by relying on the solution from a previous layer.  
+In that vein, CSA needs to be reworked to enable reusing various components from other layers. In particular we can reuse nothing (like to CSA), we can reuse the KV and indexer K to generate our new top-K indices, or we can reuse both the KV and the top-K indices from a previous layer. These are all basically the same algorithm, just with different steps skipped by relying on the solution from a previous layer. The astute viewer will notice this solution sharing the top K indices is very similar to GLM's IndexCache, which is another instance of the labs converging on similar tricks.
+
+The three strategies for storing the sliding window KV entries are also gone now in v4.1, and replaced with /SWA Bounded Replay/. For this what they do is instead of storing SWA KV on disk at all, they trained a module to reconstruct this KV from the most recent $n_{win}$ tokens. Extremely notable here is that this won't perfectly reconstruct the SWA KV the same way storing it to disk or computing from the full context would, but it's close enough where they don't see huge degradations[fn:43]. 
 
 **** Engram
 
@@ -510,7 +512,7 @@ Inkling 2 Small is a 594B parameter mixture-of-experts model with 17B active par
 
 [[../images/from_clipboard/20261221_171004_wodlA5.png]]
 
-The vision encoder for this is based on the [[https://arxiv.org/pdf/2504.13181][Perception Encoder]] from meta, which is pretty interesting! Finally a multimodal model which isn't just based on SigLIP.
+The vision encoder for this is based on the [[https://arxiv.org/pdf/2504.13181][Perception Encoder]] from meta, which is pretty interesting! Since it's a break from the usual from-scratch or from-SigLIP approaches. 
 
 There are some super interesting tidbits in the training section of this paper. For one thing, they vaguely mention "base-recovered" models, where they fine-tune on a dataset of pretrain-formatted code in order to "reproduce the base model", validating it against examples where the ground truth base model is actually available. I'm not 100% certain it works (and if it doesn't this is a pretty flimsy experiment) but as a concept it's very interesting[fn:21].
 
@@ -659,7 +661,7 @@ On September 8th, 2026, OpenAI announced [[https://openai.com/index/navier-stoke
 
 *** Lean
 
-For starters, the mathematics results in this post was a program written in [[https://en.wikipedia.org/wiki/Lean_(proof_assistant)][Lean]], which is a functional program for mathematics proofs. We've discussed Lean a bit in prior posts (e.g. DeepSeek-Prover), so I won't go over it in much detail here. Lean is a way to turn mathematics into something extremely verifiable: if you have a correct problem statement (easily checkable), then a solution will compile if the result is correct, or will fail to compile otherwise.
+For starters, the key artifact output by the models was a program written in [[https://en.wikipedia.org/wiki/Lean_(proof_assistant)][Lean]], which is a functional program for mathematics proofs. We've discussed Lean a bit in prior posts (e.g. DeepSeek-Prover), so I won't go over it in much detail here. Lean is a way to turn mathematics into something extremely verifiable: if you have a correct problem statement (easily checkable), then a solution will compile if the result is correct, or will fail to compile otherwise.
 
 I won't harp much on this, but it should be clear that it's possible to hill climb verifiable outcomes from the work we've seen throughout this year (and in years prior). It's just that Navier-Stokes was indeed a very very difficult verifiable problem.
 
@@ -667,7 +669,7 @@ I won't harp much on this, but it should be clear that it's possible to hill cli
 
 The post's "How we found the proof" section describes a huge multi-agent system pointed at the problem, using a powerful internal model. They describe what sounds like huge web of agents: 10,000 concurrent agents of this powerful internal model, subdivided into pods where they could work and discuss on variants of the problem.
 
-Across all problems, this was 88 wall-clock hours of time, comprising 4.9 million messages, and 300 billion output tokens. Interestingly, the lean formalization seemed to have come second to the original solution, suggesting that this process was not 10,000 agents writing lean until they found a solution, it was likely closer to 10,000 agents doing informal reasoning until a solution was found and then formalized. This is good evidence towards something like DSM-V2 being done at the labs, to hill climb informal reasoning. This was an extremely expensive endeavor which likely cost a substantial amount of money in compute, but it's a good indicator to the way these frontier labs are likely solving difficult problems.
+Across all problems, this was 88 wall-clock hours of time, comprising 4.9 million messages, and 300 billion output tokens (130 billion of which specifically spent on Navier-Stokes). Interestingly, the lean formalization seemed to have come second to the original solution, suggesting that this process was not 10,000 agents writing lean until they found a solution, it was likely closer to 10,000 agents doing informal reasoning until a solution was found and then formalized. This is good evidence towards something like DSM-V2 being done at the labs, to hill climb informal reasoning. This was an extremely expensive endeavor which likely cost a substantial amount of money in compute, but it's a good indicator to the way these frontier labs are likely solving difficult problems.
 
 Relatedly, Anthropic released this interesting post [[https://www.anthropic.com/research/multi-agent-governance][The political economy of multi-agent governance]] which describes some of their struggles in scaling up huge multi-agent systems internally. There are a lot of interesting figures in this one, like this one describing how multi-agent systems accumulate lots of rules over time:
 
@@ -687,7 +689,7 @@ This is obvious conjecture, it could be unrelated, but this is one such explanat
 
 ** Conclusion
 
-2026 was a truly insane year in language model research. This post doesn't even touch upon much of the crazy developments that happened in the closed frontier, which now include [[https://openai.com/index/navier-stokes-solution/][three]] [[https://en.wikipedia.org/wiki/Alp%C3%B6ge%27s_proof_of_the_Riemann_hypothesis][millennium]] [[https://www.alphaxiv.org/pdf/2612.birch-and-swinnerton-dyer-rank-conjecture][prize]] problems, [[https://en.wikipedia.org/wiki/OpenAI_bulk_release_of_mathematical_papers][hundreds of mathematics results]], Google's [[https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/][reascension to relevance]], insanely powerful [[https://x.com/googledeepmind/status/2130347348953845824?s=46][image generation tools]], insanely powerful [[https://kling.ai/release-note/release-notes/Kling_4_5_Preview][video generation tools]], horrific [[https://x.com/Cloudflare/status/2128331729010115041][zero day vulnerabilities]] (which affected [[https://en.wikipedia.org/wiki/PHP2Shell][basically everyone]]), [[https://x.com/nvidianewsroom/status/2124865060397019480?s=46][Jensen Huang's whole deal]], [[https://en.wikipedia.org/wiki/Initial_public_offering_of_Anthropic][Anthropic holding the largest IPO in history]]... I think all of these are just the last two months, now that I'm typing it all out.
+2026 was a truly insane year in language model research. This post still only scratched the surface regarding much of the crazy developments that happened in the closed frontier, which now include [[https://openai.com/index/navier-stokes-solution/][three]] [[https://en.wikipedia.org/wiki/Alp%C3%B6ge%27s_proof_of_the_Riemann_hypothesis][millennium]] [[https://www.alphaxiv.org/pdf/2612.birch-and-swinnerton-dyer-rank-conjecture][prize]] problems, [[https://en.wikipedia.org/wiki/OpenAI_bulk_release_of_mathematical_papers][hundreds of mathematics results]], Google's [[https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/][reascension to relevance]], insanely powerful [[https://x.com/googledeepmind/status/2130347348953845824?s=46][image generation tools]], insanely powerful [[https://kling.ai/release-note/release-notes/Kling_4_5_Preview][video generation tools]], horrific [[https://x.com/Cloudflare/status/2128331729010115041][zero day vulnerabilities]] (which affected [[https://en.wikipedia.org/wiki/PHP2Shell][basically everyone]]), [[https://x.com/nvidianewsroom/status/2124865060397019480?s=46][Jensen Huang's whole deal]], [[https://en.wikipedia.org/wiki/Initial_public_offering_of_Anthropic][Anthropic holding the largest IPO in history]]... I think all of these are just the last two months, now that I'm typing it all out.
 
 If I could tie it all together into a single coherent thread, it's that in 2026 the labs got good at three things: first, finding more places we could dump compute (e.g. multi-agent swarms, looped transformers, post-training), second, driving down cost by getting performance out of efficient attention variants (e.g. DeepSeek Sparse Attention, Kimi Linear Attention, etc), third, turning more things into verifiable/self-critique problems (e.g. DSM-v2's meta-verifier, GLM-5.3-flash's screenshot loop, INTELLECT-4 environment factory). LLMs are still pretty bad at stuff like prose which doesn't neatly fit into verifiable framings. I'd expect the big story in 2027 to be broadening all of these things, and I'd expect that it's gonna get weird. 
 
@@ -760,6 +762,8 @@ This concept was quickly cloned by [[https://community.openai.com/t/decisions-ap
 
 * Footnotes
 
+[fn:43] I found this sort of icky but it does shrink the persistent KV cache compared to flash an extreme degree, about 1/8th as much.
+
 [fn:42] Nostalgic citation of [[https://arxiv.org/pdf/1706.04599][Guo et al 2017]] which was one of the first papers I read at my first job doing this sort of stuff. A paper people still ought to read today, in my opinion!
 
 [fn:41] Honestly this paper is really cool, very cogsci brained, very opportunity-cost-aware. 
@@ -790,7 +794,7 @@ This concept was quickly cloned by [[https://community.openai.com/t/decisions-ap
 
 [fn:29] I am glossing over a bit here, the paper is very detailed. Very difficult in these sorts of notes summaries to not reproduce basically the entire paper for something like this.
 
-[fn:28] DeepSeek-v4.1-flash base was not released, which is a shame because it was so much more interesting! but v4 flash was probably easier as a starting point for this anyways. I'd love to see one of these post-training papers start from a recovered base model like we saw in the inkling 2 mini post, that would be so insane to see. 
+[fn:28] DeepSeek-v4.1-flash base was not released, which is a shame because it was so much more interesting! but v4 flash was probably easier as a starting point for this anyways. I'd love to see one of these post-training papers start from a recovered base model like we saw in the inkling 2 small post, that would be so insane to see. 
 
 [fn:27] This doesn't count for their leaderboard because their leaderboard only lets you use their proprietary harness, which sucks really bad. This alongside [[https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/][OpenAI's /How enabling two settings tripled our scores on the ARC-AGI-3 benchmark/]] mostly got people to take this benchmark less at face value, at least imo. 
 
