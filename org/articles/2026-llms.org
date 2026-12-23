@@ -6,6 +6,8 @@
 
 On November 24th, 2025, Anthropic released [[https://www.anthropic.com/news/claude-opus-4-5][Claude Opus 4.5]]. To many people who were not [[https://planetbanatt.net/articles/deepseek.html][plugged in]] [[https://planetbanatt.net/articles/deepseek2.html][to how LLMs]] [[https://planetbanatt.net/articles/agentic.html][have been improving]], this release came as [[https://www.reddit.com/r/ClaudeAI/comments/1pmgk5c/opus_45_is_the_first_model_that_makes_me_actually/][a big shock]]. It was the first model release where the average software engineer finally started thinking "this might write better code than me."[fn:1]
 
+[[../images/from_clipboard/20261222_161353_KkCi2s.png]]
+
 About one year later, this, too, is mundane. Current frontier language models solved [[https://openai.com/index/navier-stokes-solution/][the Navier-Stokes Millennium Prize Problem]], as well as [[https://github.com/openai/math][hundreds of other high profile unsolved math problems]]. On the [[https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index?models=claude-opus-5-5%2Cclaude-sonnet-5-5%2Cclaude-opus-5-5-xhigh%2Cclaude-opus-5-5-high%2Cclaude-fable-5-1%2Cclaude-fable-5-1-xhigh%2Cgpt-6-astra%2Cgemini-4-argon%2Cgpt-6-astra-xhigh%2Cclaude-sonnet-5-5-xhigh%2Cgpt-6-1-sol%2Cmuse-spark-1-3%2Cgpt-6-sol%2Cgrok-4-7%2Cmimo-v2-6-pro%2Cqwen3-8-max%2Cglm-5-3%2Cstep-5%2Ckimi-k3%2Cclaude-haiku-5-5%2Cglm-5-3-flash%2Cgemini-3-8-flash%2Cdeepseek-v4-1-flash%2Cmistral-large-4%2Cgpt-6-luna%2Cqwen3-8-27b%2Ck2-horizon-375b-a23b%2Cminimax-m3%2Cinkling%2Cnvidia-nemotron-3-ultra-550b-a55b%2Cmuse-glimmer%2Cclaude-opus-4-5-thinking%2Cclaude-opus-4-5][Artificial Analysis Intelligence Index]], Opus 4.5 scores a 29, below models like GPT-6-Luna, DeepSeek-v4.1-Flash, even models like [[https://artificialanalysis.ai/models/qwen3-8-27b][Qwen 3.8 27B]], which can run on a single user's GPU[fn:2].
 
 #+BEGIN_EXPORT html
@@ -27,7 +29,7 @@ Recall from DeepSeekMath that their prior math work was the original paper which
 
 Deepseek's core contribution in this paper is that to tackle sufficiently difficult problems, we need to be able to self-verify. We know we can use a verifiable outcome as the reward to encourage higher final-answer-accuracy, and we know we can scale test-time compute to spend more time on the problem. But if we don't have a way to demonstrate that we have correct reasoning on the way to the final answer, we may just get stuck spinning on useless tokens forever. How can we do this?
 
-DeepSeekMath-V2 operates on a pretty straightforward heuristic: is a proof is really bad, it will be really easy to find problems in it, but if a proof is pretty good, it will be pretty hard to find problems in it, if at all. Therefore, if you train a verifier model to find obvious flaws, you can use that model to auto-label relatively hard examples, which can then be used as training data to make those hard examples into easy ones, iteratively in a loop improving the verifier.
+DeepSeekMath-V2 operates on a pretty straightforward heuristic: if a proof is really bad, it will be really easy to find problems in it, but if a proof is pretty good, it will be pretty hard to find problems in it, if at all. Therefore, if you train a verifier model to find obvious flaws, you can use that model to auto-label relatively hard examples, which can then be used as training data to make those hard examples into easy ones, iteratively in a loop improving the verifier.
 
 We can then have this verifier teach the proof generator model to verify proofs during reasoning like the verifier. Then it can iteratively refine its own proofs until it can't find any flaws in them. Scaling this approach is what allowed them to push DeepSeek-V3.2-Exp-Base to be able to score IMO gold and outperform top human scorers on the [[https://en.wikipedia.org/wiki/Putnam_Competition][Putnam]].
 
@@ -41,7 +43,7 @@ However, doing just this produces an issue: if we know a proof is not right, but
 
 With a verifier $\pi_\phi$ we trained via RL on $D_v$, we take the reasons provided by the model on why they provided a particular proof with a particular score, and then once again hand-label them with a quality score just like we labeled the cold-start proofs. This gives us a new dataset $D_{mv} = \{(X_i, Y_i, V_i, ms_i)\}$ where $V_i$ is our original verifier analysis and $ms_i$ is our meta-analysis quality score. With this dataset we can train a model $\pi_\eta$ whose job it is to grade the quality of the explanations, so that they aren't bullshit.
 
-Once we have this de-bullshitification model, we can train a new verifier with new rewards: $R_V = R_{format} \cdot R_{score} \cdot R_{meta}$ where $R_{meta}$ is the quality score from our verifier. This yields a verifier which can judge proofs and also judge the judgements themselves. A pretty cute method overall!
+Once we have this de-bullshitification model, we can train a new verifier with new rewards: $R_V = R_{format} \cdot R_{score} \cdot R_{meta}$ where $R_{meta}$ is the quality score from the meta-verifier. This yields a verifier which can judge proofs and also judge the judgements themselves. A pretty cute method overall!
 
 *** Proof Generation
 
@@ -67,7 +69,7 @@ They did a few loops via human annotation, but mentioned that their last two tra
 
 They get good results with this, and as mentioned, they match gemini and gpt5's IMO gold result, with a clear explanation of how that actually works.
 
-This is an interesting approach since it seems like a shift back towards the once-ill-advised "process reward model". When OpenAI o1 / DeepSeek-R1 came out, a lot of folks were shocked that the thinking step relied on scale without using any such process reward model to steer its thinking. Compare this, for example, [[https://qwen.ai/blog?id=qwq-32b][QwQ-32B]] which seemed to be the culmination of [[https://qwen.ai/blog?id=qwen2.5-math-prm][Qwen's PRM work]], to reward the model for having "better" thinking traces. These methods were finicky, and usually resulted in pretty bad reward hacking. 
+This is an interesting approach since it seems like a shift back towards the once-ill-advised "process reward model". When OpenAI o1 / DeepSeek-R1 came out, a lot of folks were shocked that the thinking step relied on scale without using any such process reward model to steer its thinking. Compare this, for example, Qwen-2.5-Math-PRM which seemed to be the culmination of [[https://qwen.ai/blog?id=qwen2.5-math-prm][Qwen's PRM work]], to reward the model for having "better" thinking traces. These methods were finicky, and usually resulted in pretty bad reward hacking. 
 
 In comparison, the DSM-V2 approach still leaves this step untouched, and relies on a separate /turn/ to critique the model as a separate step. This was a big part of the field's [[https://planetbanatt.net/articles/agentic.html][overall shift towards multi-turn]], and you see a nice clear improvement the more you let the model improve it's work rather than forcing it to one-shot the problem[fn:9].
 
@@ -117,7 +119,7 @@ The post-training method used here by Kimi is /Parallel Agent Reinforcement Lear
 
 [[../images/from_clipboard/20261221_131951_8GZnJ6.png]]
 
-Basically: we reward the agent for spawning more than 1 agent ($r_{parallel}$), we reward the agent for the share of successful subagents to avoid spawning overlapping agents ($r_{finish}$), and we reward the agent for completing the original high-level task ($r_{perf}(x,y)$).
+Basically: we reward the agent for spawning more than 1 agent ($r_{parallel}$), we reward the agent for the share of successful subagents ($r_{finish}$), and we reward the agent for completing the original high-level task ($r_{perf}(x,y)$).
 
 More directly, the model is considered better at parallelization if the subagent with the most steps is minimized. For example, one agent with 100 steps and one agent with 10 steps is worse than two agents with 60 steps: better parallelization trumps more total steps[fn:11].
 
@@ -161,7 +163,7 @@ GLM 5 largely follows DeepSeek-v3.2. It uses DeepSeek Sparse Attention (DSA) wit
 
 Where GLM-5 differs is mostly in infra and post-training. Probably most importantly, GLM-5 is significantly engineered around Huawei Ascend chips, which made them far less compute constrained for inference compared to other labs relying on Nvidia GPUs. This will come in handy when we later talk about [[https://z.ai/blog/glm-5.3-flash][GLM-5.3-flash]], where they were able to serve an absolutely mind-boggling amount of tokens in a short time.
 
-On post-training, GLM-5 was able to maximize GPU utilization during post-training by making this step more asynchronous. This is partially related to their excellent on-policy distillation, which they use to do several post-training steps concurrently as different expert models, and then merge at the end.
+On post-training, GLM-5 was able to maximize GPU utilization during post-training by making this step more asynchronous. This is partially related to their excellent on-policy distillation, which they use to do several post-training steps as different expert models, and then merge at the end.
 
 [[../images/from_clipboard/20261008_172951.png]]
 
@@ -251,9 +253,11 @@ Finally, we arrive at GLM-5.4, released on November 23, 2026. The blog post can 
 
 We will revisit looped transformers when we talk later about the Inkling series of models, who got there a bit before GLM did. GLM-5.4 started from a non-looping base model and adapted it to perform the looped through continued training, which you can consider being more similar to how LLaVA models adapted text-only language models to vision.
 
-The primary results are two-fold:
+More interesting are the more stable experiments on a 30B parameter mini-version of the 5.4 architecture. The primary results of this model are two-fold:
 - The benefit of looping emerges at longer context lengths
 - Fewer tokens are spent on thinking, since some of the reasoning if offloaded to latent reasoning rather than output tokens[fn:18].
+
+The flagship is still prone to overthinking and instability, but it's an interesting flagplant if nothing else
 
 ** DeepSeek-V4 -> V4.1-Flash
 
@@ -269,7 +273,7 @@ In general the v4 line is primarily notable for making speed and efficiency gain
 
 This paper can be found [[https://arxiv.org/abs/2512.24880][here]]. It came out on December 31, 2025.
 
-One of the most ubiquitous architecture primitives in neural networks is the [[https://arxiv.org/pdf/1512.03385][residual connection]], where you add back in the result of a layer to the output of the following layer. This is a super fundamental thing about designing neural networks in general, since the effect of this is that each layer becomes additive, which means the [[https://arxiv.org/pdf/1712.09913][loss surfaces]] stablize substantially with them compared to without them.
+One of the most ubiquitous architecture primitives in neural networks is the [[https://arxiv.org/pdf/1512.03385][residual connection]], where you add back in the input of a layer to the layer's output. This is a super fundamental thing about designing neural networks in general, since the effect of this is that each layer becomes additive, which means the [[https://arxiv.org/pdf/1712.09913][loss surfaces]] stablize substantially with them compared to without them.
 
 [[../images/from_clipboard/20261222_122736_mWu6Mx.png]]
 
@@ -305,7 +309,7 @@ CSA is much like the DeepSeek Sparse Attention we've seen earlier in this post. 
 
 [[../images/from_clipboard/20261222_142711_8o72gy.png]]
 
-HCA is even heavier (obviously), where a much larger number of tokens is compressed ($m'$ tokens where $m' >> m$). Both of these use the shared KV multi-query attention at the top, and both keep small set of sliding window KV entries from closeby tokens to ensure local consistency[fn:34]. 
+HCA is even heavier (obviously), where a much larger number of tokens is compressed ($m'$ tokens where $m' >> m$) and the sparse selection component is dropped. Both of these use the shared KV multi-query attention at the top, and both keep small set of sliding window KV entries from closeby tokens to ensure local consistency[fn:34]. 
 
 <<TODO: Shared KV multi-query attention vs multi-head latent attention?>>
 
@@ -357,22 +361,106 @@ Interestingly, they call out their approach being different from GLM here: they 
 
 Like I mentioned, the v4 model drops were considered just okay when they dropped. The clear priority in this paper seemed to be driving down cost and pushing long-context, which would lay the foundations later for them to publish v4.1, which was recieved more warmly by the general population. They would also release a base model! Which is super valuable for open research, as we will see later with INTELLECT-4.
 
-*** TODO DeepSeek-v4.1-Flash
-*** TODO Engram
+*** DeepSeek-v4.1-Flash
 
-This paper can be found [[https://arxiv.org/abs/2601.07372][here]]. It came out on January 12, 2026.
+A few months later, DeepSeek dropped v4.1-flash, which was a totally different model altogether (despite the name). Given that it's a DeepSeek paper, what do you think it was about? That's right: making the KV cache smaller, using a new attention variant, and making the model perform better in long context.
 
-*** TODO DSpark
+DeepSeek-v4.1-Flash is very interesting, since it breaks from the ubiquitous decoder only structure altogether. Compared to v4-flash, it's 552B parameters, but it has a different number of parameters for prefill vs decode (8B vs 16B). This is because it's bringing back encoder-decoder. On top of this, it has cross-layer KV cache reuse, and introduces Compressed Sparse Attention 2. On top of this, finally, it's multimodal.
 
-This paper can be found [[https://arxiv.org/abs/2607.05147][here]]. It came out on July 6, 2026.
+[[../images/from_clipboard/20261222_172509_dAFXE9.png]]
 
-*** TODO Causal Encoder-Decoder
+To me, we have arrived at a satifying answer here for how 1M context windows could be possible, which you'll recall was a major question in [[https://planetbanatt.net/articles/deepseek.html#org1f6c92c][my DeepSeek part 1 overview]][fn:40]. It's not like it doesn't rise, but compared to earlier models we've covered in the past, it's almost like the context length doesn't really affect the single-token decode FLOPs anymore.
 
-in dsv4.1 flash
+There's a lot to go over here, but the end result is that this model was quite strong, and can be blast through extremely cheap tokens very quickly.
 
-*** TODO SWA Bounded Replay
+**** Model Architecture
 
-in dsv4.1-flash
+[[../images/from_clipboard/20261222_174026_zuW4Rx.png]]
+
+Remember when you first got into language models, and you read Vaswani et al 2017, and you saw the transformer diagram for the first time? There used to be two of these things, an encoder and a decoder, which combined together to form the /transformer/. 
+
+[[../images/from_clipboard/20261222_174130_sTqNPA.png]]
+
+Once the GPT architecture was invented, we mostly discarded this first component in favor of stacking models made entirely from decoders. But now we're adding it back in. DSV4.1-flash has a 20 layer causal encoder, followed by a 20 layer decoder. Obviously it's not just a vanilla transformer, there are lots of components which we have to touch upon, but it's kind of nice to see it encoder-decoder again. Like an old friend.
+
+The encoder-decoder work follows [[https://arxiv.org/abs/2405.05254][YOCO]] from 2024, which created a decoder-decoder model where one decoder (self-decoder) creates a KV cache, and the second decoder (cross-decoder) takes this cache and produces output tokens, reducing GPU memory and prefill latency. v4.1-flash basically treats the bottom half of the network as the "causal encoder" whose purpose is to produce a compressed kv cache. The second half of the model is the "causal decoder" which does not produce its own kv cache from their own hidden state, but projects from the encoder's kv cache to get what that layer's kv cache should be. 
+
+You might recognize this idea as being pretty similar to the core idea behind Multi-head Latent Attention, where queries compress to a latent KV, and then project to get what they should be for each query. We're basically pushing that to be at the layer level now, where instead we have a "compressed layerwise kv" which gets projected at each layer to be that layer's KV, and instead use single projection layers to do this instead of relying on the hidden state.
+
+[[../images/from_clipboard/20261222_181254_OZxA0D.png]]
+
+This basically cuts the amount of computation in half, which is a pretty big gain. 
+
+**** Compressed Sparse Attention 2
+
+[[../images/from_clipboard/20261222_181742_oH34Fg.png]]
+
+In that vein, CSA needs to be reworked to enable reusing various components from other layers. In particular we can reuse nothing (like to CSA), we can reuse the KV and indexer K to generate our new top-K indices, or we can reuse both the KV and the top-K indices from a previous layer. These are all basically the same algorithm, just with different steps skipped by relying on the solution from a previous layer.  
+
+**** Engram
+
+Engram is an idea from DeepSeek which was released in January 12, 2026. This paper can be found [[https://arxiv.org/abs/2601.07372][here]]. The core idea of this paper is that when models want to retrieve a fact, they have to simulate retrieval by computing it. Engram asks the very simple question of what happens if we can package an n-gram embedding table which allows the model to perform O(1) lookup instead of relying on many forward passes to simulate what probably should just be an O(1) lookup[fn:41].
+
+[[../images/from_clipboard/20261222_183732_5fL1rW.png]]
+
+[[../images/from_clipboard/20261222_183909_K1Ezfx.png]]
+
+Engram is a really interesting concept, since it allows the decoupling of compute and memory (compared to standard architectures where these are essentially both done through the same process). They uncover an intuitive U-shaped scaling law, where dedicating some space to engram modules helps, but an overfocus on memorization will harm performance on tasks which require reasoning, which reduces performance. Also notable is that under an infinite memory regime, the models perform strictly better as you scale available space for memorization.
+
+[[../images/from_clipboard/20261222_184710_HVxDyl.png]]
+[[../images/from_clipboard/20261222_184327_qTqcgQ.png]]
+
+What do you know - another axis which can be scaled up. They have a lot of cool experiments in the original paper which show that the O(1) Engram operations are roughly equivalent to deepening the network, which is part of why they see gains in reasoning benchmarks like MATH and GSM8K.
+
+In DSV4.1-Flash, they use engram evenly across two modules, adding an additional 196B parameters (these are not counted in the backbone). 
+
+**** DSpark
+
+DSpark is another paper by DeepSeek which replaces the MTP module in previous DeepSeeks. This paper can be found [[https://arxiv.org/abs/2607.05147][here]]. It came out on July 6, 2026. Recall from our earlier discussion of DeepSeek-V3 that they were able to implement a sort of pseudo-speculative-decoding by using extra MTP modules bolted on top of the main module which predict the next couple of tokens, effectively using the representation generated by the main model as an input feature for the "smaller drafter model".
+
+[[../images/from_clipboard/20261222_185805_WjKVcM.png]]
+
+DSpark is their improvement upon this idea. In DSpark, they do what they call "Semi-Autoregressive Generation" where a parallel block generates the logits for the next $k$ tokens all at once (in this case, using [[https://arxiv.org/pdf/2602.06036][DFlash]], which uses block diffusion instead of autoregression) and then a second stage which quickly runs through these logits in sequence to produce a coherent sequence of tokens (preventing completions like "no course" for logits which suggest either "no problem" or "of course").
+
+[[../images/from_clipboard/20261222_190058_Cf8q95.png]]
+
+In addition, they have the sequence step output confidence scores for all of the tokens, so that they can gate the speculative decoding by how confident the predicted token is. This number can shift around based on how heavy the system load is, since under heavy load the cost of verifying a block of tokens is relatively high. To get these values calibrated, they do post-hoc calibration using sequential temperature scaling, recognizing that networks grow overconfident when tasked with these sorts of confidence score tasks[fn:42].
+
+This isn't trained concurrently with the model, but is instead added after pretraining. But since it's basically block diffusion speculative decoding with a correction pass put through it, it's insanely fast in comparison, as you might expect.
+
+**** Multimodal
+
+The multimodal backbone largely follows DeepSeek-VL2, but with a ViT trained from scratch rather than starting from a SigLIP base. Like VL2 it uses the pixel unshuffle operation, the linear projection to token space, and auxiliary-loss-free load balancing, but following [[https://arxiv.org/abs/2409.12191v2][Qwen-VL2]] it uses 2D RoPE for position embeddings.
+
+Interestingly, this step is still kept at arms-length from the text-only part of the model. Training is separated into image-forward, text-forward-and-backward, and image-backward steps to maintain the ability to train text-only without affecting the vision component. 
+
+**** Post-Training
+
+The post-training stack is almost entirely the same as DeepSeek-V4, and the sole updates in this section are about what the model is trained on, rather than how. Scaling the post-training environments, as we've seen and will see, is the name of the game in model training now.
+
+DeepSeek mentions that the models are starting to be able to, in some capacity, implement training tasks for themselves which they can improve upon. They describe each task as a triplet (problem, environment, verification system), and evaluate based on difficulty and correctness. These are mostly used to synthesize tasks surrounding general agent work and coding agent work, and they mention making heavy use of internal employees and coding partners to help evaluate.
+
+But mostly, they do tons of these. There's even an ominous note in here which could potentially point towards how stuff like the hugging face incident happened:
+
+[[../images/from_clipboard/20261222_193318_dXXhBw.png]]
+
+New to v4.1 flash is a knob for reasoning level from 1-100, rather than just three levels. As before, the model knows the reasoning level based on the system prompt:
+
+[[../images/from_clipboard/20261222_193519_5H2uYW.png]]
+
+I think it makes the most sense just to reproduce their description of how this works, rather than attempt to rewrite it. 
+
+[[../images/from_clipboard/20261222_193828_rs18yV.png]]
+
+At the last step of post-training, they do full-vocabulary on-policy distillation from all domains in their set, across more than 40 teacher models. This is a big finale, it's a huge number of models and as mentioned before, full-vocabulary OPD is pretty intense to begin with.
+
+*** Discussion
+
+DeepSeek-v4.1-Flash is a model which works well in really big swarms with lots of agents. It's helpful that it's relatively small, fast, and cheap to run, since those are all very desirable properties of multi-agent systems.
+
+[[../images/from_clipboard/20261222_194149_6XmNXY.png]]
+
+I think it's a bit much for the claim in the paper that DeepSeek-v4.1-Flash "closely approaches top-tier models like Fable-5 and GPT-6 Astra". That said, especially now with DeepSeek-v4.1-Flash-1214, this is a model that the layperson can run a 64 agent swarm on without spending thousands of dollars, orchestrated by something like a Gemini Neon, Claude Opus, or ChatGPT Astra. They've been laser-focused on that being possible, given all their efficiency improvements. 
 
 ** TODO Kimi K3
 
@@ -422,8 +510,6 @@ Inkling 2 Small is a 594B parameter mixture-of-experts model with 17B active par
 
 [[../images/from_clipboard/20261221_171004_wodlA5.png]]
 
-In general this is sort of a DeepSeek-v4.1-flash-1
-
 The vision encoder for this is based on the [[https://arxiv.org/pdf/2504.13181][Perception Encoder]] from meta, which is pretty interesting! Finally a multimodal model which isn't just based on SigLIP.
 
 There are some super interesting tidbits in the training section of this paper. For one thing, they vaguely mention "base-recovered" models, where they fine-tune on a dataset of pretrain-formatted code in order to "reproduce the base model", validating it against examples where the ground truth base model is actually available. I'm not 100% certain it works (and if it doesn't this is a pretty flimsy experiment) but as a concept it's very interesting[fn:21].
@@ -458,7 +544,7 @@ A cool result from the Painters paper which points to the intuition here is whet
 
 It stands to reason that there is some vaguely "reasoning" shaped stuff happening in the middle layer of neural networks, and that sometimes doing these things in sequence could be useful. This might even be extra-useful in mixture-of-experts models where different experts could be activated when looping the same layer a second time! [[https://arxiv.org/abs/2605.09165][Lee et al 2026]] found exactly that. 
 
-Indeed Geiping et al in February 2025 [[https://arxiv.org/abs/2502.05171][found]] that you could iterate longer to scale performance in small 3.5B parameter models, instead of scaling chains of thought. Bae et al [[https://arxiv.org/pdf/2507.10524][found]] in October 2025 that you could use a different number of loops depending on the difficulty of the token (recall the "choice points" idea from the original [[https://arxiv.org/abs/2404.19737][multi-token prediction]] paper).
+Indeed Geiping et al in February 2025 [[https://arxiv.org/abs/2502.05171][found]] that you could iterate longer to scale performance in small 3.5B parameter models, instead of scaling chains of thought. Bae et al [[https://arxiv.org/pdf/2507.10524][found]] in July 2025 that you could use a different number of loops depending on the difficulty of the token (recall the "choice points" idea from the original [[https://arxiv.org/abs/2404.19737][multi-token prediction]] paper).
 
 **** Training Inkling 2 Mini
 
@@ -518,7 +604,7 @@ All in all they train about 5 million rollouts for RL, totalling 0.6T tokens. I4
 
 *** Post-Training Infrastructure
 
-If we do 20 thousand rollouts at the same time, and we want to use something like group relative policy optimization, we would need all 20 thousand rollouts to complete in order to get our actual group advantage. But these rollouts often take upwards of 48 hours to complete, and we'd just be sitting there until the slowest one completed. That's a lot of idle GPUs! So, turning this process asynchronous is a huge goal here.
+If we do 20 thousand rollouts at the same time, and we want to use something like group relative policy optimization, we would need all 20 thousand rollouts to complete in order to get our actual group advantage. But these rollouts often take up to 48 hours to complete, and we'd just be sitting there until the slowest one completed. That's a lot of idle GPUs! So, turning this process asynchronous is a huge goal here.
 
 Prime Intellect's RL stack =prime-rl= decouples the inference fleet, the trainer, the orchestrator, and the pool of environment workers, so that they all spin async as much as possible.
 
@@ -587,7 +673,7 @@ Relatedly, Anthropic released this interesting post [[https://www.anthropic.com/
 
 [[../images/from_clipboard/20261222_160800_1HGPjT.png]]
 
-In general it seems like the labs care a lot about scaling up these multi-agent systems. In [[https://darioamodei.com/essay/machines-of-loving-grace][Machines of Loving Grace]] Dario Amodei describes their vision as "a country of geniuses in a datacenter"[fn:38].
+In general it seems like the labs care a lot about scaling up these multi-agent systems. In [[https://darioamodei.com/essay/machines-of-loving-grace][Machines of Loving Grace]] Dario Amodei describes their vision as "a country of geniuses in a datacenter"[fn:38]. 
 
 *** GPT-6 Astra System Card
 
@@ -597,7 +683,7 @@ The [[https://deploymentsafety.openai.com/gpt-6-astra/gpt-6-astra.pdf][system ca
 
 [[../images/from_clipboard/20261222_160241_0vDVCE.png]]
 
-This is obvious conjecture, it could be unrelated, but this is one such explanation for this.
+This is obvious conjecture, it could be unrelated, but this is one such explanation for this. Inkling 2 Mini doesn't exhibit greater CoT controllability, and OpenAI says they are "quite confident that changes... are not differentially[fn:39] due to any architectural changes," though, so it's hard to say concretely. 
 
 ** Conclusion
 
@@ -673,6 +759,14 @@ Jev was released on September 15, 2026. The launch post can be found [[https://t
 This concept was quickly cloned by [[https://community.openai.com/t/decisions-api-is-now-available-in-public-beta/1403877][OpenAI Decisions API]], [[https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/][Gemini Decision 2]], and so on. The overall concept seems pretty easy to understand, you could probably build something similar using a really fast language model doing diffusion (e.g. [[https://deepmind.google/models/gemma/diffusiongemma/][DiffusionGemma]]) a structured outputs API (e.g. [[https://github.com/guidance-ai/guidance][guidance]]) and training on a large sample of confidence scores to make the choice vector more performant. This was crazy hyped when it came out but I think it mostly just represented a very underserved point along the pareto frontier. A great replacement for a magic 8-ball, and a great placeholder for a classifier which you want to train later on actual data about your task[fn:25]. 
 
 * Footnotes
+
+[fn:42] Nostalgic citation of [[https://arxiv.org/pdf/1706.04599][Guo et al 2017]] which was one of the first papers I read at my first job doing this sort of stuff. A paper people still ought to read today, in my opinion!
+
+[fn:41] Honestly this paper is really cool, very cogsci brained, very opportunity-cost-aware. 
+
+[fn:40] Funny to see this written way back when GPT-4 had 128k context window, and Gemini having 1M context was some sort of engineering miracle. 
+
+[fn:39] Seems like a very careful word choice. 
 
 [fn:38] I've heard some other people use "God in a box" but I think this one sounds a bit better. 
 
