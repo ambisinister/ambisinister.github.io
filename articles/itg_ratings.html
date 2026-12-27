@@ -1,0 +1,551 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<!-- 2026-12-26 Sat 20:10 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ITG Ratings Model</title>
+<!-- BEGIN LINK PREVIEW META -->
+<meta name="description" content="ITGmania is an open-source dance game modeled after the 2005 arcade game In The Groove 2. It is a dance rhythm game very similar to Dance Dance Revolution, but the charts are…" />
+<meta property="og:title" content="ITG Ratings Model" />
+<meta property="og:description" content="ITGmania is an open-source dance game modeled after the 2005 arcade game In The Groove 2. It is a dance rhythm game very similar to Dance Dance Revolution, but the charts are…" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://planetbanatt.net/articles/itg_ratings.html" />
+<meta property="og:site_name" content="Planet Banatt" />
+<meta property="og:image" content="https://planetbanatt.net/images/from_clipboard/20261226_164304_SE3Ieu.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="ITG Ratings Model" />
+<meta name="twitter:description" content="ITGmania is an open-source dance game modeled after the 2005 arcade game In The Groove 2. It is a dance rhythm game very similar to Dance Dance Revolution, but the charts are…" />
+<meta name="twitter:image" content="https://planetbanatt.net/images/from_clipboard/20261226_164304_SE3Ieu.png" />
+<!-- END LINK PREVIEW META -->
+<meta name="author" content="Eryk Banatt" />
+<meta name="generator" content="Org Mode" />
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-101739190-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-101739190-1');
+</script>
+
+
+<link  href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.5/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.5/js/bootstrap.min.js"></script>
+
+<script>
+var shiftWindow = function() { scrollBy(0, -50) };
+if (location.hash) shiftWindow();
+window.addEventListener("hashchange", shiftWindow);
+</script>
+
+<script type="text/javascript">
+
+$(function() {
+    'use strict';
+
+    $("#text-table-of-contents ul:first").addClass('nav')
+    $('body').attr('data-spy', 'scroll')
+    $('body').attr('data-target', '#text-table-of-contents')
+    $('body').attr('data-offset', '100')
+    $('table').addClass('table table-striped table-bordered table-hover table-condensed')
+
+    // Dark mode functionality
+    window.toggleDarkMode = function() {
+        document.body.classList.toggle('dark-mode');
+        const isDarkMode = document.body.classList.contains('dark-mode');
+        localStorage.setItem('darkMode', isDarkMode);
+        updateToggleButton();
+    }
+
+    function updateToggleButton() {
+        const toggle = document.querySelector('.dark-mode-toggle-nav');
+        if (toggle) {
+            toggle.innerHTML = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+        }
+    }
+
+    // Initialize dark mode from localStorage
+    const savedDarkMode = localStorage.getItem('darkMode');
+    if (savedDarkMode === 'true') {
+        document.body.classList.add('dark-mode');
+    }
+
+    // Update toggle button on page load
+    updateToggleButton();
+});
+</script>
+
+<link rel="stylesheet" type="text/css" href="https://planetbanatt.net/css/default_20240614.css" />
+<link rel="shortcut icon" type="image/jpg" href="https://planetbanatt.net/favicon.ico" />
+<script>
+  window.MathJax = {
+    tex: {
+      ams: {
+        multlineWidth: '85%'
+      },
+      tags: 'ams',
+      tagSide: 'right',
+      tagIndent: '.8em'
+    },
+    chtml: {
+      scale: 1.0,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    svg: {
+      scale: 1.0,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    output: {
+      font: 'mathjax-modern',
+      displayOverflow: 'overflow'
+    }
+  };
+</script>
+
+<script
+  id="MathJax-script"
+  async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<div id="preamble" class="status">
+
+<!-- heading -->
+<!-- add here -->
+
+<!-- Fixed navbar -->
+    <nav class="navbar navbar-default navbar-fixed-top">
+        <div class="navbar-header">
+          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+        </div>
+
+        <div id="navbar" class="navbar-collapse collapse">
+          <ul class="nav navbar-nav ml-auto" style="margin-left:3%">
+            <li class="nav-item"><a href="http://planetbanatt.net/">Home</a></li>
+            <li><a href="http://planetbanatt.net/about.html">About</a></li>
+            <li><a href="http://planetbanatt.net/projects.html">Projects</a></li>
+            <li><a href="http://planetbanatt.net/melee/index.html">Melee</a></li>
+            <li><a href="http://planetbanatt.net/links.html">Links</a></li>
+            <li><a href="http://planetbanatt.net/blog/">Blog</a></li>
+            <li><a href="http://planetbanatt.net/resume.pdf">Resume</a></li>
+            <li class="dark-mode-nav-item"><a href="#" class="dark-mode-toggle-nav" onclick="toggleDarkMode(); return false;">🌙</a></li>
+          </ul>
+          </ul>
+        </div><!--/.nav-collapse -->
+    </nav>
+</div>
+<div id="content" class="content">
+<h1 class="title">ITG Ratings Model</h1>
+<div id="table-of-contents" role="doc-toc">
+<h1>Table of Contents</h1>
+<div id="text-table-of-contents" role="doc-toc">
+<ul>
+<li><a href="#org2692a37">A Body-Conditioned Model of Difficulty in ITGmania</a>
+<ul>
+<li><a href="#orgc175ec3">Introduction</a></li>
+<li><a href="#org14202f6">Related Work</a>
+<ul>
+<li><a href="#orgacd23e1">Modeling Difficulty for Tech Charts</a></li>
+<li><a href="#org12c1649">Modeling Form for Tech Charts</a></li>
+</ul>
+</li>
+<li><a href="#org8506b58">Creating a Human Body Model for ITG</a></li>
+<li><a href="#orgd9b8ce0">A Body-Conditioned Difficulty Model for ITGmania</a>
+<ul>
+<li><a href="#orga5691d0">Rating Technical Charts</a></li>
+<li><a href="#org965dc95">Rating Stamina Charts</a></li>
+<li><a href="#orgb9629de">A Unified Model for ITGmania Difficulty</a></li>
+</ul>
+</li>
+<li><a href="#org0456a6d">Limitations</a></li>
+<li><a href="#org373e37f">Conclusion</a></li>
+<li><a href="#org5ec9265">Acknowledgements</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<div id="outline-container-org2692a37" class="outline-1">
+<h1 id="org2692a37">A Body-Conditioned Model of Difficulty in ITGmania</h1>
+<div class="outline-text-1" id="text-org2692a37">
+</div>
+<div id="outline-container-orgc175ec3" class="outline-2">
+<h2 id="orgc175ec3">Introduction</h2>
+<div class="outline-text-2" id="text-orgc175ec3">
+<p>
+<a href="https://www.itgmania.com/">ITGmania</a> is an open-source dance game modeled after the 2005 arcade game <a href="https://en.wikipedia.org/wiki/In_the_Groove_2">In The Groove 2</a>. It is a dance rhythm game very similar to <a href="https://en.wikipedia.org/wiki/Dance_Dance_Revolution">Dance Dance Revolution</a>, but the charts are written by the community of players, rather than by a central entity maintaining the game.
+</p>
+
+<p>
+As a result of the charts being community-written, charting principles have been highly developed over the last 20+ years that people have been playing. ITGmania charts usually place a high premium on "sight-readability" ensuring that charts can be reasonably cleared by a skilled player on the first attempt. Going further, the community has developed two main styles of levels, or "charts", often referred to as "stamina" charts and "tech" charts.
+</p>
+
+<p>
+Stamina charts exclusively use very simple patterns, and the difficulty stems from the presence of unbroken streams of notes. These charts can often be well-described by just the bpm and the measures of unbroken stream: for example, <a href="https://www.youtube.com/watch?v=LMgvz9yu_Ts">Enemy Approaching</a> is 32 measures at 180bpm (32@180), which is sufficient to rate it as a 13 block. In 2022 I did a simple project <a href="https://planetbanatt.net/articles/itsa17.html">rating ITG Stamina charts</a> using an SVM based on this measure breakdown, and saw some modest success with it. 
+</p>
+
+<p>
+Tech charts, in comparison, use a variety of technical patterns, where the difficulty stems from doing difficult movements with precise timing. In contrast to stamina, these charts are very difficult to describe without playing them, since two charts at the same bpms can be vastly different difficulties if the movements in one chart demand more than the other from the human body.
+</p>
+
+<p>
+In this work, I demonstrate a method to classify charts in ITGmania based on the movements of the human body. Our method attempts to maneuver a model of the human body to pass the chart in the most efficient way, and then will use the human body movements to judge the difficulty of the chart. This method outperforms my earlier work on stamina charts, producing more reliable ratings with fewer large misses. In addition, this model can predict block ratings for tech charts, the first such model to do so conditioned upon the movements of a human body<sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup>.
+</p>
+
+<iframe width="560" height="315" src="https://www.youtube.com/embed/BVqzLPwXyag?si=fsGERSM0wakMsovd" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+</div>
+<div id="outline-container-org14202f6" class="outline-2">
+<h2 id="org14202f6">Related Work</h2>
+<div class="outline-text-2" id="text-org14202f6">
+<p>
+As mentioned, I did some work a number of years ago on <a href="https://planetbanatt.net/articles/itsa17.html">predicting stamina charts via machine learning</a>. It has been of substantial interest to me for some time to produce a model to describe the difficulty of tech charts, and some work has been done within the community to do things related to the approach that I took.
+</p>
+</div>
+<div id="outline-container-orgacd23e1" class="outline-3">
+<h3 id="orgacd23e1">Modeling Difficulty for Tech Charts</h3>
+<div class="outline-text-3" id="text-orgacd23e1">
+<p>
+Most prominently, <a href="https://telp.work/2022/08/01/scobility/">Telperion</a> has a very popular model of difficulty of charts in the popular tournament <a href="https://planetbanatt.net/articles/itl2023.html">ITL Online</a>. Unlike our approach, Telperion's model creates a description of the charts based on the scores set by a large pool of players, and produces a block-agnostic model of how likely a player is to score well on it. This model has proven very useful for players competing in ITL, since it will point out scores where a particular player has a score which is below their predicted score on the chart, which neatly produces a list of charts which in theory can be easily improved. Our approach differs in three ways: first, that we produce a block rating; second, that we don't use player scores to train the model; and third, that we use a model of the steps to describe the difficulty<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup>. 
+</p>
+</div>
+</div>
+<div id="outline-container-org12c1649" class="outline-3">
+<h3 id="org12c1649">Modeling Form for Tech Charts</h3>
+<div class="outline-text-3" id="text-org12c1649">
+<p>
+Describing the steps to a particular chart has been done a few times, both via automated systems and by hand. Most directly similar to ours is the dancing bot feature used in <a href="https://arrowvortex.ddrnl.com/">ArrowVortex</a>, a popular program for writing and editing stepcharts for ITGmania. This bot will attempt to step on the arrow according to the arrows, and are capable of doing some basic technical moves like crossovers and brackets. However, it's not really realistic, and doesn't use efficient, player-like form, making some charts difficult to understand using just this tool.
+</p>
+
+<p>
+DKOYproductions has a number of videos of a hand-animated dancing bot which describes the proper form of various dance games. These were created by hand, and I watched these a lot when I was learning the game for the first time. Likewise, <a href="https://www.youtube.com/watch?v=gwWgmGjeyRs">Dom ITG</a> has a video going over form in ITG stamina, where he creates a number of these as well<sup><a id="fnr.3" class="footref" href="#fn.3" role="doc-backlink">3</a></sup>. Below you can find a video from DKOYproductions comparing the ArrowVortex dancing bot 
+</p>
+
+<iframe width="560" height="315" src="https://www.youtube.com/embed/NSAZBQagF_0?si=wkGp91YmjlsHzUpf" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+<p>
+<a href="https://mjvotaw.github.io/posts/step-annotation/step-annotations/">Mike Votaw</a> has a writeup for predicting foot placement in 4 panel dance games, which is probably the closest to our work on this project. Our project owes a lot to this work, since it's the only other resource to my knowledge which attempts to create real player-like form estimations. Votaw models the problem as a graph problem, where moving between locations incurs a cost of traveling along this graph. The footing with the lowest total cost is the form selected.
+</p>
+
+<p>
+Our solver uses the same general idea with two main differences. First, we describe the costs of various movements relative to the time alotted to perform them. For example, Votaw's method uses a fixed cost for a doublestep. In ours, a doublestep is virtually free at slow speeds but very expensive at high speeds. Second, we use the steps as the starting point for predicting block ratings, rather than just for producing the dancing bot. 
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-org8506b58" class="outline-2">
+<h2 id="org8506b58">Creating a Human Body Model for ITG</h2>
+<div class="outline-text-2" id="text-org8506b58">
+<p>
+The basic idea behind our system is simple. If we had a sufficiently accurate model of the human body performing an ITG chart, we could model a chart's difficulty by measuring the various strains placed on the body during a chart. Our first goal, therefore, is a sophisticated, 3D ArrowVortex bot which can do technical movements using efficient ITG player form.
+</p>
+
+<iframe width="560" height="315" src="https://www.youtube.com/embed/VSkN_lM-zMA?si=BsgV6nQN4LKWkbYW" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+<p>
+We present such a bot in this work. The way it works is by assigning a discomfort cost to a large set of possible movements, and when presented an ITGmania chart, will use a <a href="https://en.wikipedia.org/wiki/Viterbi_algorithm">Viterbi search</a> in order to find the least uncomfortable path through the entire chart which connects with all of the arrows. These costs are configurable parameterized curves which change with speed: for example, a doublestep with 0.5s between notes is very easy, but a doublestep with 0.1s between notes is very challenging.
+</p>
+
+
+<div id="org7866489" class="figure">
+<p><img src="../images/from_clipboard/20261226_164304_SE3Ieu.png" alt="20261226_164304_SE3Ieu.png" />
+</p>
+</div>
+
+<p>
+To enable research on various ways a chart could strain the human body, we model knee bend, hip and shoulder rotation, footspeed, and many others to see which factors affect the difficulty of a chart. For example, a bracket will turn the avatar roughly 22 degrees, and a crossover will turn the avatar roughly 45 degrees. Our system can do advanced movements like holdswitches and even 270s when the penalties are adjusted to make doublesteps more expensive.
+</p>
+
+
+<div id="orga5bf1dd" class="figure">
+<p><img src="../images/from_clipboard/20261226_163654_7mmrXR.png" alt="20261226_163654_7mmrXR.png" />
+</p>
+</div>
+
+<p>
+Because the curves are configurable, we can load a variety of profiles which will attempt to avoid certain movements more than others. For example, we can compare two cost profiles which preferentially reward doublesteps or crossovers, and then compare the resulting path through the chart.
+</p>
+
+<iframe width="560" height="315" src="https://www.youtube.com/embed/PtZM3QP2_E0?si=9rDqI-SM1dlMdcLI" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+<p>
+Our hope is that this tool can serve two functions: first, to serve as a basis for modeling the difficulty of ITG charts, even with technical movements; second, to be useful for charters to understand the demands presented by their charts, and allowing them to test different playstyles upon the same chart. 
+</p>
+</div>
+</div>
+<div id="outline-container-orgd9b8ce0" class="outline-2">
+<h2 id="orgd9b8ce0">A Body-Conditioned Difficulty Model for ITGmania</h2>
+<div class="outline-text-2" id="text-orgd9b8ce0">
+</div>
+<div id="outline-container-orga5691d0" class="outline-3">
+<h3 id="orga5691d0">Rating Technical Charts</h3>
+<div class="outline-text-3" id="text-orga5691d0">
+<p>
+With a rich model of the physical demands of a chart, we attempt to predict block ratings of high-quality ITGmania charts. We begin with all of the available factors in our human body model (112 in total) add them to the model one at a time, starting with the most helpful, until we cannot improve the model by adding anything else.  We get the best results with only five factors (!): how fast the foot travels, how soon a foot has to land again after hitting a panel, how far the foot has to travel (e.g. down to up is longer than down to right), whether a foot has to hit two panels (i.e. a bracket), or whether a foot shares a panel with another foot (e.g. footswitch, sideswitch)<sup><a id="fnr.4" class="footref" href="#fn.4" role="doc-backlink">4</a></sup>.
+</p>
+
+<p>
+The way our model works is that we score each foot landing with an effort score:
+</p>
+
+<pre class="example" id="org3b97c36">
+effort = w1 (.2/T)^3 + w2 d^3 (.2/T)^3 + w3 f^2 (.2/T)^2 + w4 two (.1/h) + w5 shared (.1/h)^2
+</pre>
+
+<p>
+Where \(T\) is seconds since the last foot landed, \(h\) is seconds since the previous step of either foot, \(d\) is how far the foot moved, \(f\) is the front-to-back part of the distance, \(two\) is 1 if the foot hits two panels at once, and \(shared\) is 1 if the other foot was on the same panel. The five weights \(w1\) through \(w5\) are learned.
+</p>
+
+<p>
+Effort is added up so we have a second-by-second measurement of the total difficulty<sup><a id="fnr.5" class="footref" href="#fn.5" role="doc-backlink">5</a></sup>. To score the chart, we look for the hardest sections using 2 definitions. First, we use a sliding window to find the busiest 4, 15, and 60 seconds, and take the average effort in each. Second, we keep a running total of <i>tiredness</i>, which goes up with every step and fully decays after about three minutes, and select the highest point it reaches. These two sections are then combined into a single rating:
+</p>
+
+<pre class="example" id="orgdee1fe5">
+z = sum of exponent * ln(effort in that stretch)
+rating = offset + z + bend * max(0, z - bend_start)^2
+</pre>
+
+<p>
+We fit this using nonlinear least squares regression against the level of an individual chart, using 1059 charts from level 5 and up, mostly from ITL Online packs<sup><a id="fnr.6" class="footref" href="#fn.6" role="doc-backlink">6</a></sup>. We use <a href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.SmoothL1Loss.html">smooth L1 loss</a> to prevent very misrated charts from damaging the result. 
+</p>
+
+<p>
+On our held-out set of charts<sup><a id="fnr.7" class="footref" href="#fn.7" role="doc-backlink">7</a></sup>, we correctly predict the difficulty 72.7% of the time. Among charts which are not marked correctly, 86% of them are within half a difficulty, and 99.6% are within one difficulty block of the original rating. 
+</p>
+
+
+<div id="orgf497e93" class="figure">
+<p><img src="../images/from_clipboard/20261226_165006_PENfPA.png" alt="20261226_165006_PENfPA.png" />
+</p>
+</div>
+
+<p>
+Many of the charts seen at the tails are charts which have had some discussion about their difficulty in prior ITLs, charts like <a href="https://www.youtube.com/watch?v=yt1aQjI2Nco">AI [SX13]​</a> and <a href="https://www.youtube.com/watch?v=89KXmULBHFY">Sacrifice [SX12]​</a>. There is probably some upper limit on the accuracy on these ratings, since there is some inherent variability due to it being sort of subjective. 
+</p>
+</div>
+</div>
+<div id="outline-container-org965dc95" class="outline-3">
+<h3 id="org965dc95">Rating Stamina Charts</h3>
+<div class="outline-text-3" id="text-org965dc95">
+<p>
+To compare with our work on stamina in 2022, we attempt the same test on stamina charts taken from Stamina RPG collections. We find that the performance of our body-only model outperforms our prior approach using SVMs<sup><a id="fnr.8" class="footref" href="#fn.8" role="doc-backlink">8</a></sup>.
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-right" />
+
+<col  class="org-right" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Method</th>
+<th scope="col" class="org-right">% Correctly Rated</th>
+<th scope="col" class="org-right">% Within 1 Block Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Lookup Table w/ Total Stream</td>
+<td class="org-right">54.0%</td>
+<td class="org-right">95.5%</td>
+</tr>
+
+<tr>
+<td class="org-left">Body Strain Model Trained on Tech</td>
+<td class="org-right">58.1%</td>
+<td class="org-right">97.5%</td>
+</tr>
+
+<tr>
+<td class="org-left">SVM with Measure Breakdown</td>
+<td class="org-right">80.0%</td>
+<td class="org-right">96.4%</td>
+</tr>
+
+<tr>
+<td class="org-left">Body Strain Model Trained on Stamina</td>
+<td class="org-right">82.6%</td>
+<td class="org-right">99.8%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="outline-container-orgb9629de" class="outline-3">
+<h3 id="orgb9629de">A Unified Model for ITGmania Difficulty</h3>
+<div class="outline-text-3" id="text-orgb9629de">
+<p>
+A useful experiment we can try is to train the difficulty prediction model upon both tech and stamina together and see if we get a reasonable result. We don't provide annotations about which type of chart is shown, so it will only work if the block levels correspond well.
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-right" />
+
+<col  class="org-right" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Method</th>
+<th scope="col" class="org-right">% Correctly Rated</th>
+<th scope="col" class="org-right">% Within 1 Block Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Tech Only</td>
+<td class="org-right">72.6%</td>
+<td class="org-right">99.6%</td>
+</tr>
+
+<tr>
+<td class="org-left">Stamina Only</td>
+<td class="org-right">82.6%</td>
+<td class="org-right">99.8%</td>
+</tr>
+
+<tr>
+<td class="org-left">Tech + Stamina, on Tech</td>
+<td class="org-right">70.2%</td>
+<td class="org-right">99.7%</td>
+</tr>
+
+<tr>
+<td class="org-left">Tech + Stamina, on Stamina</td>
+<td class="org-right">77.9%</td>
+<td class="org-right">100%</td>
+</tr>
+
+<tr>
+<td class="org-left">Tech + Stamina, Overall</td>
+<td class="org-right">73.1%</td>
+<td class="org-right">99.8%</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+We find that the result of this unified model is slightly worse than training on the charts individually with our method, but still does pretty well overall, suggesting the two block level systems really are comparable, according to this model of the human body.
+</p>
+</div>
+</div>
+</div>
+<div id="outline-container-org0456a6d" class="outline-2">
+<h2 id="org0456a6d">Limitations</h2>
+<div class="outline-text-2" id="text-org0456a6d">
+<p>
+The solver is not perfect, and does not perfectly model strain. One very clear example of this is Gamelan de Couple SX13, which is a very difficult, extremely twisty chart. When this chart was in ITL in 2022, it was famous for players avoiding it by playing <a href="https://www.youtube.com/watch?v=htwb-nl5MJs">on right turn mod</a> instead of doing the turns.
+</p>
+
+<iframe width="560" height="315" src="https://www.youtube.com/embed/pyBywFclefk?si=QWmVfWy1JtVd42M6" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+<p>
+Our model places this chart at 12.3, likely due to it being pretty short compared to other charts<sup><a id="fnr.9" class="footref" href="#fn.9" role="doc-backlink">9</a></sup>. In general the model seems to score crossover charts pretty accurately (placing all of crossover spectrum within half a block at worst) but struggles a bit on these very turny footswitch charts (e.g. Snows [11] from Tech Spectrum<sup><a id="fnr.10" class="footref" href="#fn.10" role="doc-backlink">10</a></sup>). Trying to add in variables like shoulder and hip rotation or modeling changes in facing direction only hurt the performance in other places, so it remains a limitation of our current approach.
+</p>
+
+<p>
+Overall the solver is pretty good at producing realistic steps for a particular chart, even if there are some edge cases which I would personally play differently one way or another. It's not a ratings oracle, and I would not attribute all of our misses to chart variability, but it's a solid effort for what it is. 
+</p>
+</div>
+</div>
+<div id="outline-container-org373e37f" class="outline-2">
+<h2 id="org373e37f">Conclusion</h2>
+<div class="outline-text-2" id="text-org373e37f">
+<p>
+We present an early attempt to judge the difficulty of a tech chart based on the demands placed upon the human body, and demonstrate some promising results. I will be posting the source code for this project shortly, after a few more edge cases are ironed out and more form analysis is performed.
+</p>
+
+<p>
+There's lots of future work that could be done here, and I am kicking around the idea of wrapping all of this up into a more formal, publishable format. I would be very interested in hearing opinions about this project from various members of the ITG community, at the very minimum. If you have any thoughts please hit me up on discord or twitter. Thanks for reading!
+</p>
+</div>
+</div>
+<div id="outline-container-org5ec9265" class="outline-2">
+<h2 id="org5ec9265">Acknowledgements</h2>
+<div class="outline-text-2" id="text-org5ec9265">
+<p>
+Thanks so much to <a href="https://www.youtube.com/@dimoextremo">dimo</a> for his permission allowing me to use him as a part of the headline demo &ndash; it was incredibly useful. Thanks to <a href="https://telp.work/">Telperion</a> for prior work on scobility which greatly inspired this project. Thanks to <a href="https://iamchris4life.com/formguide/">CHRS4LFE</a> for his 4 panel form guide, which was very useful for making the solver's form efficient. Thanks to Mike Votaw and tillvit for their foot placement work we built upon for the solver.
+</p>
+</div>
+</div>
+</div>
+<div id="footnotes">
+<h2 class="footnotes">Footnotes: </h2>
+<div id="text-footnotes">
+
+<div class="footdef"><sup><a id="fn.1" class="footnum" href="#fnr.1" role="doc-backlink">1</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+<a href="https://arxiv.org/abs/2301.09485">Franks et al 2023</a> does Ordinal Regression for difficulty estimation of stepmania levels, modeling it as a sequence prediction problem to predict the value of the difficulty block. <a id="orgce0f537"></a>
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.2" class="footnum" href="#fnr.2" role="doc-backlink">2</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+Scobility may be a more useful thing for an ITL competitor, but it can't be used on a chart with no pool of plays on it. This work spun out of my work trying to write tools to help me understand flaws in <a href="https://planetbanatt.net/articles/ambi_dextrous.html">my charting</a>, in particular trying to understand <a href="https://planetbanatt.net/articles/ambi_dextrous_postmortem.html">mono facing direction</a>. Since I cannot set up my pad in my current apartment, I frequently wished for a little mannequin I could use instead. 
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.3" class="footnum" href="#fnr.3" role="doc-backlink">3</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+He made a bunch of these for the RHYTHM DOM pack, which made for really cool background videos. 
+</p>
+
+<iframe width="560" height="315" src="https://www.youtube.com/embed/kpxYLlgOg68?si=riZYu1P8Tx81t-4F" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>
+
+<div class="footdef"><sup><a id="fn.4" class="footnum" href="#fnr.4" role="doc-backlink">4</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+We do not need, for example, to directly model the difficulty of a doublestep in our ratings calculations, since a doublestep will produce a foot which needs to travel a set distance in half the time. 
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.5" class="footnum" href="#fnr.5" role="doc-backlink">5</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+The length of time we use for this window does not change much; I played a bit with trying to tokenize it with byte-pair encoding but nothing really beat using an arbitrary short length of time even if sometimes slicing between notes of a phrase made this hard to measure properly. 
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.6" class="footnum" href="#fnr.6" role="doc-backlink">6</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+With some others e.g. tech spectrum. We also exclude xmod charts here. 
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.7" class="footnum" href="#fnr.7" role="doc-backlink">7</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+XMOD charts are excluded from this set, since the difficulty of these often has to do more with visual perception than with the demand of the human body. We still get reasonable scores on a lot of these, but it makes for less interesting figures. 
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.8" class="footnum" href="#fnr.8" role="doc-backlink">8</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+We retune the same method used in the 2022 post and get a much better result, 53.7% -&gt; 80.0%. 
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.9" class="footnum" href="#fnr.9" role="doc-backlink">9</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+This could be some issue with the way we model tiredness not generalizing well to shorter charts.
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.10" class="footnum" href="#fnr.10" role="doc-backlink">10</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+That said, I did compare this chart to AFRONOVA [10] from crossover spectrum and ultimately concluded it really just might actually be a 10 after all. I dunno, ratings are still kind of subjective, it's less of a science than the problem statement would suggest.
+</p></div></div>
+
+
+</div>
+</div></div>
+<div id="postamble" class="status">
+<a href="#top">Back to Top</a>
+</div>
+</body>
+</html>
