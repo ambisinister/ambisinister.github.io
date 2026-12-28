@@ -20,6 +20,8 @@ In this work, I demonstrate a method to classify charts in ITGmania based on the
 <iframe width="560" height="315" src="https://www.youtube.com/embed/BVqzLPwXyag?si=fsGERSM0wakMsovd" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 #+END_EXPORT
 
+The code repo for this project can be found [[https://github.com/ambisinister/itg-3d-dancing-bot/tree/master][here]].
+
 ** Related Work
 
 As mentioned, I did some work a number of years ago on [[https://planetbanatt.net/articles/itsa17.html][predicting stamina charts via machine learning]]. It has been of substantial interest to me for some time to produce a model to describe the difficulty of tech charts, and some work has been done within the community to do things related to the approach that I took.
@@ -40,7 +42,9 @@ DKOYproductions has a number of videos of a hand-animated dancing bot which desc
 
 [[https://mjvotaw.github.io/posts/step-annotation/step-annotations/][Mike Votaw]] has a writeup for predicting foot placement in 4 panel dance games, which is probably the closest to our work on this project. Our project owes a lot to this work, since it's the only other resource to my knowledge which attempts to create real player-like form estimations. Votaw models the problem as a graph problem, where moving between locations incurs a cost of traveling along this graph. The footing with the lowest total cost is the form selected.
 
-Our solver uses the same general idea with two main differences. First, we describe the costs of various movements relative to the time allotted to perform them. For example, Votaw's method uses a fixed cost for a doublestep. In ours, a doublestep is virtually free at slow speeds but very expensive at high speeds. Second, we use the steps as the starting point for predicting block ratings, rather than just for producing the dancing bot. 
+Our solver uses the same general idea with two main differences. First, we describe the costs of various movements relative to the time allotted to perform them. For example, Votaw's method uses a fixed cost for a doublestep. In ours, a doublestep is virtually free at slow speeds but very expensive at high speeds. Second, we use the steps as the starting point for predicting block ratings, rather than just for producing the dancing bot.
+
+/Update 2026-12-27:/ After posting, I was pointed to a recent similar 3D dancing bot for Pump It Up created by [[https://www.youtube.com/watch?v=oiHQ0zVtrCw][오월의 단풍]]. This is quite similar to our work, so I think it's worth linking [[https://github.com/maxwshen/piu-annotate][piu-annotate]], which predicts the foot placement for PIU charts, and [[https://www.piucenter.com/][piucenter]] which has a large collection of foot placement info for PIU. Very interesting work! We extend this to 4 panel tech seen in ITGmania, and use it to predict block rating.
 
 ** Creating a Human Body Model for ITG
 
@@ -89,7 +93,7 @@ rating = offset + z + bend * max(0, z - bend_start)^2
 
 We fit this using nonlinear least squares regression against the level of an individual chart, using 1059 charts from level 5 and up, mostly from ITL Online packs[fn:7]. We use [[https://docs.pytorch.org/docs/2.16/generated/torch.nn.SmoothL1Loss.html][smooth L1 loss]] to prevent very misrated charts from damaging the result. 
 
-On our held-out set of charts[fn:5], we correctly predict the difficulty 72.6% of the time. Among charts which are not marked correctly, 86% of them are within half a difficulty, and 99.6% are within one difficulty block of the original rating. 
+On our held-out set of charts[fn:5], we correctly predict the difficulty 72.6% of the time[fn:11]. Among charts which are not marked correctly, 86% of them are within half a difficulty, and 99.6% are within one difficulty block of the original rating. 
 
 [[../images/from_clipboard/20261226_165006_PENfPA.png]]
 
@@ -134,7 +138,7 @@ Overall the solver is pretty good at producing realistic steps for a particular 
 
 ** Conclusion
 
-We present an early attempt to judge the difficulty of a tech chart based on the demands placed upon the human body, and demonstrate some promising results. I will be posting the source code for this project shortly, after a few more edge cases are ironed out and more form analysis is performed.
+We present an early attempt to judge the difficulty of a tech chart based on the demands placed upon the human body, and demonstrate some promising results. The source code can be found [[https://github.com/ambisinister/itg-3d-dancing-bot/tree/master][here]].
 
 There's lots of future work that could be done here, and I am kicking around the idea of wrapping all of this up into a more formal, publishable format. I would be very interested in hearing opinions about this project from various members of the ITG community, at the very minimum. If you have any thoughts please hit me up on discord or twitter. Thanks for reading!
 
@@ -143,6 +147,8 @@ There's lots of future work that could be done here, and I am kicking around the
 Thanks so much to [[https://www.youtube.com/@dimoextremo][dimo]] for his permission allowing me to use him as a part of the headline demo -- it was incredibly useful. Thanks to [[https://telp.work/][Telperion]] for prior work on scobility which greatly inspired this project. Thanks to [[https://iamchris4life.com/formguide/][CHRS4LFE]] for his 4 panel form guide, which was very useful for making the solver's form efficient. Thanks to Mike Votaw and tillvit for their foot placement work we built upon for the solver.
 
 * Footnotes
+
+[fn:11] Further, on ITL Online 2026, we rate 72.5% correct. We get 95.4% within half a block and 99.7% within a block.
 
 [fn:10] This could be some issue with the way we model tiredness not generalizing well to shorter charts.
 
