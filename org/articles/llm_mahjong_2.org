@@ -22,7 +22,7 @@ This is done by incorporating various techniques. In this post we go over some o
 
 [[https://thinkingmachines.ai/news/inkling-2-mini/][Inkling 2 Mini]] is Thinking Machines' small model which is intended for being run on local setups. It is a 26.4B parameter, 3.4B active mixture of experts model which incorporates looping transformers.
 
-I selected this model for two main reasons: I thought it was a cool-as-hell model (loops!!), and it has a ridiculous [[https://thinkingmachines.ai/tinker/pricing/][free tier in tinker]] for both training and inference. The catch is that it's limited to 64k context, which is no problem for us here. 
+I selected this model for two main reasons: I thought it was a cool-as-hell model (loops!!), and it has a ridiculous [[https://thinkingmachines.ai/tinker/pricing/][free tier in tinker]] for both training and inference. The catch is that it's limited to 64k context, which is no problem for us here[fn:7]. 
 
 ** Cold-Start Reasoning SFT
 
@@ -176,9 +176,11 @@ That Tinker free tier sure is amazing. The majority of the funds I spent on this
 
 RL also sure is amazing. Our RL approach really improved the model by leaps and bounds compared to what we got from SFT. Our previous version of this used over a billion tokens of top-level human data and could barely answer beginner 2D problems. In comparison, our model here outperforms a much larger model, can hold its own in hanchans against 3 Miai bots, and can coherently produce some justification for its moves. All trained on the Tinker free tier! A crazy world we're living in.
 
-It's definitely much easier to do something like this with the availability of a strong teacher, compared to bootstrapping that capability de novo. I think if there's a takeaway here, it's that training these sorts of specialist models still has a lot of value! With something like this in tow it's easier than ever to make a language model better at the capabilities you care about. 
+It's definitely much easier to do something like this with the availability of a strong teacher, compared to bootstrapping that capability de novo. I think if there's a takeaway here, it's that training these sorts of specialist models still has a lot of value! With something like this in tow it's easier than ever to make a language model better at the capabilities you care about.  
 
 * Footnotes
+
+[fn:7] I was also inspired to work on this after reading [[https://chimcisaac.co/writing/inkling][Chi McIsaac's Training Inkling to play Inkling post]], although I don't really do so much of the interesting real-stuff in this post, since I lack the RTX Pro 6000. Perhaps a future project, though!
 
 [fn:6] But not tail blunders on our hanchan eval, which is an interesting detail. 
 
