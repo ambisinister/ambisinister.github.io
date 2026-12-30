@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-30 Wed 12:04 -->
+<!-- 2026-12-30 Wed 12:19 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Riichi Mahjong LLM 2</title>
@@ -157,28 +157,28 @@ $(function() {
 <h1>Table of Contents</h1>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org14ecad1">Post-Training Inkling 2 Mini to Play Riichi Mahjong</a>
+<li><a href="#org7621d9c">Post-Training Inkling 2 Mini to Play Riichi Mahjong</a>
 <ul>
-<li><a href="#org8871a86">Introduction</a></li>
-<li><a href="#org7c0f707">Why Inkling 2 Mini</a></li>
-<li><a href="#org6fd1459">Cold-Start Reasoning SFT</a></li>
-<li><a href="#org5b863dc">Initial Evaluation</a></li>
-<li><a href="#orgd620f67">No-CoT Soft Distillation</a></li>
-<li><a href="#org9f86e22">On-Policy Distillation</a></li>
-<li><a href="#org2467683"><span class="todo TODO">TODO</span> CoT Reasoning</a></li>
-<li><a href="#org61b0d66">Conclusion</a></li>
+<li><a href="#org0f28600">Introduction</a></li>
+<li><a href="#org442c7f5">Why Inkling 2 Mini</a></li>
+<li><a href="#orgedd77c7">Cold-Start Reasoning SFT</a></li>
+<li><a href="#orgb94fb23">Initial Evaluation</a></li>
+<li><a href="#orgde7cf3b">No-CoT Soft Distillation</a></li>
+<li><a href="#orgd32fa6e">On-Policy Distillation</a></li>
+<li><a href="#org8e16f7a"><span class="todo TODO">TODO</span> CoT Reasoning</a></li>
+<li><a href="#orgba39c1b">Conclusion</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org14ecad1" class="outline-1">
-<h1 id="org14ecad1">Post-Training Inkling 2 Mini to Play Riichi Mahjong</h1>
-<div class="outline-text-1" id="text-org14ecad1">
+<div id="outline-container-org7621d9c" class="outline-1">
+<h1 id="org7621d9c">Post-Training Inkling 2 Mini to Play Riichi Mahjong</h1>
+<div class="outline-text-1" id="text-org7621d9c">
 </div>
-<div id="outline-container-org8871a86" class="outline-2">
-<h2 id="org8871a86">Introduction</h2>
-<div class="outline-text-2" id="text-org8871a86">
+<div id="outline-container-org0f28600" class="outline-2">
+<h2 id="org0f28600">Introduction</h2>
+<div class="outline-text-2" id="text-org0f28600">
 <p>
 About a year ago, I messed around with <a href="https://planetbanatt.net/articles/llm_mahjong.html">performing SFT on llama-3.2-1.3B to teach it Riichi Mahjong</a>. I spent about $100 in beta credits on <a href="https://thinkingmachines.ai/tinker/">tinker</a> to perform SFT upon the model, training it upon 1 billion tokens, about 3.7 million hands' worth.
 </p>
@@ -192,13 +192,13 @@ I got a pretty nice result, approaching what I was envisioning back when I made 
 </p>
 
 
-<div id="org64f372a" class="figure">
+<div id="orgf0c02e2" class="figure">
 <p><img src="../images/from_clipboard/20261229_173538_7bDYHr.png" alt="20261229_173538_7bDYHr.png" />
 </p>
 </div>
 
 
-<div id="org4727614" class="figure">
+<div id="org04209c5" class="figure">
 <p><img src="../images/from_clipboard/20261229_172837_RKZK4W.png" alt="20261229_172837_RKZK4W.png" />
 </p>
 </div>
@@ -212,9 +212,9 @@ This is done by incorporating various techniques. In this post we go over some o
 </p>
 </div>
 </div>
-<div id="outline-container-org7c0f707" class="outline-2">
-<h2 id="org7c0f707">Why Inkling 2 Mini</h2>
-<div class="outline-text-2" id="text-org7c0f707">
+<div id="outline-container-org442c7f5" class="outline-2">
+<h2 id="org442c7f5">Why Inkling 2 Mini</h2>
+<div class="outline-text-2" id="text-org442c7f5">
 <p>
 <a href="https://thinkingmachines.ai/news/inkling-2-mini/">Inkling 2 Mini</a> is Thinking Machines' small model which is intended for being run on local setups. It is a 26.4B parameter, 3.4B active mixture of experts model which incorporates looping transformers.
 </p>
@@ -224,19 +224,19 @@ I selected this model for two main reasons: I thought it was a cool-as-hell mode
 </p>
 </div>
 </div>
-<div id="outline-container-org6fd1459" class="outline-2">
-<h2 id="org6fd1459">Cold-Start Reasoning SFT</h2>
-<div class="outline-text-2" id="text-org6fd1459">
+<div id="outline-container-orgedd77c7" class="outline-2">
+<h2 id="orgedd77c7">Cold-Start Reasoning SFT</h2>
+<div class="outline-text-2" id="text-orgedd77c7">
 <p>
-The SFT phase of this project is similar to the <a href="https://planetbanatt.net/articles/llm_mahjong.html">work in the previous post</a>, but with some notable exceptions. We only train on a comparatively small number of positions, again taken from <a href="https://pathofhouou.blogspot.com/2021/04/guide-replay-analysis.html">hanchans in the houou room</a>. We further filter these positions using <a href="https://github.com/nanomena/miai-riichi-viewer">Miai</a> to find positions where Miai and the player agree. We ensure that we include many positions where the widest acceptance discard is not necessarily the correct answer, include many riichi/dama decisions, etc. 
+The SFT phase of this project is similar to the <a href="https://planetbanatt.net/articles/llm_mahjong.html">work in the previous post</a>, but with some notable exceptions. We only train on a comparatively small number of positions, again taken from <a href="https://pathofhouou.blogspot.com/2021/04/guide-replay-analysis.html">hanchans in the Houou room</a>. We further filter these positions using <a href="https://github.com/nanomena/miai-riichi-viewer">Miai</a> to find positions where Miai and the player agree. We ensure that we include many positions where the widest acceptance discard is not necessarily the correct answer, include many riichi/dama decisions, etc. 
 </p>
 
 <p>
-We include many other types of data in this set, as well. We generate a large number of made hands and include questions like "name the yakus in this hand" or "what is the score of this hand as the dealer in the east 3". We refer to this subset of the SFT data as "skills data". We include 6000 such examples.
+We include many other types of data in this set, as well. We generate a large number of made hands and include questions like "name the yaku in this hand" or "what is the score of this hand as the dealer in the east 3". We refer to this subset of the SFT data as "skills data". We include 6000 such examples.
 </p>
 
 <p>
-Likewise, we include 1,917 examples of 2D problems with provided reasoning which is synthetically generated with DeepSeek-V4.1-Flash-1214<sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup>. These examples are largely drawn from the filtered Houou data, and DeepSeek is provided additional context via code tools (shanten, acceptance tables, etc). This, along with the 3D discard examples from the houou room we refer to as "decisions data". These are balanced to make the default action not obvious (i.e. roughly equal fold/call, roughly equal take-widest-acceptance/don't, and so on.
+Likewise, we include 1,917 examples of 2D problems with provided reasoning which is synthetically generated with DeepSeek-V4.1-Flash-1214<sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup>. These examples are largely drawn from the filtered Houou data, and DeepSeek is provided additional context via code tools (shanten, acceptance tables, etc). This, along with the 3D discard examples from the Houou room we refer to as "decisions data". These are balanced to make the default action not obvious (i.e. roughly equal fold/push and call/pass, roughly equal take-widest-acceptance/don't, and so on).
 </p>
 
 <p>
@@ -248,15 +248,15 @@ We train on this data for two epochs using Tinker, using the free tier, running 
 </p>
 
 
-<div id="org3d1e0fb" class="figure">
+<div id="orgd451a48" class="figure">
 <p><img src="../images/from_clipboard/20261229_195101_prbmOu.png" alt="20261229_195101_prbmOu.png" />
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-org5b863dc" class="outline-2">
-<h2 id="org5b863dc">Initial Evaluation</h2>
-<div class="outline-text-2" id="text-org5b863dc">
+<div id="outline-container-orgb94fb23" class="outline-2">
+<h2 id="orgb94fb23">Initial Evaluation</h2>
+<div class="outline-text-2" id="text-orgb94fb23">
 <p>
 As mentioned, we create RiichiBench from our SFT process, which tests mahjong knowledge and the ability to make decisions in both 2d and 3d problems. To give a good baseline, we test Inkling 2 Mini off-the-shelf and Deepseek-v4.1-Flash-1214 off-the shelf, as well as the model we get after SFT. 
 </p>
@@ -345,7 +345,7 @@ As mentioned, we create RiichiBench from our SFT process, which tests mahjong kn
 </table>
 
 <p>
-We limit all models to 16k output. v4.1 Flash RAW refers to judging overrunning context as incorrect, Flash + followup refers to handling overrun responses with additional turn cutting the reasoning off and asking for a final decision. 
+We limit all models to 16k output. v4.1 Flash RAW refers to judging overrunning context as incorrect, Flash + followup refers to handling overrun responses with additional turn cutting the reasoning off and asking for a final decision. Henceforth, "DeepSeek V4.1 Flash" will refer to v4.1-flash-1214 using this followup strategy.
 </p>
 
 <p>
@@ -363,11 +363,11 @@ To combat this, we use Miai's placement-cost output, which is calibrated to equa
 </p>
 
 <p>
-Where \(\ell(s, a^\star)\) is Miai's action logit, \(a^\star\) is the argmax of the logit, \(T(s)\) is Miai's predicted outcome temperature, and \(pt\) maps value differences to tenhou's placement points (45 / 15 / -15 / -45).
+Where \(\ell(s, a^\star)\) is Miai's action logit, \(a^\star\) is the argmax of the logit, \(T(s)\) is Miai's predicted outcome temperature, and \(pt\) maps value differences to Tenhou's placement points (45 / 15 / -15 / -45).
 </p>
 
 <p>
-This will do a few useful things: first off, we can test if the model can learn general heuristics (e.g. do we call something like 30% of the time) and we can reward a model for making good moves even if they don't match the teacher. Additionally, we can measure the expected regret for human players in the houou room, which will let us get a top-human-level high water mark.
+This will do a few useful things: first off, we can test if the model can learn general heuristics (e.g. do we call something like 30% of the time) and we can reward a model for making good moves even if they don't match the teacher. Additionally, we can measure the expected regret for human players in the Houou room, which will let us get a top-human-level high water mark.
 </p>
 
 <table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
@@ -451,9 +451,9 @@ This will do a few useful things: first off, we can test if the model can learn 
 </table>
 </div>
 </div>
-<div id="outline-container-orgd620f67" class="outline-2">
-<h2 id="orgd620f67">No-CoT Soft Distillation</h2>
-<div class="outline-text-2" id="text-orgd620f67">
+<div id="outline-container-orgde7cf3b" class="outline-2">
+<h2 id="orgde7cf3b">No-CoT Soft Distillation</h2>
+<div class="outline-text-2" id="text-orgde7cf3b">
 <p>
 We begin a phase of RL where we attempt to distill the moves from Miai. We label a large set of positions with Miai with the selected move, the action logits, and the placement-cost output. We use soft rewards using the placement-cost output, and then train using weighted action-level soft KL distillation. That's basically a fancy term for: directly using cross-entropy against Miai's softened distribution<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup>.
 </p>
@@ -473,7 +473,7 @@ Like <a href="https://planetbanatt.net/articles/agentic.html">often seen</a> in 
 </p>
 
 <p>
-We labeled 400 games across 239,798 positions with Miai<sup><a id="fnr.3" class="footref" href="#fn.3" role="doc-backlink">3</a></sup>. We sample ~64.6k games and train upon them to arrive at the following:
+We labeled 400 games across 239,798 positions with Miai<sup><a id="fnr.3" class="footref" href="#fn.3" role="doc-backlink">3</a></sup>. We sample ~64.6k positions and train upon them to arrive at the following:
 </p>
 
 <table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
@@ -646,13 +646,13 @@ On our unfiltered hanchan evaluation, we get a slightly different result, which 
 
 
 <p>
-On our set of actual games, we outperform deepseek-v4.1-flash across the board, agreeing with the oracle the most, accruing the lowest regretted points per hanchan and per move, and making the fewest large blunders. Our Inkling plays pretty menzen to me with only about 20% calls, but I guess that's about what humans in the same set. but has clearly begun learning to play the game better. Our SFT model, in comparison, makes catastrophic blunders nearly 7% of the time, calls nearly 40% of the hands, and leaks 0.2442 points per move, nearly 3x what we see after post-training. 
+On our set of actual games, we outperform deepseek-v4.1-flash across the board, agreeing with the oracle the most, accruing the lowest regretted points per hanchan and per move, and making the fewest large blunders. Our Inkling plays pretty menzen to me with only about 20% calls, but I guess that's about what the Houou players do on the same set of positions. Inkling 2 Mini has clearly begun learning to play the game better. Our SFT model, in comparison, makes catastrophic blunders nearly 7% of the time, calls nearly 40% of the hands, and leaks 0.2442 points per move, nearly 3x what we see after post-training. 
 </p>
 </div>
 </div>
-<div id="outline-container-org9f86e22" class="outline-2">
-<h2 id="org9f86e22">On-Policy Distillation</h2>
-<div class="outline-text-2" id="text-org9f86e22">
+<div id="outline-container-orgd32fa6e" class="outline-2">
+<h2 id="orgd32fa6e">On-Policy Distillation</h2>
+<div class="outline-text-2" id="text-orgd32fa6e">
 <p>
 We continue with a phase of true on-policy distillation, where our trained Inkling 2 Mini will play hanchans itself against various bots (some vs 3 Miai bots, some vs 3 simple rule-based bots). The discards, calls, etc will be determined by our model, and we will reward the model each step using the oracle as signal. This ensures that we see supervision from the teacher model in situations we would actually find ourself in following our own policy.
 </p>
@@ -670,7 +670,7 @@ This is a lot of equations but the conceptual is not that bad:
 &= \lambda_{\mathrm{dir}} \Bigg[
    \underbrace{\mathbb{E}_{s \sim d^{\pi_{k-1}}}\!\Big[ w_{\mathrm{live}}(s, \hat{a}) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{on-policy states visited by our model}} \\[6pt]
 &\qquad\quad + \underbrace{\mathbb{E}_{s \sim \mathcal{B}_{\mathrm{blunder}}}\!\Big[ w_{\mathrm{rep}}(s) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{past blunder replay (anti-relapse)}} \\[6pt]
-&\qquad\quad + \underbrace{\mathbb{E}_{s \sim \mathcal{D}_{\mathrm{off}}}\!\Big[ w_{\mathrm{off}}(s) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{offline exact-cost\_pt anchors}} \Bigg] \\[6pt]
+&\qquad\quad + \underbrace{\mathbb{E}_{s \sim \mathcal{D}_{\mathrm{off}}}\!\Big[ w_{\mathrm{off}}(s) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{offline exact-cost_pt anchors}} \Bigg] \\[6pt]
 &\quad + \underbrace{\mathbb{E}_{(x,y) \sim \mathcal{D}_{\mathrm{CoT}}}\!\Big[ -\sum_{t=1}^{|y|} \log \pi_\theta(y_t \mid x, y_{< t}) \Big]}_{\text{[REASON] replay}}
 \end{align*}
 
@@ -681,15 +681,15 @@ This is a lot of equations but the conceptual is not that bad:
 
 
 <p>
-Every state we see, we create a soft target using Miai \(q(a|s) = softmax(-cost_{pt} / \tau)\). Having this available really simplifies things because we can just minimize cross entropy and it's equivalent to minimizing forward KL<sup><a id="fnr.4" class="footref" href="#fn.4" role="doc-backlink">4</a></sup>. <a href="https://arxiv.org/abs/1011.0686">DAgger</a> work this way, but uses policy gradient instead of these soft placement targets. 
+Every state we see, we create a soft target using Miai \(q(a|s) = softmax(-cost_{pt} / \tau)\). Having this available really simplifies things because we can just minimize cross entropy and it's equivalent to minimizing forward KL<sup><a id="fnr.4" class="footref" href="#fn.4" role="doc-backlink">4</a></sup>. <a href="https://arxiv.org/abs/1011.0686">DAgger</a> work this way, training on states visited by the policy more or less using supervised learning. But instead of using a single hard decision label, we use the softened distributions.
 </p>
 
 <p>
-We find this phase to be fruitful at making Inkling match the decisions made by Miai in general: it now matches Miai almost as much as a real houou player on tenhou. 
+We find this phase to be fruitful at making Inkling match the decisions made by Miai in general: it now matches Miai almost as much as a real Houou player on Tenhou. 
 </p>
 
 
-<div id="org30f83b7" class="figure">
+<div id="org748e1bb" class="figure">
 <p><img src="../images/from_clipboard/20261230_100404_xBnfgh.png" alt="20261230_100404_xBnfgh.png" />
 </p>
 </div>
@@ -699,13 +699,13 @@ We also find some nice cross-transfer here, with the reasoning mode improving sl
 </p>
 
 
-<div id="orgadbc7e6" class="figure">
+<div id="orgb398a34" class="figure">
 <p><img src="../images/from_clipboard/20261230_100424_oUxu2D.png" alt="20261230_100424_oUxu2D.png" />
 </p>
 </div>
 
 <p>
-We broadly outperform DeepSeek-v4.1-Flash-1214 on the hanchan evals, but we still lag behind on RiichiBench. Digging into it, it's clear that the full-byako 3d decision-making is not generalizing much to 2d problems, and we still struggle a bit on knowing whether or not we can riichi in a given spot. Luckily Miai is able to answer 2d problems as well, so we sample from our houou dataset and just hill climb 2d problem capability directly, making sure we include lots of situations where we test riichi or dama. This is sufficient to get us above the line<sup><a id="fnr.5" class="footref" href="#fn.5" role="doc-backlink">5</a></sup>. 
+We broadly outperform DeepSeek-v4.1-Flash-1214 on the hanchan evals, but we still lag behind on RiichiBench. Digging into it, it's clear that the full-byako 3d decision-making is not generalizing much to 2d problems, and we still struggle a bit on knowing whether or not we can riichi in a given spot. Luckily Miai is able to answer 2d problems as well, so we sample from our Houou dataset and just hill climb 2d problem capability directly, making sure we include lots of situations where we test riichi or dama. This is sufficient to get us above the line<sup><a id="fnr.5" class="footref" href="#fn.5" role="doc-backlink">5</a></sup>. 
 </p>
 
 <p>
@@ -899,13 +899,13 @@ And on hanchan-eval:
 </table>
 
 <p>
-At this point I think I'd be reasonably comfortable concluding that we have successfully post-trained inkling to be better at riichi mahjong than DeepSeek-v4.1-Flash-1214, being broadly equal or better across almost all metrics. This was a surprisingly high bar &ndash; DeepSeek was much better than I would have otherwise anticipated at this just off-the-shelf, and it still crushes us on answering skills questions about mahjong. But the little guy can play riichi mahjong now! In 32 live games against 3x Miai opponents, our OPD model holds an average 2.85 placement (5 / 6 / 10 / 11). That is not bad, given how strong Miai is! 
+At this point I think I'd be reasonably comfortable concluding that we have successfully post-trained inkling to be better at riichi mahjong than DeepSeek-v4.1-Flash-1214, being broadly equal or better across almost all metrics, except for tail blunders and skills on RiichiBench<sup><a id="fnr.6" class="footref" href="#fn.6" role="doc-backlink">6</a></sup>. This was a surprisingly high bar &ndash; DeepSeek was much better than I would have otherwise anticipated at this just off-the-shelf, and it still crushes us on answering skills questions about mahjong. But the little guy can play riichi mahjong now! In 32 live games against 3x Miai opponents, our OPD model holds an average 2.85 placement (5 / 6 / 10 / 11). That is not bad, given how strong Miai is! 
 </p>
 </div>
 </div>
-<div id="outline-container-org2467683" class="outline-2">
-<h2 id="org2467683"><span class="todo TODO">TODO</span> CoT Reasoning</h2>
-<div class="outline-text-2" id="text-org2467683">
+<div id="outline-container-org8e16f7a" class="outline-2">
+<h2 id="org8e16f7a"><span class="todo TODO">TODO</span> CoT Reasoning</h2>
+<div class="outline-text-2" id="text-org8e16f7a">
 <p>
 We have been finding that ability to select the right move has mostly not resulted in better chains of thought, ever since the SFT phase. It's really good that we can push to better move selection by distilling a strong teacher. But that by itself isn't super interesting, since we could just use the teacher model if all we cared about was selecting a good move.
 </p>
@@ -919,9 +919,9 @@ The advantage of putting this in a language model is the ability to interrogate 
 </p>
 </div>
 </div>
-<div id="outline-container-org61b0d66" class="outline-2">
-<h2 id="org61b0d66">Conclusion</h2>
-<div class="outline-text-2" id="text-org61b0d66">
+<div id="outline-container-orgba39c1b" class="outline-2">
+<h2 id="orgba39c1b">Conclusion</h2>
+<div class="outline-text-2" id="text-orgba39c1b">
 <p>
 That Tinker free tier sure is amazing. The majority of the funds I spent on this little weekend project were on openrouter deepseek tokens for data rewriting / comparisons / judging.
 </p>
@@ -970,10 +970,14 @@ I did a lot of this work with Gemini Helium in Antigravity since Claude's safety
 </p>
 
 
-<div id="orgfcab51f" class="figure">
+<div id="org82f05f9" class="figure">
 <p><img src="../images/from_clipboard/20261230_104428_axVt2u.png" alt="20261230_104428_axVt2u.png" />
 </p>
 </div></div></div>
+
+<div class="footdef"><sup><a id="fn.6" class="footnum" href="#fnr.6" role="doc-backlink">6</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+But not tail blunders on our hanchan eval, which is an interesting detail. 
+</p></div></div>
 
 
 </div>

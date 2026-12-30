@@ -26,11 +26,11 @@ I selected this model for two main reasons: I thought it was a cool-as-hell mode
 
 ** Cold-Start Reasoning SFT
 
-The SFT phase of this project is similar to the [[https://planetbanatt.net/articles/llm_mahjong.html][work in the previous post]], but with some notable exceptions. We only train on a comparatively small number of positions, again taken from [[https://pathofhouou.blogspot.com/2021/04/guide-replay-analysis.html][hanchans in the houou room]]. We further filter these positions using [[https://github.com/nanomena/miai-riichi-viewer][Miai]] to find positions where Miai and the player agree. We ensure that we include many positions where the widest acceptance discard is not necessarily the correct answer, include many riichi/dama decisions, etc. 
+The SFT phase of this project is similar to the [[https://planetbanatt.net/articles/llm_mahjong.html][work in the previous post]], but with some notable exceptions. We only train on a comparatively small number of positions, again taken from [[https://pathofhouou.blogspot.com/2021/04/guide-replay-analysis.html][hanchans in the Houou room]]. We further filter these positions using [[https://github.com/nanomena/miai-riichi-viewer][Miai]] to find positions where Miai and the player agree. We ensure that we include many positions where the widest acceptance discard is not necessarily the correct answer, include many riichi/dama decisions, etc. 
 
-We include many other types of data in this set, as well. We generate a large number of made hands and include questions like "name the yakus in this hand" or "what is the score of this hand as the dealer in the east 3". We refer to this subset of the SFT data as "skills data". We include 6000 such examples.
+We include many other types of data in this set, as well. We generate a large number of made hands and include questions like "name the yaku in this hand" or "what is the score of this hand as the dealer in the east 3". We refer to this subset of the SFT data as "skills data". We include 6000 such examples.
 
-Likewise, we include 1,917 examples of 2D problems with provided reasoning which is synthetically generated with DeepSeek-V4.1-Flash-1214[fn:1]. These examples are largely drawn from the filtered Houou data, and DeepSeek is provided additional context via code tools (shanten, acceptance tables, etc). This, along with the 3D discard examples from the houou room we refer to as "decisions data". These are balanced to make the default action not obvious (i.e. roughly equal fold/call, roughly equal take-widest-acceptance/don't, and so on.
+Likewise, we include 1,917 examples of 2D problems with provided reasoning which is synthetically generated with DeepSeek-V4.1-Flash-1214[fn:1]. These examples are largely drawn from the filtered Houou data, and DeepSeek is provided additional context via code tools (shanten, acceptance tables, etc). This, along with the 3D discard examples from the Houou room we refer to as "decisions data". These are balanced to make the default action not obvious (i.e. roughly equal fold/push and call/pass, roughly equal take-widest-acceptance/don't, and so on).
 
 We set aside a number of these as an evaluation set which we refer to as "RiichiBench". Once we exclude these, we arrive at a set of 10,017 training examples, or 6.4M tokens. 
 
@@ -51,7 +51,7 @@ As mentioned, we create RiichiBench from our SFT process, which tests mahjong kn
 | DeepSeek V4.1 Flash RAW                        | 6,770     | 101/780 |   89.8 |      56.5 | 73.1 (±2.9) |
 | DeepSeek V4.1 Flash + follow-up*               | 6,770     | 0/780*  |   93.2 |      64.6 | 78.9 (±2.7) |
 
-We limit all models to 16k output. v4.1 Flash RAW refers to judging overrunning context as incorrect, Flash + followup refers to handling overrun responses with additional turn cutting the reasoning off and asking for a final decision. 
+We limit all models to 16k output. v4.1 Flash RAW refers to judging overrunning context as incorrect, Flash + followup refers to handling overrun responses with additional turn cutting the reasoning off and asking for a final decision. Henceforth, "DeepSeek V4.1 Flash" will refer to v4.1-flash-1214 using this followup strategy.
 
 In addition, we create a second evaluation using Miai to score the relative strength of individual moves. We were relying on these washing out implicitly in the SFT-only version 1 of this project, but we can evaluate this a bit more objectively with a strong teacher model available. For example, consider a hand with two useless guest wind tiles. We usually will discard both of these tiles, and the order is not usually very important. Scoring only by agreement to an oracle will punish discarding the wrong guest wind first about the same as it will punish making a severe blunder.
 
@@ -61,9 +61,9 @@ $$
 \mathrm{cost}_{\mathrm{pt}}(s, a) = \mathrm{pt}\!\Big(T(s) \cdot \big(\ell(s, a^\star) - \ell(s, a)\big)\Big)
 $$
 
-Where $\ell(s, a^\star)$ is Miai's action logit, $a^\star$ is the argmax of the logit, $T(s)$ is Miai's predicted outcome temperature, and $pt$ maps value differences to tenhou's placement points (45 / 15 / -15 / -45).
+Where $\ell(s, a^\star)$ is Miai's action logit, $a^\star$ is the argmax of the logit, $T(s)$ is Miai's predicted outcome temperature, and $pt$ maps value differences to Tenhou's placement points (45 / 15 / -15 / -45).
 
-This will do a few useful things: first off, we can test if the model can learn general heuristics (e.g. do we call something like 30% of the time) and we can reward a model for making good moves even if they don't match the teacher. Additionally, we can measure the expected regret for human players in the houou room, which will let us get a top-human-level high water mark.
+This will do a few useful things: first off, we can test if the model can learn general heuristics (e.g. do we call something like 30% of the time) and we can reward a model for making good moves even if they don't match the teacher. Additionally, we can measure the expected regret for human players in the Houou room, which will let us get a top-human-level high water mark.
 
 | Model                                    | Tok (med) | Legal     | Agree | pt/hanchan | Mean/mv | <=0.05 | >=1.0 |  p95 | Call rate              |
 |------------------------------------------+-----------+-----------+-------+------------+---------+--------+-------+------+------------------------|
@@ -84,7 +84,7 @@ Where $\mathcal{K}(s)$ is the top-k action set.
 
 Like [[https://planetbanatt.net/articles/agentic.html][often seen]] in these "hybrid CoT / no-CoT models", we train this phase to include a [DIRECT] tag in the initial prompt in order to instruct the model to not include a reasoning block. Our training run eroded reasoning responses so we include a phase at the end where we reintroduce some reasoning data to ensure we do not degrade too much on CoT style data.
 
-We labeled 400 games across 239,798 positions with Miai[fn:3]. We sample ~64.6k games and train upon them to arrive at the following:
+We labeled 400 games across 239,798 positions with Miai[fn:3]. We sample ~64.6k positions and train upon them to arrive at the following:
 
 | Run                 | Mode                | Tok      | SKILLS |   DECISIONS | DEC regret (full) | >=1.0 pt |
 |---------------------+---------------------+----------+--------+-------------+-------------------+----------|
@@ -105,7 +105,7 @@ On our unfiltered hanchan evaluation, we get a slightly different result, which 
 | Houou human (same seats)        | 1334/1334 | 68.8% |       6.28 |  0.0471 | 84.1% |  0.7% | 0.21 |     20.1% |
 
 
-On our set of actual games, we outperform deepseek-v4.1-flash across the board, agreeing with the oracle the most, accruing the lowest regretted points per hanchan and per move, and making the fewest large blunders. Our Inkling plays pretty menzen to me with only about 20% calls, but I guess that's about what humans in the same set. but has clearly begun learning to play the game better. Our SFT model, in comparison, makes catastrophic blunders nearly 7% of the time, calls nearly 40% of the hands, and leaks 0.2442 points per move, nearly 3x what we see after post-training. 
+On our set of actual games, we outperform deepseek-v4.1-flash across the board, agreeing with the oracle the most, accruing the lowest regretted points per hanchan and per move, and making the fewest large blunders. Our Inkling plays pretty menzen to me with only about 20% calls, but I guess that's about what the Houou players do on the same set of positions. Inkling 2 Mini has clearly begun learning to play the game better. Our SFT model, in comparison, makes catastrophic blunders nearly 7% of the time, calls nearly 40% of the hands, and leaks 0.2442 points per move, nearly 3x what we see after post-training. 
 
 ** On-Policy Distillation
 
@@ -120,7 +120,7 @@ This is a lot of equations but the conceptual is not that bad:
 &= \lambda_{\mathrm{dir}} \Bigg[
    \underbrace{\mathbb{E}_{s \sim d^{\pi_{k-1}}}\!\Big[ w_{\mathrm{live}}(s, \hat{a}) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{on-policy states visited by our model}} \\[6pt]
 &\qquad\quad + \underbrace{\mathbb{E}_{s \sim \mathcal{B}_{\mathrm{blunder}}}\!\Big[ w_{\mathrm{rep}}(s) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{past blunder replay (anti-relapse)}} \\[6pt]
-&\qquad\quad + \underbrace{\mathbb{E}_{s \sim \mathcal{D}_{\mathrm{off}}}\!\Big[ w_{\mathrm{off}}(s) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{offline exact-cost\_pt anchors}} \Bigg] \\[6pt]
+&\qquad\quad + \underbrace{\mathbb{E}_{s \sim \mathcal{D}_{\mathrm{off}}}\!\Big[ w_{\mathrm{off}}(s) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{offline exact-cost_pt anchors}} \Bigg] \\[6pt]
 &\quad + \underbrace{\mathbb{E}_{(x,y) \sim \mathcal{D}_{\mathrm{CoT}}}\!\Big[ -\sum_{t=1}^{|y|} \log \pi_\theta(y_t \mid x, y_{< t}) \Big]}_{\text{[REASON] replay}}
 \end{align*}
 
@@ -128,9 +128,9 @@ $$ H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) = -\sum_{a \in \m
 $$ w_{\mathrm{live}}(s, \hat{a}) = \begin{cases} 3.0 & \text{if } \hat{a} \text{ is illegal (e.g., illegal riichi)} \\ 2.8 & \text{if } \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) \ge 1.00 \\ 2.0 & \text{if } 0.50 \le \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) < 1.00 \\ 1.2 & \text{if } 0.15 \le \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) < 0.50 \\ 0.5 & \text{if } \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) < 0.15 \end{cases} $$
 
 
-Every state we see, we create a soft target using Miai $q(a|s) = softmax(-cost_{pt} / \tau)$. Having this available really simplifies things because we can just minimize cross entropy and it's equivalent to minimizing forward KL[fn:5]. [[https://arxiv.org/abs/1011.0686][DAgger]] work this way, but uses policy gradient instead of these soft placement targets. 
+Every state we see, we create a soft target using Miai $q(a|s) = softmax(-cost_{pt} / \tau)$. Having this available really simplifies things because we can just minimize cross entropy and it's equivalent to minimizing forward KL[fn:5]. [[https://arxiv.org/abs/1011.0686][DAgger]] work this way, training on states visited by the policy more or less using supervised learning. But instead of using a single hard decision label, we use the softened distributions.
 
-We find this phase to be fruitful at making Inkling match the decisions made by Miai in general: it now matches Miai almost as much as a real houou player on tenhou. 
+We find this phase to be fruitful at making Inkling match the decisions made by Miai in general: it now matches Miai almost as much as a real Houou player on Tenhou. 
 
 [[../images/from_clipboard/20261230_100404_xBnfgh.png]]
 
@@ -138,7 +138,7 @@ We also find some nice cross-transfer here, with the reasoning mode improving sl
 
 [[../images/from_clipboard/20261230_100424_oUxu2D.png]]
 
-We broadly outperform DeepSeek-v4.1-Flash-1214 on the hanchan evals, but we still lag behind on RiichiBench. Digging into it, it's clear that the full-byako 3d decision-making is not generalizing much to 2d problems, and we still struggle a bit on knowing whether or not we can riichi in a given spot. Luckily Miai is able to answer 2d problems as well, so we sample from our houou dataset and just hill climb 2d problem capability directly, making sure we include lots of situations where we test riichi or dama. This is sufficient to get us above the line[fn:4]. 
+We broadly outperform DeepSeek-v4.1-Flash-1214 on the hanchan evals, but we still lag behind on RiichiBench. Digging into it, it's clear that the full-byako 3d decision-making is not generalizing much to 2d problems, and we still struggle a bit on knowing whether or not we can riichi in a given spot. Luckily Miai is able to answer 2d problems as well, so we sample from our Houou dataset and just hill climb 2d problem capability directly, making sure we include lots of situations where we test riichi or dama. This is sufficient to get us above the line[fn:4]. 
 
 On RiichiBench:
 
@@ -160,7 +160,7 @@ And on hanchan-eval:
 | Inkling-mj-OPD [DIR] (12 tok)   | 1326/1334 | 61.5% |      12.49 |  0.0856 | 78.5% |  2.2% | 0.49 |     20.1% |
 | Houou human (same seats)        | 1334/1334 | 68.8% |       6.28 |  0.0471 | 84.1% |  0.7% | 0.21 |     20.1% |
 
-At this point I think I'd be reasonably comfortable concluding that we have successfully post-trained inkling to be better at riichi mahjong than DeepSeek-v4.1-Flash-1214, being broadly equal or better across almost all metrics. This was a surprisingly high bar -- DeepSeek was much better than I would have otherwise anticipated at this just off-the-shelf, and it still crushes us on answering skills questions about mahjong. But the little guy can play riichi mahjong now! In 32 live games against 3x Miai opponents, our OPD model holds an average 2.85 placement (5 / 6 / 10 / 11). That is not bad, given how strong Miai is! 
+At this point I think I'd be reasonably comfortable concluding that we have successfully post-trained inkling to be better at riichi mahjong than DeepSeek-v4.1-Flash-1214, being broadly equal or better across almost all metrics, except for tail blunders and skills on RiichiBench[fn:6]. This was a surprisingly high bar -- DeepSeek was much better than I would have otherwise anticipated at this just off-the-shelf, and it still crushes us on answering skills questions about mahjong. But the little guy can play riichi mahjong now! In 32 live games against 3x Miai opponents, our OPD model holds an average 2.85 placement (5 / 6 / 10 / 11). That is not bad, given how strong Miai is! 
 
 ** TODO CoT Reasoning
 
@@ -179,6 +179,9 @@ RL also sure is amazing. Our RL approach really improved the model by leaps and 
 It's definitely much easier to do something like this with the availability of a strong teacher, compared to bootstrapping that capability de novo. I think if there's a takeaway here, it's that training these sorts of specialist models still has a lot of value! With something like this in tow it's easier than ever to make a language model better at the capabilities you care about. 
 
 * Footnotes
+
+[fn:6] But not tail blunders on our hanchan eval, which is an interesting detail. 
+
 [fn:5] Just to show this: given our fixed teacher distribution $q_s$ and the policy $\pi_\theta$:
 \begin{align*}
 D_{\mathrm{KL}}\!\big(q_s \,\|\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big)
