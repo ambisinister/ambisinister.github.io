@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-29 Tue 18:43 -->
+<!-- 2026-12-29 Tue 20:00 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Riichi Mahjong LLM 2</title>
@@ -86,6 +86,38 @@ $(function() {
 
 <link rel="stylesheet" type="text/css" href="https://planetbanatt.net/css/default_20240614.css" />
 <link rel="shortcut icon" type="image/jpg" href="https://planetbanatt.net/favicon.ico" />
+<script>
+  window.MathJax = {
+    tex: {
+      ams: {
+        multlineWidth: '85%'
+      },
+      tags: 'ams',
+      tagSide: 'right',
+      tagIndent: '.8em'
+    },
+    chtml: {
+      scale: 1.0,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    svg: {
+      scale: 1.0,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    output: {
+      font: 'mathjax-modern',
+      displayOverflow: 'overflow'
+    }
+  };
+</script>
+
+<script
+  id="MathJax-script"
+  async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
 </head>
 <body>
 <div id="preamble" class="status">
@@ -125,28 +157,28 @@ $(function() {
 <h1>Table of Contents</h1>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org32284f3">Post-Training Inkling 2 Mini to Play Riichi Mahjong</a>
+<li><a href="#org109d6c7">Post-Training Inkling 2 Mini to Play Riichi Mahjong</a>
 <ul>
-<li><a href="#org88ebc02">Introduction</a></li>
-<li><a href="#orgb63a156">Why Inkling 2 Mini</a></li>
-<li><a href="#org4f79692">Cold-Start Reasoning SFT</a></li>
-<li><a href="#org695d194">Initial Evaluation</a></li>
-<li><a href="#org2e661fd">No-CoT Soft Distillation</a></li>
-<li><a href="#org555e9cd">On-Policy Distillation</a></li>
-<li><a href="#orgdab9adf">CoT Reasoning?</a></li>
-<li><a href="#org99c1235">Conclusion</a></li>
+<li><a href="#org33685c4">Introduction</a></li>
+<li><a href="#orged80e60">Why Inkling 2 Mini</a></li>
+<li><a href="#org836b1d3">Cold-Start Reasoning SFT</a></li>
+<li><a href="#org4c366b4">Initial Evaluation</a></li>
+<li><a href="#org8dec69c">No-CoT Soft Distillation</a></li>
+<li><a href="#orga704e12"><span class="todo TODO">TODO</span> On-Policy Distillation</a></li>
+<li><a href="#org370fb66"><span class="todo TODO">TODO</span> CoT Reasoning</a></li>
+<li><a href="#orgc838af8">Conclusion</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org32284f3" class="outline-1">
-<h1 id="org32284f3">Post-Training Inkling 2 Mini to Play Riichi Mahjong</h1>
-<div class="outline-text-1" id="text-org32284f3">
+<div id="outline-container-org109d6c7" class="outline-1">
+<h1 id="org109d6c7">Post-Training Inkling 2 Mini to Play Riichi Mahjong</h1>
+<div class="outline-text-1" id="text-org109d6c7">
 </div>
-<div id="outline-container-org88ebc02" class="outline-2">
-<h2 id="org88ebc02">Introduction</h2>
-<div class="outline-text-2" id="text-org88ebc02">
+<div id="outline-container-org33685c4" class="outline-2">
+<h2 id="org33685c4">Introduction</h2>
+<div class="outline-text-2" id="text-org33685c4">
 <p>
 About a year ago, I messed around with <a href="https://planetbanatt.net/articles/llm_mahjong.html">performing SFT on llama-3.2-1.3B to teach it Riichi Mahjong</a>. I spent about $100 in beta credits on <a href="https://thinkingmachines.ai/tinker/">tinker</a> to perform SFT upon the model, training it upon 1 billion tokens, about 3.7 million hands' worth.
 </p>
@@ -160,13 +192,13 @@ I got a pretty nice result, approaching what I was envisioning back when I made 
 </p>
 
 
-<div id="orga19c7b7" class="figure">
+<div id="org57c014c" class="figure">
 <p><img src="../images/from_clipboard/20261229_173538_7bDYHr.png" alt="20261229_173538_7bDYHr.png" />
 </p>
 </div>
 
 
-<div id="org04181ac" class="figure">
+<div id="org77d24c4" class="figure">
 <p><img src="../images/from_clipboard/20261229_172837_RKZK4W.png" alt="20261229_172837_RKZK4W.png" />
 </p>
 </div>
@@ -176,63 +208,162 @@ It's not perfect yet, but it's getting there.
 </p>
 
 <p>
-This is done by incorporating various techniques, mostly for pedagogy. In this post we go over some of them, mostly for pedagogy. We use a much larger model, spend much less overall, and do better benchmarking. 
+This is done by incorporating various techniques. In this post we go over some of them, mostly for pedagogy. We use a much larger model, spend much less overall, and do better benchmarking. 
 </p>
 </div>
 </div>
-<div id="outline-container-orgb63a156" class="outline-2">
-<h2 id="orgb63a156">Why Inkling 2 Mini</h2>
-<div class="outline-text-2" id="text-orgb63a156">
+<div id="outline-container-orged80e60" class="outline-2">
+<h2 id="orged80e60">Why Inkling 2 Mini</h2>
+<div class="outline-text-2" id="text-orged80e60">
 <p>
 <a href="https://thinkingmachines.ai/news/inkling-2-mini/">Inkling 2 Mini</a> is Thinking Machines' small model which is intended for being run on local setups. It is a 26.4B parameter, 3.4B active mixture of experts model which incorporates looping transformers.
 </p>
 
 <p>
-I selected this model for two main reasons: I thought it was a cool-as-hell model (loops!!), and it has a ridiculous <a href="https://thinkingmachines.ai/tinker/pricing/">free tier in tinker</a> for both training amd inference. The catch is that it's limited to 64k context, which is no problem for us here. 
+I selected this model for two main reasons: I thought it was a cool-as-hell model (loops!!), and it has a ridiculous <a href="https://thinkingmachines.ai/tinker/pricing/">free tier in tinker</a> for both training and inference. The catch is that it's limited to 64k context, which is no problem for us here. 
 </p>
 </div>
 </div>
-<div id="outline-container-org4f79692" class="outline-2">
-<h2 id="org4f79692">Cold-Start Reasoning SFT</h2>
-<div class="outline-text-2" id="text-org4f79692">
+<div id="outline-container-org836b1d3" class="outline-2">
+<h2 id="org836b1d3">Cold-Start Reasoning SFT</h2>
+<div class="outline-text-2" id="text-org836b1d3">
 <p>
 The SFT phase of this project is similar to the <a href="https://planetbanatt.net/articles/llm_mahjong.html">work in the previous post</a>, but with some notable exceptions. We only train on a comparatively small number of positions, again taken from <a href="https://pathofhouou.blogspot.com/2021/04/guide-replay-analysis.html">hanchans in the houou room</a>. We further filter these positions using <a href="https://github.com/nanomena/miai-riichi-viewer">Miai</a> to find positions where Miai and the player agree. We ensure that we include many positions where the widest acceptance discard is not necessarily the correct answer, include many riichi/dama decisions, etc. 
 </p>
 
 <p>
-We include many other types of data in this set, as well. We generate a large number of made hands and include questions like "name the yakus in this hand" or "what is the score of this hand as the dealer in the west seat". We refer to this subset of the SFT data as "skills data".
+We include many other types of data in this set, as well. We generate a large number of made hands and include questions like "name the yakus in this hand" or "what is the score of this hand as the dealer in the east 3". We refer to this subset of the SFT data as "skills data". We include 6000 such examples.
 </p>
 
 <p>
-Likewise, we include several hundred examples of 2D problems with provided reasoning which is synthetically generated with DeepSeek-V4.1-Flash-1214. These examples are largely drawn from the filtered Houou data, and DeepSeek is provided additional context via code tools (shanten, acceptance tables, expected values for wins). This, along with the 3D discard examples from the houou room we refer to as "decisions data". These are balanced to make the default action not obvious (i.e. roughly equal fold/call, roughly equal take-widest-acceptance/don't, and so on.
+Likewise, we include 1,917 examples of 2D problems with provided reasoning which is synthetically generated with DeepSeek-V4.1-Flash-1214<sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup>. These examples are largely drawn from the filtered Houou data, and DeepSeek is provided additional context via code tools (shanten, acceptance tables, etc). This, along with the 3D discard examples from the houou room we refer to as "decisions data". These are balanced to make the default action not obvious (i.e. roughly equal fold/call, roughly equal take-widest-acceptance/don't, and so on.
 </p>
 
 <p>
-We set aside a number of these as an evaluation set which we refer to as "RiichiBench". Once we exclude these, our training examples number roughly 10 thousand. 
+We set aside a number of these as an evaluation set which we refer to as "RiichiBench". Once we exclude these, we arrive at a set of 10,017 training examples, or 6.4M tokens. 
 </p>
 
 <p>
-TODO: I need to double check the total number of examples and how long we trained, and how many tokens. 
+We train on this data for two epochs using Tinker, using the free tier, running 12.86M tokens for $0.00.
 </p>
 
-<p>
-We train on this data for two epochs using Tinker, using the free tier. 
-</p>
 
-<p>
-TODO: charts, etc
+<div id="org14aabd1" class="figure">
+<p><img src="../images/from_clipboard/20261229_195101_prbmOu.png" alt="20261229_195101_prbmOu.png" />
 </p>
 </div>
 </div>
-<div id="outline-container-org695d194" class="outline-2">
-<h2 id="org695d194">Initial Evaluation</h2>
-<div class="outline-text-2" id="text-org695d194">
+</div>
+<div id="outline-container-org4c366b4" class="outline-2">
+<h2 id="org4c366b4">Initial Evaluation</h2>
+<div class="outline-text-2" id="text-org4c366b4">
 <p>
 As mentioned, we create RiichiBench from our SFT process, which tests mahjong knowledge and the ability to make decisions in both 2d and 3d problems. To give a good baseline, we test Inkling 2 Mini off-the-shelf and Deepseek-v4.1-Flash-1214 off-the shelf, as well as the model we get after SFT. 
 </p>
 
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<tbody>
+<tr>
+<td class="org-left">Model</td>
+<td class="org-left">Tok (med)</td>
+<td class="org-left">Cut off</td>
+<td class="org-left">`SKILLS`</td>
+<td class="org-left">`DECISIONS`</td>
+<td class="org-left">`RIICHIBENCH`</td>
+<td class="org-left">Notes</td>
+</tr>
+
+<tr>
+<td class="org-left">---</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">---</td>
+</tr>
+
+<tr>
+<td class="org-left">Inkling 2 Mini `base` (n=120 slice)</td>
+<td class="org-left">`16,000`</td>
+<td class="org-left">`101/120`</td>
+<td class="org-left">`20.0`</td>
+<td class="org-left">`5.0`</td>
+<td class="org-left">`12.5 (±4.5)`</td>
+<td class="org-left">Loops / truncates</td>
+</tr>
+
+<tr>
+<td class="org-left">Fixed rule (widest, always riichi, never call)</td>
+<td class="org-left">—</td>
+<td class="org-left">`0`</td>
+<td class="org-left">—</td>
+<td class="org-left">`~42.6`</td>
+<td class="org-left">—</td>
+<td class="org-left">Mean loss `0.30–0.56 pt`</td>
+</tr>
+
+<tr>
+<td class="org-left">`Inkling-mj-SFT` ep1 (`[REASON]`)</td>
+<td class="org-left">`235`</td>
+<td class="org-left">`0/780`</td>
+<td class="org-left">`40.8`</td>
+<td class="org-left">`40.6`</td>
+<td class="org-left">`40.7 (±3.2)`</td>
+<td class="org-left">Already beat rule on 3/5 tasks</td>
+</tr>
+
+<tr>
+<td class="org-left">`Inkling-mj-SFT` ep2 (`[REASON]`)</td>
+<td class="org-left">`231`</td>
+<td class="org-left">`0/780`</td>
+<td class="org-left">`57.2`</td>
+<td class="org-left">`56.1`</td>
+<td class="org-left">`56.7 (±3.3)`</td>
+<td class="org-left">Beat rule on 5/5; matched DS RAW on decisions!</td>
+</tr>
+
+<tr>
+<td class="org-left">DeepSeek V4.1 Flash RAW</td>
+<td class="org-left">`6,770`</td>
+<td class="org-left">`101/780`</td>
+<td class="org-left">`89.8`</td>
+<td class="org-left">`56.5`</td>
+<td class="org-left">`73.1 (±2.9)`</td>
+<td class="org-left">`$1.46` total</td>
+</tr>
+
+<tr>
+<td class="org-left">DeepSeek V4.1 Flash + follow-up*</td>
+<td class="org-left">`6,770`</td>
+<td class="org-left">`0/780`*</td>
+<td class="org-left">`93.2`</td>
+<td class="org-left">`64.6`</td>
+<td class="org-left">`78.9 (±2.7)`</td>
+<td class="org-left">*100 cutoffs given forced 1k-tok no-reasoning follow-up</td>
+</tr>
+</tbody>
+</table>
+
 <p>
-TODO: need eval table for these comparisons.
+We limit all models to 16k output. v4.1 Flash RAW refers to judging overrunning context as incorrect, Flash + followup refers to handling overrun responses with additional turn cutting the reasoning off and asking for a final decision. 
 </p>
 
 <p>
@@ -240,41 +371,390 @@ In addition, we create a second evaluation using Miai to score the relative stre
 </p>
 
 <p>
-To combat this, we use Miai's placement-cost output, which is calibrated to equalize these sorts of situations, and use several full hanchans with no filtering. This will do a few useful things: first off, we can test if the model can learn general heuristics (e.g. do we call something like 20% of the time) and we can reward a model for making good moves even if they don't match the teacher. Additionally, we can measure the expected regret for human players in the houou room, which will let us get a top-human-level high water mark.
+To combat this, we use Miai's placement-cost output, which is calibrated to equalize these sorts of situations, and use several full hanchans with no filtering:
 </p>
 
 <p>
-TODO: eval table for these comparisons.
+\[
+\mathrm{cost}_{\mathrm{pt}}(s, a) = \mathrm{pt}\!\Big(T(s) \cdot \big(\ell(s, a^\star) - \ell(s, a)\big)\Big)
+\]
+</p>
+
+<p>
+Where \(\ell(s, a^\star)\) is Miai's action logit, \(a^\star\) is the argmax of the logit, \(T(s)\) is Miai's predicted outcome temperature, and \(pt\) maps value differences to tenhou's placement points (45 / 15 / -15 / -45).
+</p>
+
+<p>
+This will do a few useful things: first off, we can test if the model can learn general heuristics (e.g. do we call something like 30% of the time) and we can reward a model for making good moves even if they don't match the teacher. Additionally, we can measure the expected regret for human players in the houou room, which will let us get a top-human-level high water mark.
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<tbody>
+<tr>
+<td class="org-left">Model</td>
+<td class="org-left">Tok (med)</td>
+<td class="org-left">Legal</td>
+<td class="org-left">Agree</td>
+<td class="org-left">`pt/hanchan`</td>
+<td class="org-left">Mean/mv</td>
+<td class="org-left">`&lt;=0.05`</td>
+<td class="org-left">`&gt;=0.50`</td>
+<td class="org-left">`&gt;=1.0`</td>
+<td class="org-left">`p95`</td>
+<td class="org-left">Call rate</td>
+</tr>
+
+<tr>
+<td class="org-left">---</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+</tr>
+
+<tr>
+<td class="org-left">Houou human (same 10 seats)</td>
+<td class="org-left">—</td>
+<td class="org-left">`1334/1334`</td>
+<td class="org-left">`68.8%`</td>
+<td class="org-left">`6.28`</td>
+<td class="org-left">`0.0471`</td>
+<td class="org-left">`84.1%`</td>
+<td class="org-left">`2.7%`</td>
+<td class="org-left">`0.7%`</td>
+<td class="org-left">`0.21`</td>
+<td class="org-left">`20.1%` (Miai `23.7%`)</td>
+</tr>
+
+<tr>
+<td class="org-left">Rule (widest, always riichi, never call)</td>
+<td class="org-left">—</td>
+<td class="org-left">`1334/1334`</td>
+<td class="org-left">`49.0%`</td>
+<td class="org-left">`21.83`</td>
+<td class="org-left">`0.1637`</td>
+<td class="org-left">`64.9%`</td>
+<td class="org-left">`10.7%`</td>
+<td class="org-left">`4.0%`</td>
+<td class="org-left">—</td>
+<td class="org-left">`0.0%`</td>
+</tr>
+
+<tr>
+<td class="org-left">DeepSeek V4.1 Flash</td>
+<td class="org-left">`8,486`</td>
+<td class="org-left">`1297/1334`</td>
+<td class="org-left">`53.6%`</td>
+<td class="org-left">`17.07`</td>
+<td class="org-left">`0.1018`</td>
+<td class="org-left">`73.2%`</td>
+<td class="org-left">`5.9%`</td>
+<td class="org-left">`2.4%`</td>
+<td class="org-left">`0.58`</td>
+<td class="org-left">`14.0%` (207 follow-ups)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="outline-container-org8dec69c" class="outline-2">
+<h2 id="org8dec69c">No-CoT Soft Distillation</h2>
+<div class="outline-text-2" id="text-org8dec69c">
+<p>
+We begin a phase of RL where we attempt to distill the moves from Miai. We label a large set of positions with Miai with the selected move, the action logits, and the placement-cost output. We use soft rewards using the placement-cost output, and then train using weighted action-level soft KL distillation. That's basically a fancy term for: directly using cross-entropy against Miai's softened distribution<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup>.
+</p>
+
+<p>
+\[
+q(a_i \mid s) = \frac{\exp\!\big(-(\mathrm{cost}_{\mathrm{pt}}(s, a_i) - \mathrm{cost}_{\mathrm{pt}}(s, a^\star)) / \tau\big)}{\sum_{j \in \mathcal{K}(s)} \exp\!\big(-(\mathrm{cost}_{\mathrm{pt}}(s, a_j) - \mathrm{cost}_{\mathrm{pt}}(s, a^\star)) / \tau\big)}
+\]
+</p>
+
+<p>
+Where \(\mathcal{K}(s)\) is the top-k action set. 
+</p>
+
+<p>
+Like <a href="https://planetbanatt.net/articles/agentic.html">often seen</a> in these "hybrid CoT / no-CoT models", we train this phase to include a [DIRECT] tag in the initial prompt in order to instruct the model to not include a reasoning block. Our training run eroded reasoning responses so we include a phase at the end where we reintroduce some reasoning data to ensure we do not degrade too much on CoT style data.
+</p>
+
+<p>
+We ran this distillation on 400 games across 239,798 positions<sup><a id="fnr.3" class="footref" href="#fn.3" role="doc-backlink">3</a></sup>. 
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<tbody>
+<tr>
+<td class="org-left">Run</td>
+<td class="org-left">Mode</td>
+<td class="org-left">Tok</td>
+<td class="org-left">`SKILLS`</td>
+<td class="org-left">`DECISIONS`</td>
+<td class="org-left">`DEC` regret (full)</td>
+<td class="org-left">`&gt;=1.0 pt`</td>
+</tr>
+
+<tr>
+<td class="org-left">---</td>
+<td class="org-left">---</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+</tr>
+
+<tr>
+<td class="org-left">`Inkling-mj-SFT`</td>
+<td class="org-left">`[REASON]`</td>
+<td class="org-left">`231`</td>
+<td class="org-left">`57.2`</td>
+<td class="org-left">`56.1`</td>
+<td class="org-left">`0.352`</td>
+<td class="org-left">`12.8%`</td>
+</tr>
+
+<tr>
+<td class="org-left">`Inkling-mj-RL`</td>
+<td class="org-left">`[DIRECT]` / `[REASON]`</td>
+<td class="org-left">`12` / `232`</td>
+<td class="org-left">`58.2`</td>
+<td class="org-left">`69.2` / `58.2`</td>
+<td class="org-left">`0.206`</td>
+<td class="org-left">`6.1%`</td>
+</tr>
+
+<tr>
+<td class="org-left">DeepSeek V4.1 Flash</td>
+<td class="org-left">`[REASON]`</td>
+<td class="org-left">`6,770`</td>
+<td class="org-left">`93.2`</td>
+<td class="org-left">`64.6`</td>
+<td class="org-left">`0.178`</td>
+<td class="org-left">`3.8%`</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+We find that after scaling this approach up that on RiichiBench we largely begin outperforming off-the-shelf DeepSeek-V4.1-Flash-1214 at making decisions, although we still lag behind in some key metrics (e.g. skills and blunders). DeepSeek still crushes Inkling at tasks like scoring, calculating acceptance, and so on. But we use three orders of magnitude fewer tokens (and far fewer parameters), and makes fewer huge blunders.
+</p>
+
+<p>
+On our unfiltered hanchan evaluation, we get a slightly different result, which is interesting:
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<tbody>
+<tr>
+<td class="org-left">Model</td>
+<td class="org-left">Legal</td>
+<td class="org-left">Agree</td>
+<td class="org-left">`pt/hanchan`</td>
+<td class="org-left">Mean/mv</td>
+<td class="org-left">`&lt;=.05`</td>
+<td class="org-left">`&gt;=.50`</td>
+<td class="org-left">`&gt;=1.0`</td>
+<td class="org-left">`p95`</td>
+<td class="org-left">`discard`</td>
+<td class="org-left">`defense`</td>
+<td class="org-left">`riichi`</td>
+<td class="org-left">`call`</td>
+<td class="org-left">Call rate</td>
+</tr>
+
+<tr>
+<td class="org-left">---</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+<td class="org-left">&mdash;:</td>
+</tr>
+
+<tr>
+<td class="org-left">Rule (widest/riichi/no)</td>
+<td class="org-left">`1334/1334`</td>
+<td class="org-left">`49.0%`</td>
+<td class="org-left">`21.83`</td>
+<td class="org-left">`0.1637`</td>
+<td class="org-left">`64.9%`</td>
+<td class="org-left">`10.7%`</td>
+<td class="org-left">`4.0%`</td>
+<td class="org-left">—</td>
+<td class="org-left">`0.0903`</td>
+<td class="org-left">`0.4296`</td>
+<td class="org-left">`0.8364`</td>
+<td class="org-left">`0.1411`</td>
+<td class="org-left">`0.0%`</td>
+</tr>
+
+<tr>
+<td class="org-left">DeepSeek (8,486 tok)</td>
+<td class="org-left">`1297/1334`</td>
+<td class="org-left">`53.6%`</td>
+<td class="org-left">`17.07`</td>
+<td class="org-left">`0.1018`</td>
+<td class="org-left">`73.2%`</td>
+<td class="org-left">`5.9%`</td>
+<td class="org-left">`2.4%`</td>
+<td class="org-left">`0.58`</td>
+<td class="org-left">`0.0791`</td>
+<td class="org-left">`0.1965`</td>
+<td class="org-left">`0.4831`</td>
+<td class="org-left">`0.0642`</td>
+<td class="org-left">`14.0%`</td>
+</tr>
+
+<tr>
+<td class="org-left">`Inkling-mj-SFT` ep2 `[REASON]`</td>
+<td class="org-left">`1281/1334`</td>
+<td class="org-left">`39.6%`</td>
+<td class="org-left">`38.40`</td>
+<td class="org-left">`0.2442`</td>
+<td class="org-left">`55.7%`</td>
+<td class="org-left">`16.6%`</td>
+<td class="org-left">`6.9%`</td>
+<td class="org-left">`1.22`</td>
+<td class="org-left">`0.2000`</td>
+<td class="org-left">`0.4269`</td>
+<td class="org-left">`0.6812`</td>
+<td class="org-left">`0.2187`</td>
+<td class="org-left">`37.3%`</td>
+</tr>
+
+<tr>
+<td class="org-left">`Inkling-mj-RL` `[DIRECT]` (12 tok)</td>
+<td class="org-left">`1319/1334`</td>
+<td class="org-left">`62.0%`</td>
+<td class="org-left">`13.07`</td>
+<td class="org-left">`0.0838`</td>
+<td class="org-left">`79.2%`</td>
+<td class="org-left">`4.6%`</td>
+<td class="org-left">`1.8%`</td>
+<td class="org-left">`0.46`</td>
+<td class="org-left">`0.0587`</td>
+<td class="org-left">`0.1160`</td>
+<td class="org-left">`0.4296`</td>
+<td class="org-left">`0.0915`</td>
+<td class="org-left">`19.4%`</td>
+</tr>
+
+<tr>
+<td class="org-left">Houou human (same seats)</td>
+<td class="org-left">`1334/1334`</td>
+<td class="org-left">`68.8%`</td>
+<td class="org-left">`6.28`</td>
+<td class="org-left">`0.0471`</td>
+<td class="org-left">`84.1%`</td>
+<td class="org-left">`2.7%`</td>
+<td class="org-left">`0.7%`</td>
+<td class="org-left">`0.21`</td>
+<td class="org-left">`0.0339`</td>
+<td class="org-left">`0.1136`</td>
+<td class="org-left">`0.1278`</td>
+<td class="org-left">`0.0392`</td>
+<td class="org-left">`20.1%`</td>
+</tr>
+</tbody>
+</table>
+
+
+<p>
+On our set of actual games, we outperform deepseek-v4.1-flash across the board, agreeing with the oracle the most, accruing the lowest regretted points per hanchan and per move, and making the fewest large blunders. Our Inkling plays an extremely menzen style with only about 20% calls, but has clearly begun learning to play the game better. Our SFT model, in comparison, makes catastrophic blunders nearly 7% of the time, calls nearly 40% of the hands, and leaks 0.2442 points per move, nearly 3x what we see after post-training.  
 </p>
 </div>
 </div>
-<div id="outline-container-org2e661fd" class="outline-2">
-<h2 id="org2e661fd">No-CoT Soft Distillation</h2>
-<div class="outline-text-2" id="text-org2e661fd">
-<p>
-We begin a phase of RL where we attempt to distill the moves from Miai. We label a large set of positions with Miai with the selected move, the action logits, and the placement-cost output. We use soft rewards using the placement-cost output, and then train using group-relative policy optimization. 
-</p>
-
-<p>
-TODO: Describe the training objective in more detail, the loss, the number of positions
-</p>
-
-<p>
-We include a phase at the end where we reintroduce some reasoning data to ensure we do not degrade too much on CoT style data.
-</p>
-
-<p>
-TODO: Results Table, charts
-</p>
-
-<p>
-We find that after scaling this approach up that we largely begin outperforming off-the-shelf DeepSeek-V4.1-Flash-1214 at making actual decisions, although we still lag behind in some key metrics. DeepSeek still crushes Inkling at tasks like scoring, calculating acceptance, and so on. But we use an order of magnitude fewer tokens (and parameters).
-</p>
-</div>
-</div>
-<div id="outline-container-org555e9cd" class="outline-2">
-<h2 id="org555e9cd">On-Policy Distillation</h2>
-<div class="outline-text-2" id="text-org555e9cd">
+<div id="outline-container-orga704e12" class="outline-2">
+<h2 id="orga704e12"><span class="todo TODO">TODO</span> On-Policy Distillation</h2>
+<div class="outline-text-2" id="text-orga704e12">
 <p>
 We continue with a phase of true on-policy distillation, where our trained Inkling 2 Mini will play hanchans against various bots (some vs 3 Miai bots, some vs 3 simple rule-based bots). The discards, calls, etc will be determined by our model, and we will reward the model each step using the oracle as signal.
 </p>
@@ -288,15 +768,54 @@ This ensures that we see supervision from the teacher model in situations we wou
 </p>
 </div>
 </div>
-<div id="outline-container-orgdab9adf" class="outline-2">
-<h2 id="orgdab9adf">CoT Reasoning?</h2>
-</div>
+<div id="outline-container-org370fb66" class="outline-2">
+<h2 id="org370fb66"><span class="todo TODO">TODO</span> CoT Reasoning</h2>
+<div class="outline-text-2" id="text-org370fb66">
+<p>
+We have been finding that ability to select the right move has mostly not resulted in better chains of thought. It's really good that we can push to better move selection by distilling a strong teacher. But that by itself isn't super interesting, since we could just use the teacher model if all we cared about was selecting a good move.
+</p>
 
-<div id="outline-container-org99c1235" class="outline-2">
-<h2 id="org99c1235">Conclusion</h2>
+<p>
+The advantage of putting this in a language model is the ability to interrogate it for the reasoning of the move, which a regular RL policy can not do. We're showing sparks of this in our little inkling model, but how can we develop this capability further?
+</p>
+
+<p>
+<a href="https://arxiv.org/abs/2511.22570">DeepSeekMath-V2</a> has a similar sort of problem to us, where they had to bootstrap informal reasoning and self-verification to get to the point where they could solve math problems which could not be immediately one-shot without thinking first. Our problem is a bit easier, since we now have access to a strong oracle and various tools which we can use to verify claims made by the model. TODO: move it over to our scenario.
+</p>
+</div>
+</div>
+<div id="outline-container-orgc838af8" class="outline-2">
+<h2 id="orgc838af8">Conclusion</h2>
+<div class="outline-text-2" id="text-orgc838af8">
+<p>
+That Tinker free tier sure is amazing. The majority of the funds I spent on this little weekend project were on openrouter deepseek tokens for data rewriting / comparisons / judging.
+</p>
+
+<p>
+RL also sure is amazing. Our RL approach really improved the model by leaps and bounds compared to what we got from SFT. Approaching 
+</p>
 </div>
 </div>
 </div>
+<div id="footnotes">
+<h2 class="footnotes">Footnotes: </h2>
+<div id="text-footnotes">
+
+<div class="footdef"><sup><a id="fn.1" class="footnum" href="#fnr.1" role="doc-backlink">1</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+This ran about $4.90 to put together. 
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.2" class="footnum" href="#fnr.2" role="doc-backlink">2</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+We did some experiments using PPO / GRPO also in here but it was a bit more finicky compared to this, which is straightforward. 
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.3" class="footnum" href="#fnr.3" role="doc-backlink">3</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+This looks like a lot but it's roughly 18 moves per hand on average if you do the math. 
+</p></div></div>
+
+
+</div>
+</div></div>
 <div id="postamble" class="status">
 <a href="#top">Back to Top</a>
 </div>
