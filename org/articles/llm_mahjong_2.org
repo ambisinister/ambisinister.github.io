@@ -160,11 +160,11 @@ And on hanchan-eval:
 | Inkling-mj-OPD [DIR] (12 tok)   | 1326/1334 | 61.5% |      12.49 |  0.0856 | 78.5% |  2.2% | 0.49 |     20.1% |
 | Houou human (same seats)        | 1334/1334 | 68.8% |       6.28 |  0.0471 | 84.1% |  0.7% | 0.21 |     20.1% |
 
-At this point I think I'd be reasonably comfortable concluding that we have successfully post-trained inkling to be better at riichi mahjong than DeepSeek-v4.1-Flash-1214, being broadly equal or better across almost all metrics. This was a surprisingly high bar -- DeepSeek was much better than I would have otherwise anticipated at this just off-the-shelf, and it still crushes us on answering skills questions about mahjong. But the little guy can play riichi mahjong now! In 48 live games against 3x Miai opponents, 
+At this point I think I'd be reasonably comfortable concluding that we have successfully post-trained inkling to be better at riichi mahjong than DeepSeek-v4.1-Flash-1214, being broadly equal or better across almost all metrics. This was a surprisingly high bar -- DeepSeek was much better than I would have otherwise anticipated at this just off-the-shelf, and it still crushes us on answering skills questions about mahjong. But the little guy can play riichi mahjong now! In 32 live games against 3x Miai opponents, our OPD model holds an average 2.85 placement (5 / 6 / 10 / 11). That is not bad, given how strong Miai is! 
 
 ** TODO CoT Reasoning
 
-We have been finding that ability to select the right move has mostly not resulted in better chains of thought. It's really good that we can push to better move selection by distilling a strong teacher. But that by itself isn't super interesting, since we could just use the teacher model if all we cared about was selecting a good move.
+We have been finding that ability to select the right move has mostly not resulted in better chains of thought, ever since the SFT phase. It's really good that we can push to better move selection by distilling a strong teacher. But that by itself isn't super interesting, since we could just use the teacher model if all we cared about was selecting a good move.
 
 The advantage of putting this in a language model is the ability to interrogate it for the reasoning of the move, which a regular RL policy can not do. We're showing sparks of this in our little inkling model, but how can we develop this capability further?
 
@@ -176,8 +176,10 @@ That Tinker free tier sure is amazing. The majority of the funds I spent on this
 
 RL also sure is amazing. Our RL approach really improved the model by leaps and bounds compared to what we got from SFT. Our previous version of this used over a billion tokens of top-level human data and could barely answer beginner 2D problems. In comparison, our model here outperforms a much larger model, can hold its own in hanchans against 3 Miai bots, and can coherently produce some justification for its moves. All trained on the Tinker free tier! A crazy world we're living in.
 
+It's definitely much easier to do something like this with the availability of a strong teacher, compared to bootstrapping that capability de novo. I think if there's a takeaway here, it's that training these sorts of specialist models still has a lot of value! With something like this in tow it's easier than ever to make a language model better at the capabilities you care about. 
+
 * Footnotes
-[fn:5] Just to show thie: given our fixed teacher distribution $q_s$ and the policy $\pi_\theta$:
+[fn:5] Just to show this: given our fixed teacher distribution $q_s$ and the policy $\pi_\theta$:
 \begin{align*}
 D_{\mathrm{KL}}\!\big(q_s \,\|\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big)
 &= \sum_{a \in \mathcal{K}(s)} q(a \mid s) \log \frac{q(a \mid s)}{\pi_\theta(a \mid s_{\mathrm{dir}})} \\[4pt]
