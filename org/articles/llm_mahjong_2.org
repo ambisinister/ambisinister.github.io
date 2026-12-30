@@ -84,7 +84,7 @@ Where $\mathcal{K}(s)$ is the top-k action set.
 
 Like [[https://planetbanatt.net/articles/agentic.html][often seen]] in these "hybrid CoT / no-CoT models", we train this phase to include a [DIRECT] tag in the initial prompt in order to instruct the model to not include a reasoning block. Our training run eroded reasoning responses so we include a phase at the end where we reintroduce some reasoning data to ensure we do not degrade too much on CoT style data.
 
-We ran this distillation on 400 games across 239,798 positions[fn:3]. 
+We labeled 400 games across 239,798 positions with Miai[fn:3]. We sample ~64.6k games and train upon them to arrive at the following:
 
 | Run                 | Mode                | Tok      | SKILLS |   DECISIONS | DEC regret (full) | >=1.0 pt |
 |---------------------+---------------------+----------+--------+-------------+-------------------+----------|
@@ -92,7 +92,7 @@ We ran this distillation on 400 games across 239,798 positions[fn:3].
 | Inkling-mj-RL       | [DIRECT] / [REASON] | 12 / 232 |   58.2 | 69.2 / 58.2 |             0.206 |     6.1% |
 | DeepSeek V4.1 Flash | [REASON]            | 6,770    |   93.2 |        64.6 |             0.178 |     3.8% |
 
-We find that after scaling this approach up that on RiichiBench we largely begin outperforming off-the-shelf DeepSeek-V4.1-Flash-1214 at making decisions, although we still lag behind in some key metrics (e.g. skills and blunders). DeepSeek still crushes Inkling at tasks like scoring, calculating acceptance, and so on. But we use three orders of magnitude fewer tokens (and far fewer parameters), and makes fewer huge blunders.
+We find that after scaling this approach up that on RiichiBench we largely begin outperforming off-the-shelf DeepSeek-V4.1-Flash-1214 at making decisions, although we still lag behind in some key metrics (e.g. skills and blunders). DeepSeek still crushes Inkling at tasks like scoring, calculating acceptance, and so on. But we use three orders of magnitude fewer tokens (and far fewer parameters).
 
 On our unfiltered hanchan evaluation, we get a slightly different result, which is interesting:
 
@@ -105,7 +105,7 @@ On our unfiltered hanchan evaluation, we get a slightly different result, which 
 | Houou human (same seats)            | 1334/1334 | 68.8% | 6.28       | 0.0471 | 84.1% | 2.7%  | 0.7%  | 0.21 | 0.0339  | 0.1136  | 0.1278 | 0.0392 | 20.1%   |
 
 
-On our set of actual games, we outperform deepseek-v4.1-flash across the board, agreeing with the oracle the most, accruing the lowest regretted points per hanchan and per move, and making the fewest large blunders. Our Inkling plays an extremely menzen style with only about 20% calls, but has clearly begun learning to play the game better. Our SFT model, in comparison, makes catastrophic blunders nearly 7% of the time, calls nearly 40% of the hands, and leaks 0.2442 points per move, nearly 3x what we see after post-training.  
+On our set of actual games, we outperform deepseek-v4.1-flash across the board, agreeing with the oracle the most, accruing the lowest regretted points per hanchan and per move, and making the fewest large blunders. Our Inkling plays pretty menzen to me with only about 20% calls, but I guess that's about what humans in the same set. but has clearly begun learning to play the game better. Our SFT model, in comparison, makes catastrophic blunders nearly 7% of the time, calls nearly 40% of the hands, and leaks 0.2442 points per move, nearly 3x what we see after post-training.  
 
 ** TODO On-Policy Distillation
 
