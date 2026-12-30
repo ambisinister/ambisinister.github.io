@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-30 Wed 12:30 -->
+<!-- 2026-12-30 Wed 14:29 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Riichi Mahjong LLM 2</title>
@@ -157,28 +157,28 @@ $(function() {
 <h1>Table of Contents</h1>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org5031d1a">Post-Training Inkling 2 Mini to Play Riichi Mahjong</a>
+<li><a href="#orgd5410c7">Post-Training Inkling 2 Mini to Play Riichi Mahjong</a>
 <ul>
-<li><a href="#orgd248919">Introduction</a></li>
-<li><a href="#org92a6ab1">Why Inkling 2 Mini</a></li>
-<li><a href="#orgb918d6c">Cold-Start Reasoning SFT</a></li>
-<li><a href="#org00a3129">Initial Evaluation</a></li>
-<li><a href="#orgf24f4d9">No-CoT Soft Distillation</a></li>
-<li><a href="#org37823e6">On-Policy Distillation</a></li>
-<li><a href="#org69d7b38"><span class="todo TODO">TODO</span> CoT Reasoning</a></li>
-<li><a href="#orge662cd3">Conclusion</a></li>
+<li><a href="#orge61c510">Introduction</a></li>
+<li><a href="#org0583bc8">Why Inkling 2 Mini</a></li>
+<li><a href="#orgdb2cf35">Cold-Start Reasoning SFT</a></li>
+<li><a href="#org1b6a9b2">Initial Evaluation</a></li>
+<li><a href="#orgb9a0f7f">No-CoT Soft Distillation</a></li>
+<li><a href="#org78a0d0e">On-Policy Distillation</a></li>
+<li><a href="#orgd5b5ee0"><span class="todo TODO">TODO</span> CoT Reasoning</a></li>
+<li><a href="#org1e5e2f4">Conclusion</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org5031d1a" class="outline-1">
-<h1 id="org5031d1a">Post-Training Inkling 2 Mini to Play Riichi Mahjong</h1>
-<div class="outline-text-1" id="text-org5031d1a">
+<div id="outline-container-orgd5410c7" class="outline-1">
+<h1 id="orgd5410c7">Post-Training Inkling 2 Mini to Play Riichi Mahjong</h1>
+<div class="outline-text-1" id="text-orgd5410c7">
 </div>
-<div id="outline-container-orgd248919" class="outline-2">
-<h2 id="orgd248919">Introduction</h2>
-<div class="outline-text-2" id="text-orgd248919">
+<div id="outline-container-orge61c510" class="outline-2">
+<h2 id="orge61c510">Introduction</h2>
+<div class="outline-text-2" id="text-orge61c510">
 <p>
 About a year ago, I messed around with <a href="https://planetbanatt.net/articles/llm_mahjong.html">performing SFT on llama-3.2-1.3B to teach it Riichi Mahjong</a>. I spent about $100 in beta credits on <a href="https://thinkingmachines.ai/tinker/">tinker</a> to perform SFT upon the model, training it upon 1 billion tokens, about 3.7 million hands' worth.
 </p>
@@ -192,13 +192,13 @@ I got a pretty nice result, approaching what I was envisioning back when I made 
 </p>
 
 
-<div id="orgda56b49" class="figure">
+<div id="orgaac1bdb" class="figure">
 <p><img src="../images/from_clipboard/20261229_173538_7bDYHr.png" alt="20261229_173538_7bDYHr.png" />
 </p>
 </div>
 
 
-<div id="org4553953" class="figure">
+<div id="org90801c4" class="figure">
 <p><img src="../images/from_clipboard/20261229_172837_RKZK4W.png" alt="20261229_172837_RKZK4W.png" />
 </p>
 </div>
@@ -212,9 +212,9 @@ This is done by incorporating various techniques. In this post we go over some o
 </p>
 </div>
 </div>
-<div id="outline-container-org92a6ab1" class="outline-2">
-<h2 id="org92a6ab1">Why Inkling 2 Mini</h2>
-<div class="outline-text-2" id="text-org92a6ab1">
+<div id="outline-container-org0583bc8" class="outline-2">
+<h2 id="org0583bc8">Why Inkling 2 Mini</h2>
+<div class="outline-text-2" id="text-org0583bc8">
 <p>
 <a href="https://thinkingmachines.ai/news/inkling-2-mini/">Inkling 2 Mini</a> is Thinking Machines' small model which is intended for being run on local setups. It is a 26.4B parameter, 3.4B active mixture of experts model which incorporates looping transformers.
 </p>
@@ -224,9 +224,9 @@ I selected this model for two main reasons: I thought it was a cool-as-hell mode
 </p>
 </div>
 </div>
-<div id="outline-container-orgb918d6c" class="outline-2">
-<h2 id="orgb918d6c">Cold-Start Reasoning SFT</h2>
-<div class="outline-text-2" id="text-orgb918d6c">
+<div id="outline-container-orgdb2cf35" class="outline-2">
+<h2 id="orgdb2cf35">Cold-Start Reasoning SFT</h2>
+<div class="outline-text-2" id="text-orgdb2cf35">
 <p>
 The SFT phase of this project is similar to the <a href="https://planetbanatt.net/articles/llm_mahjong.html">work in the previous post</a>, but with some notable exceptions. We only train on a comparatively small number of positions, again taken from <a href="https://pathofhouou.blogspot.com/2021/04/guide-replay-analysis.html">hanchans in the Houou room</a>. We further filter these positions using <a href="https://github.com/nanomena/miai-riichi-viewer">Miai</a> to find positions where Miai and the player agree. We ensure that we include many positions where the widest acceptance discard is not necessarily the correct answer, include many riichi/dama decisions, etc. 
 </p>
@@ -248,15 +248,15 @@ We train on this data for two epochs using Tinker, using the free tier, running 
 </p>
 
 
-<div id="orgd820737" class="figure">
+<div id="orgaf505c6" class="figure">
 <p><img src="../images/from_clipboard/20261229_195101_prbmOu.png" alt="20261229_195101_prbmOu.png" />
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-org00a3129" class="outline-2">
-<h2 id="org00a3129">Initial Evaluation</h2>
-<div class="outline-text-2" id="text-org00a3129">
+<div id="outline-container-org1b6a9b2" class="outline-2">
+<h2 id="org1b6a9b2">Initial Evaluation</h2>
+<div class="outline-text-2" id="text-org1b6a9b2">
 <p>
 As mentioned, we create RiichiBench from our SFT process, which tests mahjong knowledge and the ability to make decisions in both 2d and 3d problems. To give a good baseline, we test Inkling 2 Mini off-the-shelf and Deepseek-v4.1-Flash-1214 off-the shelf, as well as the model we get after SFT. 
 </p>
@@ -451,9 +451,9 @@ This will do a few useful things: first off, we can test if the model can learn 
 </table>
 </div>
 </div>
-<div id="outline-container-orgf24f4d9" class="outline-2">
-<h2 id="orgf24f4d9">No-CoT Soft Distillation</h2>
-<div class="outline-text-2" id="text-orgf24f4d9">
+<div id="outline-container-orgb9a0f7f" class="outline-2">
+<h2 id="orgb9a0f7f">No-CoT Soft Distillation</h2>
+<div class="outline-text-2" id="text-orgb9a0f7f">
 <p>
 We begin a phase of RL where we attempt to distill the moves from Miai. We label a large set of positions with Miai with the selected move, the action logits, and the placement-cost output. We use soft rewards using the placement-cost output, and then train using weighted action-level soft KL distillation. That's basically a fancy term for: directly using cross-entropy against Miai's softened distribution<sup><a id="fnr.3" class="footref" href="#fn.3" role="doc-backlink">3</a></sup>.
 </p>
@@ -650,9 +650,9 @@ On our set of actual games, we outperform deepseek-v4.1-flash across the board, 
 </p>
 </div>
 </div>
-<div id="outline-container-org37823e6" class="outline-2">
-<h2 id="org37823e6">On-Policy Distillation</h2>
-<div class="outline-text-2" id="text-org37823e6">
+<div id="outline-container-org78a0d0e" class="outline-2">
+<h2 id="org78a0d0e">On-Policy Distillation</h2>
+<div class="outline-text-2" id="text-org78a0d0e">
 <p>
 We continue with a phase of true on-policy distillation, where our trained Inkling 2 Mini will play hanchans itself against various bots (some vs 3 Miai bots, some vs 3 simple rule-based bots). The discards, calls, etc will be determined by our model, and we will reward the model each step using the oracle as signal. This ensures that we see supervision from the teacher model in situations we would actually find ourself in following our own policy.
 </p>
@@ -689,7 +689,7 @@ We find this phase to be fruitful at making Inkling match the decisions made by 
 </p>
 
 
-<div id="org9200328" class="figure">
+<div id="org2858cf6" class="figure">
 <p><img src="../images/from_clipboard/20261230_100404_xBnfgh.png" alt="20261230_100404_xBnfgh.png" />
 </p>
 </div>
@@ -699,7 +699,7 @@ We also find some nice cross-transfer here, with the reasoning mode improving sl
 </p>
 
 
-<div id="orgcb2bdab" class="figure">
+<div id="orgdae2e8f" class="figure">
 <p><img src="../images/from_clipboard/20261230_100424_oUxu2D.png" alt="20261230_100424_oUxu2D.png" />
 </p>
 </div>
@@ -903,9 +903,9 @@ At this point I think I'd be reasonably comfortable concluding that we have succ
 </p>
 </div>
 </div>
-<div id="outline-container-org69d7b38" class="outline-2">
-<h2 id="org69d7b38"><span class="todo TODO">TODO</span> CoT Reasoning</h2>
-<div class="outline-text-2" id="text-org69d7b38">
+<div id="outline-container-orgd5b5ee0" class="outline-2">
+<h2 id="orgd5b5ee0"><span class="todo TODO">TODO</span> CoT Reasoning</h2>
+<div class="outline-text-2" id="text-orgd5b5ee0">
 <p>
 We have been finding that ability to select the right move has mostly not resulted in better chains of thought, ever since the SFT phase. It's really good that we can push to better move selection by distilling a strong teacher. But that by itself isn't super interesting, since we could just use the teacher model if all we cared about was selecting a good move.
 </p>
@@ -915,19 +915,100 @@ The advantage of putting this in a language model is the ability to interrogate 
 </p>
 
 <p>
-<a href="https://arxiv.org/abs/2511.22570">DeepSeekMath-V2</a> has a similar sort of problem to us, where they had to bootstrap informal reasoning and self-verification to get to the point where they could solve math problems which could not be immediately one-shot without thinking first. Our problem is a bit easier, since we now have access to a strong oracle and various tools which we can use to verify claims made by the model. TODO: move it over to our scenario.
-</p>
-</div>
-</div>
-<div id="outline-container-orge662cd3" class="outline-2">
-<h2 id="orge662cd3">Conclusion</h2>
-<div class="outline-text-2" id="text-orge662cd3">
-<p>
-That Tinker free tier sure is amazing. The majority of the funds I spent on this little weekend project were on openrouter deepseek tokens for data rewriting / comparisons / judging.
+<a href="https://arxiv.org/abs/2511.22570">DeepSeekMath-V2</a> has a similar sort of problem to us, where they had to bootstrap informal reasoning and self-verification to get to the point where they could solve math problems which could not be immediately one-shot without thinking first. Our problem is a bit easier, since we now have access to a strong oracle and various tools which we can use to verify claims made by the model.
 </p>
 
 <p>
-RL also sure is amazing. Our RL approach really improved the model by leaps and bounds compared to what we got from SFT. Our previous version of this used over a billion tokens of top-level human data and could barely answer beginner 2D problems. In comparison, our model here outperforms a much larger model, can hold its own in hanchans against 3 Miai bots, and can coherently produce some justification for its moves. All trained on the Tinker free tier! A crazy world we're living in.
+To keep our post's theme of keeping things on the free tier, we can use vanilla Inkling 2 Mini as our meta-verifier to get signal to try and tease out better reasoning from our OPD model. We can sample 20 responses from our model on a question, and provide the judge inkling the Miai move / the output logits / the acceptance table / the shanten / various other useful information about the hand determined programmatically. Like in DeepSeekMath-V2, this inkling will provide a score of 0/0.5/1 based on the correctness of the output, and this will be our signal for that particular example. In particular, we perform <a href="https://arxiv.org/abs/2503.20783">Dr. GRPO</a> (GRPO Done Right) which removes the length and std normalization terms, in order to prevent the model from ballooning long responses<sup><a id="fnr.8" class="footref" href="#fn.8" role="doc-backlink">8</a></sup>.
+</p>
+
+
+\begin{align*}
+\mathcal{J}_{\mathrm{GRPO}}(\theta)
+&= \mathbb{E}_{q \sim \mathcal{D},\, \{y_i\}_{i=1}^{G} \sim \pi_{\theta_{\mathrm{old}}}(\cdot \mid q)}
+\Bigg[
+\frac{1}{G} \sum_{i=1}^{G} \frac{1}{|y_i|} \sum_{t=1}^{|y_i|}
+\min\!\Big(
+\rho_{i,t}(\theta)\,\tilde{A}_{i,t},\;
+\operatorname{clip}\!\big(\rho_{i,t}(\theta),\, 1-\epsilon,\, 1+\epsilon\big)\,\tilde{A}_{i,t}
+\Big)
+\Bigg]
+\end{align*}
+
+
+\begin{align*}
+\rho_{i,t}(\theta) &= \frac{\pi_\theta(y_{i,t} \mid q, y_{i,<t})}{\pi_{\theta_{\mathrm{old}}}(y_{i,t} \mid q, y_{i,<t})} \\[6pt]
+A_i &= \operatorname{clip}\!\big(r_i - \bar{r},\; -1.5,\; 1.5\big),
+\qquad \bar{r} = \frac{1}{G}\sum_{j=1}^{G} r_j \\[6pt]
+\tilde{A}_{i,t} &= A_i - \beta \log \frac{\pi_{\theta_{\mathrm{old}}}(y_{i,t} \mid q, y_{i,<t})}{\pi_{\mathrm{ref}}(y_{i,t} \mid q, y_{i,<t})}
+\end{align*}
+
+<p>
+We run a quick 20-step ablation here. We test two versions of \(r_i\): one which runs GRPO just using the Miai cost as the reward signal, and one which uses a meta-verifier to cap the reward of false claims in the reasoning, following DeepSeekMath-V2:
+</p>
+
+\begin{align*}
+r_i = \begin{cases}
+r_{\mathrm{oracle}}(q, y_i) & \text{(Arm A: Python skill reward or Miai } \mathrm{cost}_{\mathrm{pt}}\text{)} \\[4pt]
+\min\!\big(r_{\mathrm{oracle}}(q, y_i),\; r_{\mathrm{judge}}(q, y_i)\big) & \text{(Arm B: gated base-Inkling factual verifier)}
+\end{cases}
+\end{align*}
+
+
+<p>
+And indeed we do find that Arm B produces more traces that do not contain factual errors, reproducing the basic result from DeepSeekMath-V2.
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Arm</th>
+<th scope="col" class="org-left">Factually Clean</th>
+<th scope="col" class="org-left">Factual Error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Arm A (oracle-only)</td>
+<td class="org-left">8 / 40 (20.0%)</td>
+<td class="org-left">32 / 40 (80.0%)</td>
+</tr>
+
+<tr>
+<td class="org-left">Arm B (+ meta-verifier)</td>
+<td class="org-left">12 / 40 (30.0%)</td>
+<td class="org-left">28 / 40 (70.0%)</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+After fixing a few minor details revealed in this 20 step run, we kick off a larger run of 200 steps.
+</p>
+</div>
+</div>
+<div id="outline-container-org1e5e2f4" class="outline-2">
+<h2 id="org1e5e2f4">Conclusion</h2>
+<div class="outline-text-2" id="text-org1e5e2f4">
+<p>
+That Tinker free tier sure is amazing. The majority of the funds I spent on this little weekend project were on openrouter deepseek tokens for data rewriting / comparisons / judging. 
+</p>
+
+<p>
+RL also sure is amazing. Our RL approach really improved the model by leaps and bounds compared to what we got from SFT. Our previous version of this used over a billion tokens of top-level human data and could barely answer beginner 2D problems. <a href="https://arxiv.org/pdf/2510.27009">Causal Masking on Spatial Data</a>, for comparison, got a good result distilling stockfish in a 1.3B LLM purely via SFT for 200k steps.
+</p>
+
+<p>
+In comparison, our model here outperforms a much larger model, can hold its own in hanchans against 3 Miai bots, and can coherently produce some justification for its moves. GRPO style training typically only performs on the order of hundreds/low-thousands of steps, much lower than via pure SFT. All trained on the Tinker free tier! A crazy world we're living in.
 </p>
 
 <p>
@@ -974,13 +1055,17 @@ I did a lot of this work with Gemini Helium in Antigravity since Claude's safety
 </p>
 
 
-<div id="org8ee1308" class="figure">
+<div id="orgc88b9bd" class="figure">
 <p><img src="../images/from_clipboard/20261230_104428_axVt2u.png" alt="20261230_104428_axVt2u.png" />
 </p>
 </div></div></div>
 
 <div class="footdef"><sup><a id="fn.7" class="footnum" href="#fnr.7" role="doc-backlink">7</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
 But not tail blunders on our hanchan eval, which is an interesting detail. 
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.8" class="footnum" href="#fnr.8" role="doc-backlink">8</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+This is how Tinker's default <code>compute_advantages</code> function works for GRPO style RL, rather than a decision that we made specifically.
 </p></div></div>
 
 

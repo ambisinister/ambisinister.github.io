@@ -168,17 +168,63 @@ We have been finding that ability to select the right move has mostly not result
 
 The advantage of putting this in a language model is the ability to interrogate it for the reasoning of the move, which a regular RL policy can not do. We're showing sparks of this in our little inkling model, but how can we develop this capability further?
 
-[[https://arxiv.org/abs/2511.22570][DeepSeekMath-V2]] has a similar sort of problem to us, where they had to bootstrap informal reasoning and self-verification to get to the point where they could solve math problems which could not be immediately one-shot without thinking first. Our problem is a bit easier, since we now have access to a strong oracle and various tools which we can use to verify claims made by the model. TODO: move it over to our scenario.
+[[https://arxiv.org/abs/2511.22570][DeepSeekMath-V2]] has a similar sort of problem to us, where they had to bootstrap informal reasoning and self-verification to get to the point where they could solve math problems which could not be immediately one-shot without thinking first. Our problem is a bit easier, since we now have access to a strong oracle and various tools which we can use to verify claims made by the model.
+
+To keep our post's theme of keeping things on the free tier, we can use vanilla Inkling 2 Mini as our meta-verifier to get signal to try and tease out better reasoning from our OPD model. We can sample 20 responses from our model on a question, and provide the judge inkling the Miai move / the output logits / the acceptance table / the shanten / various other useful information about the hand determined programmatically. Like in DeepSeekMath-V2, this inkling will provide a score of 0/0.5/1 based on the correctness of the output, and this will be our signal for that particular example. In particular, we perform [[https://arxiv.org/abs/2503.20783][Dr. GRPO]] (GRPO Done Right) which removes the length and std normalization terms, in order to prevent the model from ballooning long responses[fn:8].
+
+
+\begin{align*}
+\mathcal{J}_{\mathrm{GRPO}}(\theta)
+&= \mathbb{E}_{q \sim \mathcal{D},\, \{y_i\}_{i=1}^{G} \sim \pi_{\theta_{\mathrm{old}}}(\cdot \mid q)}
+\Bigg[
+\frac{1}{G} \sum_{i=1}^{G} \frac{1}{|y_i|} \sum_{t=1}^{|y_i|}
+\min\!\Big(
+\rho_{i,t}(\theta)\,\tilde{A}_{i,t},\;
+\operatorname{clip}\!\big(\rho_{i,t}(\theta),\, 1-\epsilon,\, 1+\epsilon\big)\,\tilde{A}_{i,t}
+\Big)
+\Bigg]
+\end{align*}
+
+
+\begin{align*}
+\rho_{i,t}(\theta) &= \frac{\pi_\theta(y_{i,t} \mid q, y_{i,<t})}{\pi_{\theta_{\mathrm{old}}}(y_{i,t} \mid q, y_{i,<t})} \\[6pt]
+A_i &= \operatorname{clip}\!\big(r_i - \bar{r},\; -1.5,\; 1.5\big),
+\qquad \bar{r} = \frac{1}{G}\sum_{j=1}^{G} r_j \\[6pt]
+\tilde{A}_{i,t} &= A_i - \beta \log \frac{\pi_{\theta_{\mathrm{old}}}(y_{i,t} \mid q, y_{i,<t})}{\pi_{\mathrm{ref}}(y_{i,t} \mid q, y_{i,<t})}
+\end{align*}
+
+We run a quick 20-step ablation here. We test two versions of $r_i$: one which runs GRPO just using the Miai cost as the reward signal, and one which uses a meta-verifier to cap the reward of false claims in the reasoning, following DeepSeekMath-V2:
+
+\begin{align*}
+r_i = \begin{cases}
+r_{\mathrm{oracle}}(q, y_i) & \text{(Arm A: Python skill reward or Miai } \mathrm{cost}_{\mathrm{pt}}\text{)} \\[4pt]
+\min\!\big(r_{\mathrm{oracle}}(q, y_i),\; r_{\mathrm{judge}}(q, y_i)\big) & \text{(Arm B: gated base-Inkling factual verifier)}
+\end{cases}
+\end{align*}
+
+
+And indeed we do find that Arm B produces more traces that do not contain factual errors, reproducing the basic result from DeepSeekMath-V2.
+
+| Arm                     | Factually Clean | Factual Error   |
+|-------------------------+-----------------+-----------------|
+| Arm A (oracle-only)     | 8 / 40 (20.0%)  | 32 / 40 (80.0%) |
+| Arm B (+ meta-verifier) | 12 / 40 (30.0%) | 28 / 40 (70.0%) |
+
+After fixing a few minor details revealed in this 20 step run, we kick off a larger run of 200 steps.
 
 ** Conclusion
 
-That Tinker free tier sure is amazing. The majority of the funds I spent on this little weekend project were on openrouter deepseek tokens for data rewriting / comparisons / judging.
+That Tinker free tier sure is amazing. The majority of the funds I spent on this little weekend project were on openrouter deepseek tokens for data rewriting / comparisons / judging. 
 
-RL also sure is amazing. Our RL approach really improved the model by leaps and bounds compared to what we got from SFT. Our previous version of this used over a billion tokens of top-level human data and could barely answer beginner 2D problems. In comparison, our model here outperforms a much larger model, can hold its own in hanchans against 3 Miai bots, and can coherently produce some justification for its moves. All trained on the Tinker free tier! A crazy world we're living in.
+RL also sure is amazing. Our RL approach really improved the model by leaps and bounds compared to what we got from SFT. Our previous version of this used over a billion tokens of top-level human data and could barely answer beginner 2D problems. [[https://arxiv.org/pdf/2510.27009][Causal Masking on Spatial Data]], for comparison, got a good result distilling stockfish in a 1.3B LLM purely via SFT for 200k steps.
+
+In comparison, our model here outperforms a much larger model, can hold its own in hanchans against 3 Miai bots, and can coherently produce some justification for its moves. GRPO style training typically only performs on the order of hundreds/low-thousands of steps, much lower than via pure SFT. All trained on the Tinker free tier! A crazy world we're living in.
 
 It's definitely much easier to do something like this with the availability of a strong teacher, compared to bootstrapping that capability de novo. I think if there's a takeaway here, it's that training these sorts of specialist models still has a lot of value! With something like this in tow it's easier than ever to make a language model better at the capabilities you care about.  
 
 * Footnotes
+
+[fn:8] This is how Tinker's default =compute_advantages= function works for GRPO style RL, rather than a decision that we made specifically.
 
 [fn:7] I was also inspired to work on this after reading [[https://chimcisaac.co/writing/inkling][Chi McIsaac's Training Inkling to play Inkling post]], although I don't really do so much of the interesting real-stuff in this post, since I lack the RTX Pro 6000. Perhaps a future project, though!
 
