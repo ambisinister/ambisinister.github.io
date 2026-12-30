@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-30 Wed 00:13 -->
+<!-- 2026-12-30 Wed 11:30 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Riichi Mahjong LLM 2</title>
@@ -157,28 +157,28 @@ $(function() {
 <h1>Table of Contents</h1>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org79949ac">Post-Training Inkling 2 Mini to Play Riichi Mahjong</a>
+<li><a href="#org94eec4e">Post-Training Inkling 2 Mini to Play Riichi Mahjong</a>
 <ul>
-<li><a href="#org20a2270">Introduction</a></li>
-<li><a href="#org3c26633">Why Inkling 2 Mini</a></li>
-<li><a href="#org5dabf0c">Cold-Start Reasoning SFT</a></li>
-<li><a href="#org03e7664">Initial Evaluation</a></li>
-<li><a href="#org27b5e4e">No-CoT Soft Distillation</a></li>
-<li><a href="#orga1a5943"><span class="todo TODO">TODO</span> On-Policy Distillation</a></li>
-<li><a href="#orgaf1e6e1"><span class="todo TODO">TODO</span> CoT Reasoning</a></li>
-<li><a href="#org0afd973">Conclusion</a></li>
+<li><a href="#orgd67a99d">Introduction</a></li>
+<li><a href="#org3c24bbd">Why Inkling 2 Mini</a></li>
+<li><a href="#orgf0b11e2">Cold-Start Reasoning SFT</a></li>
+<li><a href="#org62f57b0">Initial Evaluation</a></li>
+<li><a href="#orga9b187b">No-CoT Soft Distillation</a></li>
+<li><a href="#org59072e7">On-Policy Distillation</a></li>
+<li><a href="#org92b6247"><span class="todo TODO">TODO</span> CoT Reasoning</a></li>
+<li><a href="#orgff091fa">Conclusion</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org79949ac" class="outline-1">
-<h1 id="org79949ac">Post-Training Inkling 2 Mini to Play Riichi Mahjong</h1>
-<div class="outline-text-1" id="text-org79949ac">
+<div id="outline-container-org94eec4e" class="outline-1">
+<h1 id="org94eec4e">Post-Training Inkling 2 Mini to Play Riichi Mahjong</h1>
+<div class="outline-text-1" id="text-org94eec4e">
 </div>
-<div id="outline-container-org20a2270" class="outline-2">
-<h2 id="org20a2270">Introduction</h2>
-<div class="outline-text-2" id="text-org20a2270">
+<div id="outline-container-orgd67a99d" class="outline-2">
+<h2 id="orgd67a99d">Introduction</h2>
+<div class="outline-text-2" id="text-orgd67a99d">
 <p>
 About a year ago, I messed around with <a href="https://planetbanatt.net/articles/llm_mahjong.html">performing SFT on llama-3.2-1.3B to teach it Riichi Mahjong</a>. I spent about $100 in beta credits on <a href="https://thinkingmachines.ai/tinker/">tinker</a> to perform SFT upon the model, training it upon 1 billion tokens, about 3.7 million hands' worth.
 </p>
@@ -192,13 +192,13 @@ I got a pretty nice result, approaching what I was envisioning back when I made 
 </p>
 
 
-<div id="orgf9696e0" class="figure">
+<div id="orgf334556" class="figure">
 <p><img src="../images/from_clipboard/20261229_173538_7bDYHr.png" alt="20261229_173538_7bDYHr.png" />
 </p>
 </div>
 
 
-<div id="orgf7eea5e" class="figure">
+<div id="org15877df" class="figure">
 <p><img src="../images/from_clipboard/20261229_172837_RKZK4W.png" alt="20261229_172837_RKZK4W.png" />
 </p>
 </div>
@@ -212,9 +212,9 @@ This is done by incorporating various techniques. In this post we go over some o
 </p>
 </div>
 </div>
-<div id="outline-container-org3c26633" class="outline-2">
-<h2 id="org3c26633">Why Inkling 2 Mini</h2>
-<div class="outline-text-2" id="text-org3c26633">
+<div id="outline-container-org3c24bbd" class="outline-2">
+<h2 id="org3c24bbd">Why Inkling 2 Mini</h2>
+<div class="outline-text-2" id="text-org3c24bbd">
 <p>
 <a href="https://thinkingmachines.ai/news/inkling-2-mini/">Inkling 2 Mini</a> is Thinking Machines' small model which is intended for being run on local setups. It is a 26.4B parameter, 3.4B active mixture of experts model which incorporates looping transformers.
 </p>
@@ -224,9 +224,9 @@ I selected this model for two main reasons: I thought it was a cool-as-hell mode
 </p>
 </div>
 </div>
-<div id="outline-container-org5dabf0c" class="outline-2">
-<h2 id="org5dabf0c">Cold-Start Reasoning SFT</h2>
-<div class="outline-text-2" id="text-org5dabf0c">
+<div id="outline-container-orgf0b11e2" class="outline-2">
+<h2 id="orgf0b11e2">Cold-Start Reasoning SFT</h2>
+<div class="outline-text-2" id="text-orgf0b11e2">
 <p>
 The SFT phase of this project is similar to the <a href="https://planetbanatt.net/articles/llm_mahjong.html">work in the previous post</a>, but with some notable exceptions. We only train on a comparatively small number of positions, again taken from <a href="https://pathofhouou.blogspot.com/2021/04/guide-replay-analysis.html">hanchans in the houou room</a>. We further filter these positions using <a href="https://github.com/nanomena/miai-riichi-viewer">Miai</a> to find positions where Miai and the player agree. We ensure that we include many positions where the widest acceptance discard is not necessarily the correct answer, include many riichi/dama decisions, etc. 
 </p>
@@ -248,15 +248,15 @@ We train on this data for two epochs using Tinker, using the free tier, running 
 </p>
 
 
-<div id="org1d39e6b" class="figure">
+<div id="org486b877" class="figure">
 <p><img src="../images/from_clipboard/20261229_195101_prbmOu.png" alt="20261229_195101_prbmOu.png" />
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-org03e7664" class="outline-2">
-<h2 id="org03e7664">Initial Evaluation</h2>
-<div class="outline-text-2" id="text-org03e7664">
+<div id="outline-container-org62f57b0" class="outline-2">
+<h2 id="org62f57b0">Initial Evaluation</h2>
+<div class="outline-text-2" id="text-org62f57b0">
 <p>
 As mentioned, we create RiichiBench from our SFT process, which tests mahjong knowledge and the ability to make decisions in both 2d and 3d problems. To give a good baseline, we test Inkling 2 Mini off-the-shelf and Deepseek-v4.1-Flash-1214 off-the shelf, as well as the model we get after SFT. 
 </p>
@@ -276,8 +276,6 @@ As mentioned, we create RiichiBench from our SFT process, which tests mahjong kn
 <col  class="org-right" />
 
 <col  class="org-left" />
-
-<col  class="org-left" />
 </colgroup>
 <thead>
 <tr>
@@ -287,7 +285,6 @@ As mentioned, we create RiichiBench from our SFT process, which tests mahjong kn
 <th scope="col" class="org-right">SKILLS</th>
 <th scope="col" class="org-right">DECISIONS</th>
 <th scope="col" class="org-left">RIICHIBENCH</th>
-<th scope="col" class="org-left">Notes</th>
 </tr>
 </thead>
 <tbody>
@@ -298,7 +295,6 @@ As mentioned, we create RiichiBench from our SFT process, which tests mahjong kn
 <td class="org-right">20.0</td>
 <td class="org-right">5.0</td>
 <td class="org-left">12.5 (±4.5)</td>
-<td class="org-left">Loops / truncates</td>
 </tr>
 
 <tr>
@@ -308,7 +304,6 @@ As mentioned, we create RiichiBench from our SFT process, which tests mahjong kn
 <td class="org-right">—</td>
 <td class="org-right">~42.6</td>
 <td class="org-left">—</td>
-<td class="org-left">Mean loss 0.30–0.56 pt</td>
 </tr>
 
 <tr>
@@ -318,7 +313,6 @@ As mentioned, we create RiichiBench from our SFT process, which tests mahjong kn
 <td class="org-right">40.8</td>
 <td class="org-right">40.6</td>
 <td class="org-left">40.7 (±3.2)</td>
-<td class="org-left">Already beat rule on 3/5 tasks</td>
 </tr>
 
 <tr>
@@ -328,7 +322,6 @@ As mentioned, we create RiichiBench from our SFT process, which tests mahjong kn
 <td class="org-right">57.2</td>
 <td class="org-right">56.1</td>
 <td class="org-left">56.7 (±3.3)</td>
-<td class="org-left">Beat rule on 5/5; matched DS RAW on decisions!</td>
 </tr>
 
 <tr>
@@ -338,7 +331,6 @@ As mentioned, we create RiichiBench from our SFT process, which tests mahjong kn
 <td class="org-right">89.8</td>
 <td class="org-right">56.5</td>
 <td class="org-left">73.1 (±2.9)</td>
-<td class="org-left">$1.46 total</td>
 </tr>
 
 <tr>
@@ -348,7 +340,6 @@ As mentioned, we create RiichiBench from our SFT process, which tests mahjong kn
 <td class="org-right">93.2</td>
 <td class="org-right">64.6</td>
 <td class="org-left">78.9 (±2.7)</td>
-<td class="org-left">*100 cutoffs given forced 1k-tok no-reasoning follow-up</td>
 </tr>
 </tbody>
 </table>
@@ -401,8 +392,6 @@ This will do a few useful things: first off, we can test if the model can learn 
 
 <col  class="org-right" />
 
-<col  class="org-right" />
-
 <col  class="org-left" />
 </colgroup>
 <thead>
@@ -414,7 +403,6 @@ This will do a few useful things: first off, we can test if the model can learn 
 <th scope="col" class="org-right">pt/hanchan</th>
 <th scope="col" class="org-right">Mean/mv</th>
 <th scope="col" class="org-right">&lt;=0.05</th>
-<th scope="col" class="org-right">&gt;=0.50</th>
 <th scope="col" class="org-right">&gt;=1.0</th>
 <th scope="col" class="org-right">p95</th>
 <th scope="col" class="org-left">Call rate</th>
@@ -429,7 +417,6 @@ This will do a few useful things: first off, we can test if the model can learn 
 <td class="org-right">6.28</td>
 <td class="org-right">0.0471</td>
 <td class="org-right">84.1%</td>
-<td class="org-right">2.7%</td>
 <td class="org-right">0.7%</td>
 <td class="org-right">0.21</td>
 <td class="org-left">20.1% (Miai 23.7%)</td>
@@ -443,7 +430,6 @@ This will do a few useful things: first off, we can test if the model can learn 
 <td class="org-right">21.83</td>
 <td class="org-right">0.1637</td>
 <td class="org-right">64.9%</td>
-<td class="org-right">10.7%</td>
 <td class="org-right">4.0%</td>
 <td class="org-right">—</td>
 <td class="org-left">0.0%</td>
@@ -457,7 +443,6 @@ This will do a few useful things: first off, we can test if the model can learn 
 <td class="org-right">17.07</td>
 <td class="org-right">0.1018</td>
 <td class="org-right">73.2%</td>
-<td class="org-right">5.9%</td>
 <td class="org-right">2.4%</td>
 <td class="org-right">0.58</td>
 <td class="org-left">14.0% (207 follow-ups)</td>
@@ -466,9 +451,9 @@ This will do a few useful things: first off, we can test if the model can learn 
 </table>
 </div>
 </div>
-<div id="outline-container-org27b5e4e" class="outline-2">
-<h2 id="org27b5e4e">No-CoT Soft Distillation</h2>
-<div class="outline-text-2" id="text-org27b5e4e">
+<div id="outline-container-orga9b187b" class="outline-2">
+<h2 id="orga9b187b">No-CoT Soft Distillation</h2>
+<div class="outline-text-2" id="text-orga9b187b">
 <p>
 We begin a phase of RL where we attempt to distill the moves from Miai. We label a large set of positions with Miai with the selected move, the action logits, and the placement-cost output. We use soft rewards using the placement-cost output, and then train using weighted action-level soft KL distillation. That's basically a fancy term for: directly using cross-entropy against Miai's softened distribution<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup>.
 </p>
@@ -582,6 +567,238 @@ On our unfiltered hanchan evaluation, we get a slightly different result, which 
 <col  class="org-right" />
 
 <col  class="org-right" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Model</th>
+<th scope="col" class="org-left">Legal</th>
+<th scope="col" class="org-right">Agree</th>
+<th scope="col" class="org-right">pt/hanchan</th>
+<th scope="col" class="org-right">Mean/mv</th>
+<th scope="col" class="org-right">&lt;=.05</th>
+<th scope="col" class="org-right">&gt;=1.0</th>
+<th scope="col" class="org-right">p95</th>
+<th scope="col" class="org-right">Call rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Rule (widest/riichi/no)</td>
+<td class="org-left">1334/1334</td>
+<td class="org-right">49.0%</td>
+<td class="org-right">21.83</td>
+<td class="org-right">0.1637</td>
+<td class="org-right">64.9%</td>
+<td class="org-right">4.0%</td>
+<td class="org-right">—</td>
+<td class="org-right">0.0%</td>
+</tr>
+
+<tr>
+<td class="org-left">DeepSeek (8,486 tok)</td>
+<td class="org-left">1297/1334</td>
+<td class="org-right">53.6%</td>
+<td class="org-right">17.07</td>
+<td class="org-right">0.1018</td>
+<td class="org-right">73.2%</td>
+<td class="org-right">2.4%</td>
+<td class="org-right">0.58</td>
+<td class="org-right">14.0%</td>
+</tr>
+
+<tr>
+<td class="org-left">Inkling-mj-SFT ep2 [REASON]</td>
+<td class="org-left">1281/1334</td>
+<td class="org-right">39.6%</td>
+<td class="org-right">38.40</td>
+<td class="org-right">0.2442</td>
+<td class="org-right">55.7%</td>
+<td class="org-right">6.9%</td>
+<td class="org-right">1.22</td>
+<td class="org-right">37.3%</td>
+</tr>
+
+<tr>
+<td class="org-left">Inkling-mj-RL [DIRECT] (12 tok)</td>
+<td class="org-left">1319/1334</td>
+<td class="org-right">62.0%</td>
+<td class="org-right">13.07</td>
+<td class="org-right">0.0838</td>
+<td class="org-right">79.2%</td>
+<td class="org-right">1.8%</td>
+<td class="org-right">0.46</td>
+<td class="org-right">19.4%</td>
+</tr>
+
+<tr>
+<td class="org-left">Houou human (same seats)</td>
+<td class="org-left">1334/1334</td>
+<td class="org-right">68.8%</td>
+<td class="org-right">6.28</td>
+<td class="org-right">0.0471</td>
+<td class="org-right">84.1%</td>
+<td class="org-right">0.7%</td>
+<td class="org-right">0.21</td>
+<td class="org-right">20.1%</td>
+</tr>
+</tbody>
+</table>
+
+
+<p>
+On our set of actual games, we outperform deepseek-v4.1-flash across the board, agreeing with the oracle the most, accruing the lowest regretted points per hanchan and per move, and making the fewest large blunders. Our Inkling plays pretty menzen to me with only about 20% calls, but I guess that's about what humans in the same set. but has clearly begun learning to play the game better. Our SFT model, in comparison, makes catastrophic blunders nearly 7% of the time, calls nearly 40% of the hands, and leaks 0.2442 points per move, nearly 3x what we see after post-training. 
+</p>
+</div>
+</div>
+<div id="outline-container-org59072e7" class="outline-2">
+<h2 id="org59072e7">On-Policy Distillation</h2>
+<div class="outline-text-2" id="text-org59072e7">
+<p>
+We continue with a phase of true on-policy distillation, where our trained Inkling 2 Mini will play hanchans itself against various bots (some vs 3 Miai bots, some vs 3 simple rule-based bots). The discards, calls, etc will be determined by our model, and we will reward the model each step using the oracle as signal. This ensures that we see supervision from the teacher model in situations we would actually find ourself in following our own policy.
+</p>
+
+<p>
+We use the <a href="https://github.com/smly/RiichiEnv">RiichiEnv</a> environment here, a fast rust environment for mahjong. On top of performing OPD, we include some replay of states where the model makes a very large blunder, some replay of our sampled off-policy soft distillation examples to prevent overfitting, and some replay for reasoning CoT to prevent us from regressing on explaining our moves.
+</p>
+
+<p>
+This is a lot of equations but the conceptual is not that bad:
+</p>
+
+\begin{align*}
+\mathcal{L}_k(\theta)
+&= \lambda_{\mathrm{dir}} \Bigg[
+   \underbrace{\mathbb{E}_{s \sim d^{\pi_{k-1}}}\!\Big[ w_{\mathrm{live}}(s, \hat{a}) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{on-policy states visited by our model}} \\[6pt]
+&\qquad\quad + \underbrace{\mathbb{E}_{s \sim \mathcal{B}_{\mathrm{blunder}}}\!\Big[ w_{\mathrm{rep}}(s) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{past blunder replay (anti-relapse)}} \\[6pt]
+&\qquad\quad + \underbrace{\mathbb{E}_{s \sim \mathcal{D}_{\mathrm{off}}}\!\Big[ w_{\mathrm{off}}(s) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{offline exact-cost\_pt anchors}} \Bigg] \\[6pt]
+&\quad + \underbrace{\mathbb{E}_{(x,y) \sim \mathcal{D}_{\mathrm{CoT}}}\!\Big[ -\sum_{t=1}^{|y|} \log \pi_\theta(y_t \mid x, y_{<t}) \Big]}_{\text{[REASON] replay}}
+\end{align*}
+
+<p>
+\[ H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) = -\sum_{a \in \mathcal{K}(s)} q(a \mid s)\,\log \pi_\theta\!\big(\mathrm{boxed}(a) \mid s_{\mathrm{dir}}\big) \;\stackrel{c}{=}\; D_{\mathrm{KL}}\!\big(q_s \,\|\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big)\]
+\[ w_{\mathrm{live}}(s, \hat{a}) = \begin{cases} 3.0 & \text{if } \hat{a} \text{ is illegal (e.g., illegal riichi)} \\ 2.8 & \text{if } \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) \ge 1.00 \\ 2.0 & \text{if } 0.50 \le \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) < 1.00 \\ 1.2 & \text{if } 0.15 \le \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) < 0.50 \\ 0.5 & \text{if } \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) < 0.15 \end{cases} \]
+</p>
+
+
+<p>
+Every state we see, we create a soft target using Miai \(q(a|s) = softmax(-cost_{pt} / \tau)\). Having this available really simplifies things because we can just minimize cross entropy and it's equivalent to minimizing forward KL<sup><a id="fnr.4" class="footref" href="#fn.4" role="doc-backlink">4</a></sup>. <a href="https://arxiv.org/abs/1011.0686">DAgger</a> work this way, but uses policy gradient instead of these soft placement targets. 
+</p>
+
+<p>
+We find this phase to be fruitful at making Inkling match the decisions made by Miai in general: it now matches Miai almost as much as a real houou player on tenhou. 
+</p>
+
+
+<div id="org78cd43e" class="figure">
+<p><img src="../images/from_clipboard/20261230_100404_xBnfgh.png" alt="20261230_100404_xBnfgh.png" />
+</p>
+</div>
+
+<p>
+We also find some nice cross-transfer here, with the reasoning mode improving slowly over time. This is some nice signal that the OPD is actually helping, and that at the very least the reasoning score is being dragged up as we get better at answering directly. 
+</p>
+
+
+<div id="orgb3077cb" class="figure">
+<p><img src="../images/from_clipboard/20261230_100424_oUxu2D.png" alt="20261230_100424_oUxu2D.png" />
+</p>
+</div>
+
+<p>
+We broadly outperform DeepSeek-v4.1-Flash-1214 on the hanchan evals, but we still lag behind on RiichiBench. Digging into it, it's clear that the full-byako 3d decision-making is not generalizing much to 2d problems, and we still struggle a bit on knowing whether or not we can riichi in a given spot. Luckily Miai is able to answer 2d problems as well, so we sample from our houou dataset and just hill climb 2d problem capability directly, making sure we include lots of situations where we test riichi or dama. This is sufficient to get us above the line<sup><a id="fnr.5" class="footref" href="#fn.5" role="doc-backlink">5</a></sup>. 
+</p>
+
+<p>
+On RiichiBench:
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-right" />
+
+<col  class="org-left" />
+
+<col  class="org-right" />
+
+<col  class="org-right" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Run</th>
+<th scope="col" class="org-left">Mode</th>
+<th scope="col" class="org-left">Tok</th>
+<th scope="col" class="org-right">SKILLS</th>
+<th scope="col" class="org-left">DECISIONS</th>
+<th scope="col" class="org-right">DEC regret</th>
+<th scope="col" class="org-right">&gt;=1.0 pt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Inkling-mj-SFT</td>
+<td class="org-left">[REASON]</td>
+<td class="org-left">231</td>
+<td class="org-right">57.2</td>
+<td class="org-left">56.1</td>
+<td class="org-right">0.352</td>
+<td class="org-right">12.8%</td>
+</tr>
+
+<tr>
+<td class="org-left">Inkling-mj-RL</td>
+<td class="org-left">[DIRECT] / [REASON]</td>
+<td class="org-left">12 / 232</td>
+<td class="org-right">58.2</td>
+<td class="org-left">69.2 / 58.2</td>
+<td class="org-right">0.206</td>
+<td class="org-right">6.1%</td>
+</tr>
+
+<tr>
+<td class="org-left">Inkling-mj-OPD</td>
+<td class="org-left">[DIRECT] / [REASON]</td>
+<td class="org-left">12 / 229</td>
+<td class="org-right">63.5</td>
+<td class="org-left">73.0 / 60.9</td>
+<td class="org-right">0.176</td>
+<td class="org-right">5.3%</td>
+</tr>
+
+<tr>
+<td class="org-left">DeepSeek V4.1 Flash</td>
+<td class="org-left">[REASON]</td>
+<td class="org-left">6,770</td>
+<td class="org-right">93.2</td>
+<td class="org-left">64.6</td>
+<td class="org-right">0.178</td>
+<td class="org-right">3.8%</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+And on hanchan-eval:
+</p>
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-right" />
+
+<col  class="org-right" />
 
 <col  class="org-right" />
 
@@ -601,13 +818,8 @@ On our unfiltered hanchan evaluation, we get a slightly different result, which 
 <th scope="col" class="org-right">pt/hanchan</th>
 <th scope="col" class="org-right">Mean/mv</th>
 <th scope="col" class="org-right">&lt;=.05</th>
-<th scope="col" class="org-right">&gt;=.50</th>
 <th scope="col" class="org-right">&gt;=1.0</th>
 <th scope="col" class="org-right">p95</th>
-<th scope="col" class="org-right">discard</th>
-<th scope="col" class="org-right">defense</th>
-<th scope="col" class="org-right">riichi</th>
-<th scope="col" class="org-right">call</th>
 <th scope="col" class="org-right">Call rate</th>
 </tr>
 </thead>
@@ -619,13 +831,8 @@ On our unfiltered hanchan evaluation, we get a slightly different result, which 
 <td class="org-right">21.83</td>
 <td class="org-right">0.1637</td>
 <td class="org-right">64.9%</td>
-<td class="org-right">10.7%</td>
 <td class="org-right">4.0%</td>
 <td class="org-right">—</td>
-<td class="org-right">0.0903</td>
-<td class="org-right">0.4296</td>
-<td class="org-right">0.8364</td>
-<td class="org-right">0.1411</td>
 <td class="org-right">0.0%</td>
 </tr>
 
@@ -636,13 +843,8 @@ On our unfiltered hanchan evaluation, we get a slightly different result, which 
 <td class="org-right">17.07</td>
 <td class="org-right">0.1018</td>
 <td class="org-right">73.2%</td>
-<td class="org-right">5.9%</td>
 <td class="org-right">2.4%</td>
 <td class="org-right">0.58</td>
-<td class="org-right">0.0791</td>
-<td class="org-right">0.1965</td>
-<td class="org-right">0.4831</td>
-<td class="org-right">0.0642</td>
 <td class="org-right">14.0%</td>
 </tr>
 
@@ -653,13 +855,8 @@ On our unfiltered hanchan evaluation, we get a slightly different result, which 
 <td class="org-right">38.40</td>
 <td class="org-right">0.2442</td>
 <td class="org-right">55.7%</td>
-<td class="org-right">16.6%</td>
 <td class="org-right">6.9%</td>
 <td class="org-right">1.22</td>
-<td class="org-right">0.2000</td>
-<td class="org-right">0.4269</td>
-<td class="org-right">0.6812</td>
-<td class="org-right">0.2187</td>
 <td class="org-right">37.3%</td>
 </tr>
 
@@ -670,14 +867,21 @@ On our unfiltered hanchan evaluation, we get a slightly different result, which 
 <td class="org-right">13.07</td>
 <td class="org-right">0.0838</td>
 <td class="org-right">79.2%</td>
-<td class="org-right">4.6%</td>
 <td class="org-right">1.8%</td>
 <td class="org-right">0.46</td>
-<td class="org-right">0.0587</td>
-<td class="org-right">0.1160</td>
-<td class="org-right">0.4296</td>
-<td class="org-right">0.0915</td>
 <td class="org-right">19.4%</td>
+</tr>
+
+<tr>
+<td class="org-left">Inkling-mj-OPD [DIR] (12 tok)</td>
+<td class="org-left">1326/1334</td>
+<td class="org-right">61.5%</td>
+<td class="org-right">12.49</td>
+<td class="org-right">0.0856</td>
+<td class="org-right">78.5%</td>
+<td class="org-right">2.2%</td>
+<td class="org-right">0.49</td>
+<td class="org-right">20.1%</td>
 </tr>
 
 <tr>
@@ -687,43 +891,21 @@ On our unfiltered hanchan evaluation, we get a slightly different result, which 
 <td class="org-right">6.28</td>
 <td class="org-right">0.0471</td>
 <td class="org-right">84.1%</td>
-<td class="org-right">2.7%</td>
 <td class="org-right">0.7%</td>
 <td class="org-right">0.21</td>
-<td class="org-right">0.0339</td>
-<td class="org-right">0.1136</td>
-<td class="org-right">0.1278</td>
-<td class="org-right">0.0392</td>
 <td class="org-right">20.1%</td>
 </tr>
 </tbody>
 </table>
 
-
 <p>
-On our set of actual games, we outperform deepseek-v4.1-flash across the board, agreeing with the oracle the most, accruing the lowest regretted points per hanchan and per move, and making the fewest large blunders. Our Inkling plays pretty menzen to me with only about 20% calls, but I guess that's about what humans in the same set. but has clearly begun learning to play the game better. Our SFT model, in comparison, makes catastrophic blunders nearly 7% of the time, calls nearly 40% of the hands, and leaks 0.2442 points per move, nearly 3x what we see after post-training.  
+At this point I think I'd be reasonably comfortable concluding that we have successfully post-trained inkling to be better at riichi mahjong than DeepSeek-v4.1-Flash-1214, being broadly equal or better across almost all metrics. This was a surprisingly high bar &ndash; DeepSeek was much better than I would have otherwise anticipated at this just off-the-shelf, and it still crushes us on answering skills questions about mahjong. But the little guy can play riichi mahjong now! In 48 live games against 3x Miai opponents, 
 </p>
 </div>
 </div>
-<div id="outline-container-orga1a5943" class="outline-2">
-<h2 id="orga1a5943"><span class="todo TODO">TODO</span> On-Policy Distillation</h2>
-<div class="outline-text-2" id="text-orga1a5943">
-<p>
-We continue with a phase of true on-policy distillation, where our trained Inkling 2 Mini will play hanchans against various bots (some vs 3 Miai bots, some vs 3 simple rule-based bots). The discards, calls, etc will be determined by our model, and we will reward the model each step using the oracle as signal.
-</p>
-
-<p>
-TODO: Results table, oracles, describe the objectives
-</p>
-
-<p>
-This ensures that we see supervision from the teacher model in situations we would actually find ourself in following our own policy. 
-</p>
-</div>
-</div>
-<div id="outline-container-orgaf1e6e1" class="outline-2">
-<h2 id="orgaf1e6e1"><span class="todo TODO">TODO</span> CoT Reasoning</h2>
-<div class="outline-text-2" id="text-orgaf1e6e1">
+<div id="outline-container-org92b6247" class="outline-2">
+<h2 id="org92b6247"><span class="todo TODO">TODO</span> CoT Reasoning</h2>
+<div class="outline-text-2" id="text-org92b6247">
 <p>
 We have been finding that ability to select the right move has mostly not resulted in better chains of thought. It's really good that we can push to better move selection by distilling a strong teacher. But that by itself isn't super interesting, since we could just use the teacher model if all we cared about was selecting a good move.
 </p>
@@ -737,15 +919,15 @@ The advantage of putting this in a language model is the ability to interrogate 
 </p>
 </div>
 </div>
-<div id="outline-container-org0afd973" class="outline-2">
-<h2 id="org0afd973">Conclusion</h2>
-<div class="outline-text-2" id="text-org0afd973">
+<div id="outline-container-orgff091fa" class="outline-2">
+<h2 id="orgff091fa">Conclusion</h2>
+<div class="outline-text-2" id="text-orgff091fa">
 <p>
 That Tinker free tier sure is amazing. The majority of the funds I spent on this little weekend project were on openrouter deepseek tokens for data rewriting / comparisons / judging.
 </p>
 
 <p>
-RL also sure is amazing. Our RL approach really improved the model by leaps and bounds compared to what we got from SFT. Approaching 
+RL also sure is amazing. Our RL approach really improved the model by leaps and bounds compared to what we got from SFT. Our previous version of this used over a billion tokens of top-level human data and could barely answer beginner 2D problems. In comparison, our model here outperforms a much larger model, can hold its own in hanchans against 3 Miai bots, and can coherently produce some justification for its moves. All trained on the Tinker free tier! A crazy world we're living in.
 </p>
 </div>
 </div>
@@ -765,6 +947,29 @@ We did some experiments using PPO / GRPO also in here but it was a bit more fini
 <div class="footdef"><sup><a id="fn.3" class="footnum" href="#fnr.3" role="doc-backlink">3</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
 This looks like a lot but it's roughly 18 moves per hand on average if you do the math. 
 </p></div></div>
+
+<div class="footdef"><sup><a id="fn.4" class="footnum" href="#fnr.4" role="doc-backlink">4</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+Just to show thie: given our fixed teacher distribution \(q_s\) and the policy \(\pi_\theta\):
+</p>
+\begin{align*}
+D_{\mathrm{KL}}\!\big(q_s \,\|\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big)
+&= \sum_{a \in \mathcal{K}(s)} q(a \mid s) \log \frac{q(a \mid s)}{\pi_\theta(a \mid s_{\mathrm{dir}})} \\[4pt]
+&= \underbrace{\sum_{a \in \mathcal{K}(s)} q(a \mid s) \log q(a \mid s)}_{-H(q_s)} - \sum_{a \in \mathcal{K}(s)} q(a \mid s) \log \pi_\theta(a \mid s_{\mathrm{dir}}) \\[4pt]
+&= H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) - H(q_s).
+\end{align*}
+<p class="footpara">
+Since \(q_s\) comes from Miai, its entropy \(H(q_s)\) does not depend on \(\theta\), so \(\nabla_\theta D_{\mathrm{KL}}(q_s \,\|\, \pi_\theta) = \nabla_\theta H(q_s, \pi_\theta)\) and both objectives have the same minimizer.
+</p></div></div>
+
+<div class="footdef"><sup><a id="fn.5" class="footnum" href="#fnr.5" role="doc-backlink">5</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+I did a lot of this work with Gemini Helium in Antigravity since Claude's safety filters largely prevent me from doing basically anything in this post. It was surprisingly good at designing and kicking off the experiments given some high level direction. It was also very, how can I say it, 越来越兴奋. This result in particular it was super hyped about. 
+</p>
+
+
+<div id="org28763e5" class="figure">
+<p><img src="../images/from_clipboard/20261230_104428_axVt2u.png" alt="20261230_104428_axVt2u.png" />
+</p>
+</div></div></div>
 
 
 </div>

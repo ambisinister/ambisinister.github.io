@@ -42,14 +42,14 @@ We train on this data for two epochs using Tinker, using the free tier, running 
 
 As mentioned, we create RiichiBench from our SFT process, which tests mahjong knowledge and the ability to make decisions in both 2d and 3d problems. To give a good baseline, we test Inkling 2 Mini off-the-shelf and Deepseek-v4.1-Flash-1214 off-the shelf, as well as the model we get after SFT. 
 
-| Model                                          | Tok (med) | Cut off | SKILLS | DECISIONS | RIICHIBENCH | Notes                                                   |
-|------------------------------------------------+-----------+---------+--------+-----------+-------------+---------------------------------------------------------|
-| Inkling 2 Mini base (n=120 slice)              | 16,000    | 101/120 |   20.0 |       5.0 | 12.5 (±4.5) | Loops / truncates                                       |
-| Fixed rule (widest, always riichi, never call) | —         | 0       |      — |     ~42.6 | —           | Mean loss 0.30–0.56 pt                                  |
-| Inkling-mj-SFT ep1 ([REASON])                  | 235       | 0/780   |   40.8 |      40.6 | 40.7 (±3.2) | Already beat rule on 3/5 tasks                          |
-| Inkling-mj-SFT ep2 ([REASON])                  | 231       | 0/780   |   57.2 |      56.1 | 56.7 (±3.3) | Beat rule on 5/5; matched DS RAW on decisions!          |
-| DeepSeek V4.1 Flash RAW                        | 6,770     | 101/780 |   89.8 |      56.5 | 73.1 (±2.9) | $1.46 total                                             |
-| DeepSeek V4.1 Flash + follow-up*               | 6,770     | 0/780*  |   93.2 |      64.6 | 78.9 (±2.7) | *100 cutoffs given forced 1k-tok no-reasoning follow-up |
+| Model                                          | Tok (med) | Cut off | SKILLS | DECISIONS | RIICHIBENCH |
+|------------------------------------------------+-----------+---------+--------+-----------+-------------|
+| Inkling 2 Mini base (n=120 slice)              | 16,000    | 101/120 |   20.0 |       5.0 | 12.5 (±4.5) |
+| Fixed rule (widest, always riichi, never call) | —         | 0       |      — |     ~42.6 | —           |
+| Inkling-mj-SFT ep1 ([REASON])                  | 235       | 0/780   |   40.8 |      40.6 | 40.7 (±3.2) |
+| Inkling-mj-SFT ep2 ([REASON])                  | 231       | 0/780   |   57.2 |      56.1 | 56.7 (±3.3) |
+| DeepSeek V4.1 Flash RAW                        | 6,770     | 101/780 |   89.8 |      56.5 | 73.1 (±2.9) |
+| DeepSeek V4.1 Flash + follow-up*               | 6,770     | 0/780*  |   93.2 |      64.6 | 78.9 (±2.7) |
 
 We limit all models to 16k output. v4.1 Flash RAW refers to judging overrunning context as incorrect, Flash + followup refers to handling overrun responses with additional turn cutting the reasoning off and asking for a final decision. 
 
@@ -65,11 +65,11 @@ Where $\ell(s, a^\star)$ is Miai's action logit, $a^\star$ is the argmax of the 
 
 This will do a few useful things: first off, we can test if the model can learn general heuristics (e.g. do we call something like 30% of the time) and we can reward a model for making good moves even if they don't match the teacher. Additionally, we can measure the expected regret for human players in the houou room, which will let us get a top-human-level high water mark.
 
-| Model                                    | Tok (med) | Legal     | Agree | pt/hanchan | Mean/mv | <=0.05 | >=0.50 | >=1.0 |  p95 | Call rate              |
-|------------------------------------------+-----------+-----------+-------+------------+---------+--------+--------+-------+------+------------------------|
-| Houou human (same 10 seats)              | —         | 1334/1334 | 68.8% |       6.28 |  0.0471 |  84.1% |   2.7% |  0.7% | 0.21 | 20.1% (Miai 23.7%)     |
-| Rule (widest, always riichi, never call) | —         | 1334/1334 | 49.0% |      21.83 |  0.1637 |  64.9% |  10.7% |  4.0% |    — | 0.0%                   |
-| DeepSeek V4.1 Flash                      | 8,486     | 1297/1334 | 53.6% |      17.07 |  0.1018 |  73.2% |   5.9% |  2.4% | 0.58 | 14.0% (207 follow-ups) |
+| Model                                    | Tok (med) | Legal     | Agree | pt/hanchan | Mean/mv | <=0.05 | >=1.0 |  p95 | Call rate              |
+|------------------------------------------+-----------+-----------+-------+------------+---------+--------+-------+------+------------------------|
+| Houou human (same 10 seats)              | —         | 1334/1334 | 68.8% |       6.28 |  0.0471 |  84.1% |  0.7% | 0.21 | 20.1% (Miai 23.7%)     |
+| Rule (widest, always riichi, never call) | —         | 1334/1334 | 49.0% |      21.83 |  0.1637 |  64.9% |  4.0% |    — | 0.0%                   |
+| DeepSeek V4.1 Flash                      | 8,486     | 1297/1334 | 53.6% |      17.07 |  0.1018 |  73.2% |  2.4% | 0.58 | 14.0% (207 follow-ups) |
 
 
 ** No-CoT Soft Distillation
@@ -96,24 +96,71 @@ We find that after scaling this approach up that on RiichiBench we largely begin
 
 On our unfiltered hanchan evaluation, we get a slightly different result, which is interesting:
 
-| Model                               | Legal       | Agree   | pt/hanchan | Mean/mv  | <=.05 | >=.50 | >=1.0 | p95  | discard | defense | riichi | call   | Call rate |
-|-------------------------------------+-------------+---------+--------------+----------+---------+---------+---------+--------+-----------+-----------+----------+----------+-----------|
-| Rule (widest/riichi/no)             | 1334/1334 | 49.0% | 21.83      | 0.1637 | 64.9% | 10.7% | 4.0%  | —      | 0.0903  | 0.4296  | 0.8364 | 0.1411 | 0.0%    |
-| DeepSeek (8,486 tok)                | 1297/1334 | 53.6% | 17.07      | 0.1018 | 73.2% | 5.9%  | 2.4%  | 0.58 | 0.0791  | 0.1965  | 0.4831 | 0.0642 | 14.0%   |
-| Inkling-mj-SFT ep2 [REASON]      | 1281/1334 | 39.6% | 38.40      | 0.2442 | 55.7% | 16.6% | 6.9%  | 1.22 | 0.2000  | 0.4269  | 0.6812 | 0.2187 | 37.3%   |
-| Inkling-mj-RL [DIRECT] (12 tok) | 1319/1334 | 62.0% | 13.07      | 0.0838 | 79.2% | 4.6%  | 1.8%  | 0.46 | 0.0587  | 0.1160  | 0.4296 | 0.0915 | 19.4%   |
-| Houou human (same seats)            | 1334/1334 | 68.8% | 6.28       | 0.0471 | 84.1% | 2.7%  | 0.7%  | 0.21 | 0.0339  | 0.1136  | 0.1278 | 0.0392 | 20.1%   |
+| Model                           | Legal     | Agree | pt/hanchan | Mean/mv | <=.05 | >=1.0 |  p95 | Call rate |
+|---------------------------------+-----------+-------+------------+---------+-------+-------+------+-----------|
+| Rule (widest/riichi/no)         | 1334/1334 | 49.0% |      21.83 |  0.1637 | 64.9% |  4.0% |    — |      0.0% |
+| DeepSeek (8,486 tok)            | 1297/1334 | 53.6% |      17.07 |  0.1018 | 73.2% |  2.4% | 0.58 |     14.0% |
+| Inkling-mj-SFT ep2 [REASON]     | 1281/1334 | 39.6% |      38.40 |  0.2442 | 55.7% |  6.9% | 1.22 |     37.3% |
+| Inkling-mj-RL [DIRECT] (12 tok) | 1319/1334 | 62.0% |      13.07 |  0.0838 | 79.2% |  1.8% | 0.46 |     19.4% |
+| Houou human (same seats)        | 1334/1334 | 68.8% |       6.28 |  0.0471 | 84.1% |  0.7% | 0.21 |     20.1% |
 
 
-On our set of actual games, we outperform deepseek-v4.1-flash across the board, agreeing with the oracle the most, accruing the lowest regretted points per hanchan and per move, and making the fewest large blunders. Our Inkling plays pretty menzen to me with only about 20% calls, but I guess that's about what humans in the same set. but has clearly begun learning to play the game better. Our SFT model, in comparison, makes catastrophic blunders nearly 7% of the time, calls nearly 40% of the hands, and leaks 0.2442 points per move, nearly 3x what we see after post-training.  
+On our set of actual games, we outperform deepseek-v4.1-flash across the board, agreeing with the oracle the most, accruing the lowest regretted points per hanchan and per move, and making the fewest large blunders. Our Inkling plays pretty menzen to me with only about 20% calls, but I guess that's about what humans in the same set. but has clearly begun learning to play the game better. Our SFT model, in comparison, makes catastrophic blunders nearly 7% of the time, calls nearly 40% of the hands, and leaks 0.2442 points per move, nearly 3x what we see after post-training. 
 
-** TODO On-Policy Distillation
+** On-Policy Distillation
 
-We continue with a phase of true on-policy distillation, where our trained Inkling 2 Mini will play hanchans against various bots (some vs 3 Miai bots, some vs 3 simple rule-based bots). The discards, calls, etc will be determined by our model, and we will reward the model each step using the oracle as signal.
+We continue with a phase of true on-policy distillation, where our trained Inkling 2 Mini will play hanchans itself against various bots (some vs 3 Miai bots, some vs 3 simple rule-based bots). The discards, calls, etc will be determined by our model, and we will reward the model each step using the oracle as signal. This ensures that we see supervision from the teacher model in situations we would actually find ourself in following our own policy.
 
-TODO: Results table, oracles, describe the objectives
+We use the [[https://github.com/smly/RiichiEnv][RiichiEnv]] environment here, a fast rust environment for mahjong. On top of performing OPD, we include some replay of states where the model makes a very large blunder, some replay of our sampled off-policy soft distillation examples to prevent overfitting, and some replay for reasoning CoT to prevent us from regressing on explaining our moves.
 
-This ensures that we see supervision from the teacher model in situations we would actually find ourself in following our own policy. 
+This is a lot of equations but the conceptual is not that bad:
+
+\begin{align*}
+\mathcal{L}_k(\theta)
+&= \lambda_{\mathrm{dir}} \Bigg[
+   \underbrace{\mathbb{E}_{s \sim d^{\pi_{k-1}}}\!\Big[ w_{\mathrm{live}}(s, \hat{a}) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{on-policy states visited by our model}} \\[6pt]
+&\qquad\quad + \underbrace{\mathbb{E}_{s \sim \mathcal{B}_{\mathrm{blunder}}}\!\Big[ w_{\mathrm{rep}}(s) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{past blunder replay (anti-relapse)}} \\[6pt]
+&\qquad\quad + \underbrace{\mathbb{E}_{s \sim \mathcal{D}_{\mathrm{off}}}\!\Big[ w_{\mathrm{off}}(s) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{offline exact-cost\_pt anchors}} \Bigg] \\[6pt]
+&\quad + \underbrace{\mathbb{E}_{(x,y) \sim \mathcal{D}_{\mathrm{CoT}}}\!\Big[ -\sum_{t=1}^{|y|} \log \pi_\theta(y_t \mid x, y_{<t}) \Big]}_{\text{[REASON] replay}}
+\end{align*}
+
+$$ H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) = -\sum_{a \in \mathcal{K}(s)} q(a \mid s)\,\log \pi_\theta\!\big(\mathrm{boxed}(a) \mid s_{\mathrm{dir}}\big) \;\stackrel{c}{=}\; D_{\mathrm{KL}}\!\big(q_s \,\|\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big)$$
+$$ w_{\mathrm{live}}(s, \hat{a}) = \begin{cases} 3.0 & \text{if } \hat{a} \text{ is illegal (e.g., illegal riichi)} \\ 2.8 & \text{if } \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) \ge 1.00 \\ 2.0 & \text{if } 0.50 \le \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) < 1.00 \\ 1.2 & \text{if } 0.15 \le \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) < 0.50 \\ 0.5 & \text{if } \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) < 0.15 \end{cases} $$
+
+
+Every state we see, we create a soft target using Miai $q(a|s) = softmax(-cost_{pt} / \tau)$. Having this available really simplifies things because we can just minimize cross entropy and it's equivalent to minimizing forward KL[fn:5]. [[https://arxiv.org/abs/1011.0686][DAgger]] work this way, but uses policy gradient instead of these soft placement targets. 
+
+We find this phase to be fruitful at making Inkling match the decisions made by Miai in general: it now matches Miai almost as much as a real houou player on tenhou. 
+
+[[../images/from_clipboard/20261230_100404_xBnfgh.png]]
+
+We also find some nice cross-transfer here, with the reasoning mode improving slowly over time. This is some nice signal that the OPD is actually helping, and that at the very least the reasoning score is being dragged up as we get better at answering directly. 
+
+[[../images/from_clipboard/20261230_100424_oUxu2D.png]]
+
+We broadly outperform DeepSeek-v4.1-Flash-1214 on the hanchan evals, but we still lag behind on RiichiBench. Digging into it, it's clear that the full-byako 3d decision-making is not generalizing much to 2d problems, and we still struggle a bit on knowing whether or not we can riichi in a given spot. Luckily Miai is able to answer 2d problems as well, so we sample from our houou dataset and just hill climb 2d problem capability directly, making sure we include lots of situations where we test riichi or dama. This is sufficient to get us above the line[fn:4]. 
+
+On RiichiBench:
+
+| Run                 | Mode                | Tok      | SKILLS | DECISIONS   | DEC regret | >=1.0 pt |
+|---------------------+---------------------+----------+--------+-------------+------------+----------|
+| Inkling-mj-SFT      | [REASON]            | 231      |   57.2 | 56.1        |      0.352 |    12.8% |
+| Inkling-mj-RL       | [DIRECT] / [REASON] | 12 / 232 |   58.2 | 69.2 / 58.2 |      0.206 |     6.1% |
+| Inkling-mj-OPD      | [DIRECT] / [REASON] | 12 / 229 |   63.5 | 73.0 / 60.9 |      0.176 |     5.3% |
+| DeepSeek V4.1 Flash | [REASON]            | 6,770    |   93.2 | 64.6        |      0.178 |     3.8% |
+
+And on hanchan-eval:
+
+| Model                           | Legal     | Agree | pt/hanchan | Mean/mv | <=.05 | >=1.0 |  p95 | Call rate |
+|---------------------------------+-----------+-------+------------+---------+-------+-------+------+-----------|
+| Rule (widest/riichi/no)         | 1334/1334 | 49.0% |      21.83 |  0.1637 | 64.9% |  4.0% |    — |      0.0% |
+| DeepSeek (8,486 tok)            | 1297/1334 | 53.6% |      17.07 |  0.1018 | 73.2% |  2.4% | 0.58 |     14.0% |
+| Inkling-mj-SFT ep2 [REASON]     | 1281/1334 | 39.6% |      38.40 |  0.2442 | 55.7% |  6.9% | 1.22 |     37.3% |
+| Inkling-mj-RL [DIRECT] (12 tok) | 1319/1334 | 62.0% |      13.07 |  0.0838 | 79.2% |  1.8% | 0.46 |     19.4% |
+| Inkling-mj-OPD [DIR] (12 tok)   | 1326/1334 | 61.5% |      12.49 |  0.0856 | 78.5% |  2.2% | 0.49 |     20.1% |
+| Houou human (same seats)        | 1334/1334 | 68.8% |       6.28 |  0.0471 | 84.1% |  0.7% | 0.21 |     20.1% |
+
+At this point I think I'd be reasonably comfortable concluding that we have successfully post-trained inkling to be better at riichi mahjong than DeepSeek-v4.1-Flash-1214, being broadly equal or better across almost all metrics. This was a surprisingly high bar -- DeepSeek was much better than I would have otherwise anticipated at this just off-the-shelf, and it still crushes us on answering skills questions about mahjong. But the little guy can play riichi mahjong now! In 48 live games against 3x Miai opponents, 
 
 ** TODO CoT Reasoning
 
@@ -127,9 +174,21 @@ The advantage of putting this in a language model is the ability to interrogate 
 
 That Tinker free tier sure is amazing. The majority of the funds I spent on this little weekend project were on openrouter deepseek tokens for data rewriting / comparisons / judging.
 
-RL also sure is amazing. Our RL approach really improved the model by leaps and bounds compared to what we got from SFT. Approaching 
+RL also sure is amazing. Our RL approach really improved the model by leaps and bounds compared to what we got from SFT. Our previous version of this used over a billion tokens of top-level human data and could barely answer beginner 2D problems. In comparison, our model here outperforms a much larger model, can hold its own in hanchans against 3 Miai bots, and can coherently produce some justification for its moves. All trained on the Tinker free tier! A crazy world we're living in.
 
 * Footnotes
+[fn:5] Just to show thie: given our fixed teacher distribution $q_s$ and the policy $\pi_\theta$:
+\begin{align*}
+D_{\mathrm{KL}}\!\big(q_s \,\|\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big)
+&= \sum_{a \in \mathcal{K}(s)} q(a \mid s) \log \frac{q(a \mid s)}{\pi_\theta(a \mid s_{\mathrm{dir}})} \\[4pt]
+&= \underbrace{\sum_{a \in \mathcal{K}(s)} q(a \mid s) \log q(a \mid s)}_{-H(q_s)} - \sum_{a \in \mathcal{K}(s)} q(a \mid s) \log \pi_\theta(a \mid s_{\mathrm{dir}}) \\[4pt]
+&= H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) - H(q_s).
+\end{align*}
+Since $q_s$ comes from Miai, its entropy $H(q_s)$ does not depend on $\theta$, so $\nabla_\theta D_{\mathrm{KL}}(q_s \,\|\, \pi_\theta) = \nabla_\theta H(q_s, \pi_\theta)$ and both objectives have the same minimizer.
+
+[fn:4] I did a lot of this work with Gemini Helium in Antigravity since Claude's safety filters largely prevent me from doing basically anything in this post. It was surprisingly good at designing and kicking off the experiments given some high level direction. It was also very, how can I say it, 越来越兴奋. This result in particular it was super hyped about. 
+
+[[../images/from_clipboard/20261230_104428_axVt2u.png]]
 
 [fn:3] This looks like a lot but it's roughly 18 moves per hand on average if you do the math. 
 
