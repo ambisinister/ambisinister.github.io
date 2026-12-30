@@ -1,0 +1,77 @@
+#+TITLE: Riichi Mahjong LLM 2
+
+* Post-Training Inkling 2 Mini to Play Riichi Mahjong
+
+** Introduction
+
+About a year ago, I messed around with [[https://planetbanatt.net/articles/llm_mahjong.html][performing SFT on llama-3.2-1.3B to teach it Riichi Mahjong]]. I spent about $100 in beta credits on [[https://thinkingmachines.ai/tinker/][tinker]] to perform SFT upon the model, training it upon 1 billion tokens, about 3.7 million hands' worth.
+
+Since then, much about the world has changed. Relative to this effort, two main differences. First, the lion's share of llm training has shifted to post-training rather than pre-training. Second, the release of [[https://github.com/nanomena/miai-riichi-viewer][Miai]], an open-source AI for Riichi Mahjong which plays at a very high level. With renewed motivation, I embarked on doing some more of these weird Mahjong experiments. 
+
+I got a pretty nice result, approaching what I was envisioning back when I made the original post: a small language model ([[https://thinkingmachines.ai/news/inkling-2-mini/][Inkling 2 Mini]]) which can play Riichi Mahjong, solve 2D wwyds, answer questions about the game, and explain why it thinks moves are good or bad. 
+
+[[../images/from_clipboard/20261229_173538_7bDYHr.png]]
+
+[[../images/from_clipboard/20261229_172837_RKZK4W.png]]
+
+It's not perfect yet, but it's getting there.
+
+This is done by incorporating various techniques, mostly for pedagogy. In this post we go over some of them, mostly for pedagogy. We use a much larger model, spend much less overall, and do better benchmarking. 
+
+** Why Inkling 2 Mini
+
+[[https://thinkingmachines.ai/news/inkling-2-mini/][Inkling 2 Mini]] is Thinking Machines' small model which is intended for being run on local setups. It is a 26.4B parameter, 3.4B active mixture of experts model which incorporates looping transformers.
+
+I selected this model for two main reasons: I thought it was a cool-as-hell model (loops!!), and it has a ridiculous [[https://thinkingmachines.ai/tinker/pricing/][free tier in tinker]] for both training amd inference. The catch is that it's limited to 64k context, which is no problem for us here. 
+
+** Cold-Start Reasoning SFT
+
+The SFT phase of this project is similar to the [[https://planetbanatt.net/articles/llm_mahjong.html][work in the previous post]], but with some notable exceptions. We only train on a comparatively small number of positions, again taken from [[https://pathofhouou.blogspot.com/2021/04/guide-replay-analysis.html][hanchans in the houou room]]. We further filter these positions using [[https://github.com/nanomena/miai-riichi-viewer][Miai]] to find positions where Miai and the player agree. We ensure that we include many positions where the widest acceptance discard is not necessarily the correct answer, include many riichi/dama decisions, etc. 
+
+We include many other types of data in this set, as well. We generate a large number of made hands and include questions like "name the yakus in this hand" or "what is the score of this hand as the dealer in the west seat". We refer to this subset of the SFT data as "skills data".
+
+Likewise, we include several hundred examples of 2D problems with provided reasoning which is synthetically generated with DeepSeek-V4.1-Flash-1214. These examples are largely drawn from the filtered Houou data, and DeepSeek is provided additional context via code tools (shanten, acceptance tables, expected values for wins). This, along with the 3D discard examples from the houou room we refer to as "decisions data". These are balanced to make the default action not obvious (i.e. roughly equal fold/call, roughly equal take-widest-acceptance/don't, and so on.
+
+We set aside a number of these as an evaluation set which we refer to as "RiichiBench". Once we exclude these, our training examples number roughly 10 thousand. 
+
+TODO: I need to double check the total number of examples and how long we trained, and how many tokens. 
+
+We train on this data for two epochs using Tinker, using the free tier. 
+
+TODO: charts, etc
+
+** Initial Evaluation
+
+As mentioned, we create RiichiBench from our SFT process, which tests mahjong knowledge and the ability to make decisions in both 2d and 3d problems. To give a good baseline, we test Inkling 2 Mini off-the-shelf and Deepseek-v4.1-Flash-1214 off-the shelf, as well as the model we get after SFT. 
+
+TODO: need eval table for these comparisons.
+
+In addition, we create a second evaluation using Miai to score the relative strength of individual moves. We were relying on these washing out implicitly in the SFT-only version 1 of this project, but we can evaluate this a bit more objectively with a strong teacher model available. For example, consider a hand with two useless guest wind tiles. We usually will discard both of these tiles, and the order is not usually very important. Scoring only by agreement to an oracle will punish discarding the wrong guest wind first about the same as it will punish making a severe blunder.
+
+To combat this, we use Miai's placement-cost output, which is calibrated to equalize these sorts of situations, and use several full hanchans with no filtering. This will do a few useful things: first off, we can test if the model can learn general heuristics (e.g. do we call something like 20% of the time) and we can reward a model for making good moves even if they don't match the teacher. Additionally, we can measure the expected regret for human players in the houou room, which will let us get a top-human-level high water mark.
+
+TODO: eval table for these comparisons.
+
+** No-CoT Soft Distillation
+
+We begin a phase of RL where we attempt to distill the moves from Miai. We label a large set of positions with Miai with the selected move, the action logits, and the placement-cost output. We use soft rewards using the placement-cost output, and then train using group-relative policy optimization. 
+
+TODO: Describe the training objective in more detail, the loss, the number of positions
+
+We include a phase at the end where we reintroduce some reasoning data to ensure we do not degrade too much on CoT style data.
+
+TODO: Results Table, charts
+
+We find that after scaling this approach up that we largely begin outperforming off-the-shelf DeepSeek-V4.1-Flash-1214 at making actual decisions, although we still lag behind in some key metrics. DeepSeek still crushes Inkling at tasks like scoring, calculating acceptance, and so on. But we use an order of magnitude fewer tokens (and parameters).
+
+** On-Policy Distillation
+
+We continue with a phase of true on-policy distillation, where our trained Inkling 2 Mini will play hanchans against various bots (some vs 3 Miai bots, some vs 3 simple rule-based bots). The discards, calls, etc will be determined by our model, and we will reward the model each step using the oracle as signal.
+
+TODO: Results table, oracles, describe the objectives
+
+This ensures that we see supervision from the teacher model in situations we would actually find ourself in following our own policy. 
+
+** CoT Reasoning?
+
+** Conclusion

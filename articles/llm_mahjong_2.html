@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<!-- 2026-12-29 Tue 18:43 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Riichi Mahjong LLM 2</title>
+<!-- BEGIN LINK PREVIEW META -->
+<meta name="description" content="About a year ago, I messed around with performing SFT on llama-3.2-1.3B to teach it Riichi Mahjong. I spent about $100 in beta credits on tinker to perform SFT upon the model…" />
+<meta property="og:title" content="Riichi Mahjong LLM 2" />
+<meta property="og:description" content="About a year ago, I messed around with performing SFT on llama-3.2-1.3B to teach it Riichi Mahjong. I spent about $100 in beta credits on tinker to perform SFT upon the model…" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://planetbanatt.net/articles/llm_mahjong_2.html" />
+<meta property="og:site_name" content="Planet Banatt" />
+<meta property="og:image" content="https://planetbanatt.net/images/from_clipboard/20261229_173538_7bDYHr.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Riichi Mahjong LLM 2" />
+<meta name="twitter:description" content="About a year ago, I messed around with performing SFT on llama-3.2-1.3B to teach it Riichi Mahjong. I spent about $100 in beta credits on tinker to perform SFT upon the model…" />
+<meta name="twitter:image" content="https://planetbanatt.net/images/from_clipboard/20261229_173538_7bDYHr.png" />
+<!-- END LINK PREVIEW META -->
+<meta name="author" content="Eryk Banatt" />
+<meta name="generator" content="Org Mode" />
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-101739190-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-101739190-1');
+</script>
+
+
+<link  href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.5/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.5/js/bootstrap.min.js"></script>
+
+<script>
+var shiftWindow = function() { scrollBy(0, -50) };
+if (location.hash) shiftWindow();
+window.addEventListener("hashchange", shiftWindow);
+</script>
+
+<script type="text/javascript">
+
+$(function() {
+    'use strict';
+
+    $("#text-table-of-contents ul:first").addClass('nav')
+    $('body').attr('data-spy', 'scroll')
+    $('body').attr('data-target', '#text-table-of-contents')
+    $('body').attr('data-offset', '100')
+    $('table').addClass('table table-striped table-bordered table-hover table-condensed')
+
+    // Dark mode functionality
+    window.toggleDarkMode = function() {
+        document.body.classList.toggle('dark-mode');
+        const isDarkMode = document.body.classList.contains('dark-mode');
+        localStorage.setItem('darkMode', isDarkMode);
+        updateToggleButton();
+    }
+
+    function updateToggleButton() {
+        const toggle = document.querySelector('.dark-mode-toggle-nav');
+        if (toggle) {
+            toggle.innerHTML = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+        }
+    }
+
+    // Initialize dark mode from localStorage
+    const savedDarkMode = localStorage.getItem('darkMode');
+    if (savedDarkMode === 'true') {
+        document.body.classList.add('dark-mode');
+    }
+
+    // Update toggle button on page load
+    updateToggleButton();
+});
+</script>
+
+<link rel="stylesheet" type="text/css" href="https://planetbanatt.net/css/default_20240614.css" />
+<link rel="shortcut icon" type="image/jpg" href="https://planetbanatt.net/favicon.ico" />
+</head>
+<body>
+<div id="preamble" class="status">
+
+<!-- heading -->
+<!-- add here -->
+
+<!-- Fixed navbar -->
+    <nav class="navbar navbar-default navbar-fixed-top">
+        <div class="navbar-header">
+          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+        </div>
+
+        <div id="navbar" class="navbar-collapse collapse">
+          <ul class="nav navbar-nav ml-auto" style="margin-left:3%">
+            <li class="nav-item"><a href="http://planetbanatt.net/">Home</a></li>
+            <li><a href="http://planetbanatt.net/about.html">About</a></li>
+            <li><a href="http://planetbanatt.net/projects.html">Projects</a></li>
+            <li><a href="http://planetbanatt.net/melee/index.html">Melee</a></li>
+            <li><a href="http://planetbanatt.net/links.html">Links</a></li>
+            <li><a href="http://planetbanatt.net/blog/">Blog</a></li>
+            <li><a href="http://planetbanatt.net/resume.pdf">Resume</a></li>
+            <li class="dark-mode-nav-item"><a href="#" class="dark-mode-toggle-nav" onclick="toggleDarkMode(); return false;">🌙</a></li>
+          </ul>
+          </ul>
+        </div><!--/.nav-collapse -->
+    </nav>
+</div>
+<div id="content" class="content">
+<h1 class="title">Riichi Mahjong LLM 2</h1>
+<div id="table-of-contents" role="doc-toc">
+<h1>Table of Contents</h1>
+<div id="text-table-of-contents" role="doc-toc">
+<ul>
+<li><a href="#org32284f3">Post-Training Inkling 2 Mini to Play Riichi Mahjong</a>
+<ul>
+<li><a href="#org88ebc02">Introduction</a></li>
+<li><a href="#orgb63a156">Why Inkling 2 Mini</a></li>
+<li><a href="#org4f79692">Cold-Start Reasoning SFT</a></li>
+<li><a href="#org695d194">Initial Evaluation</a></li>
+<li><a href="#org2e661fd">No-CoT Soft Distillation</a></li>
+<li><a href="#org555e9cd">On-Policy Distillation</a></li>
+<li><a href="#orgdab9adf">CoT Reasoning?</a></li>
+<li><a href="#org99c1235">Conclusion</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<div id="outline-container-org32284f3" class="outline-1">
+<h1 id="org32284f3">Post-Training Inkling 2 Mini to Play Riichi Mahjong</h1>
+<div class="outline-text-1" id="text-org32284f3">
+</div>
+<div id="outline-container-org88ebc02" class="outline-2">
+<h2 id="org88ebc02">Introduction</h2>
+<div class="outline-text-2" id="text-org88ebc02">
+<p>
+About a year ago, I messed around with <a href="https://planetbanatt.net/articles/llm_mahjong.html">performing SFT on llama-3.2-1.3B to teach it Riichi Mahjong</a>. I spent about $100 in beta credits on <a href="https://thinkingmachines.ai/tinker/">tinker</a> to perform SFT upon the model, training it upon 1 billion tokens, about 3.7 million hands' worth.
+</p>
+
+<p>
+Since then, much about the world has changed. Relative to this effort, two main differences. First, the lion's share of llm training has shifted to post-training rather than pre-training. Second, the release of <a href="https://github.com/nanomena/miai-riichi-viewer">Miai</a>, an open-source AI for Riichi Mahjong which plays at a very high level. With renewed motivation, I embarked on doing some more of these weird Mahjong experiments. 
+</p>
+
+<p>
+I got a pretty nice result, approaching what I was envisioning back when I made the original post: a small language model (<a href="https://thinkingmachines.ai/news/inkling-2-mini/">Inkling 2 Mini</a>) which can play Riichi Mahjong, solve 2D wwyds, answer questions about the game, and explain why it thinks moves are good or bad. 
+</p>
+
+
+<div id="orga19c7b7" class="figure">
+<p><img src="../images/from_clipboard/20261229_173538_7bDYHr.png" alt="20261229_173538_7bDYHr.png" />
+</p>
+</div>
+
+
+<div id="org04181ac" class="figure">
+<p><img src="../images/from_clipboard/20261229_172837_RKZK4W.png" alt="20261229_172837_RKZK4W.png" />
+</p>
+</div>
+
+<p>
+It's not perfect yet, but it's getting there.
+</p>
+
+<p>
+This is done by incorporating various techniques, mostly for pedagogy. In this post we go over some of them, mostly for pedagogy. We use a much larger model, spend much less overall, and do better benchmarking. 
+</p>
+</div>
+</div>
+<div id="outline-container-orgb63a156" class="outline-2">
+<h2 id="orgb63a156">Why Inkling 2 Mini</h2>
+<div class="outline-text-2" id="text-orgb63a156">
+<p>
+<a href="https://thinkingmachines.ai/news/inkling-2-mini/">Inkling 2 Mini</a> is Thinking Machines' small model which is intended for being run on local setups. It is a 26.4B parameter, 3.4B active mixture of experts model which incorporates looping transformers.
+</p>
+
+<p>
+I selected this model for two main reasons: I thought it was a cool-as-hell model (loops!!), and it has a ridiculous <a href="https://thinkingmachines.ai/tinker/pricing/">free tier in tinker</a> for both training amd inference. The catch is that it's limited to 64k context, which is no problem for us here. 
+</p>
+</div>
+</div>
+<div id="outline-container-org4f79692" class="outline-2">
+<h2 id="org4f79692">Cold-Start Reasoning SFT</h2>
+<div class="outline-text-2" id="text-org4f79692">
+<p>
+The SFT phase of this project is similar to the <a href="https://planetbanatt.net/articles/llm_mahjong.html">work in the previous post</a>, but with some notable exceptions. We only train on a comparatively small number of positions, again taken from <a href="https://pathofhouou.blogspot.com/2021/04/guide-replay-analysis.html">hanchans in the houou room</a>. We further filter these positions using <a href="https://github.com/nanomena/miai-riichi-viewer">Miai</a> to find positions where Miai and the player agree. We ensure that we include many positions where the widest acceptance discard is not necessarily the correct answer, include many riichi/dama decisions, etc. 
+</p>
+
+<p>
+We include many other types of data in this set, as well. We generate a large number of made hands and include questions like "name the yakus in this hand" or "what is the score of this hand as the dealer in the west seat". We refer to this subset of the SFT data as "skills data".
+</p>
+
+<p>
+Likewise, we include several hundred examples of 2D problems with provided reasoning which is synthetically generated with DeepSeek-V4.1-Flash-1214. These examples are largely drawn from the filtered Houou data, and DeepSeek is provided additional context via code tools (shanten, acceptance tables, expected values for wins). This, along with the 3D discard examples from the houou room we refer to as "decisions data". These are balanced to make the default action not obvious (i.e. roughly equal fold/call, roughly equal take-widest-acceptance/don't, and so on.
+</p>
+
+<p>
+We set aside a number of these as an evaluation set which we refer to as "RiichiBench". Once we exclude these, our training examples number roughly 10 thousand. 
+</p>
+
+<p>
+TODO: I need to double check the total number of examples and how long we trained, and how many tokens. 
+</p>
+
+<p>
+We train on this data for two epochs using Tinker, using the free tier. 
+</p>
+
+<p>
+TODO: charts, etc
+</p>
+</div>
+</div>
+<div id="outline-container-org695d194" class="outline-2">
+<h2 id="org695d194">Initial Evaluation</h2>
+<div class="outline-text-2" id="text-org695d194">
+<p>
+As mentioned, we create RiichiBench from our SFT process, which tests mahjong knowledge and the ability to make decisions in both 2d and 3d problems. To give a good baseline, we test Inkling 2 Mini off-the-shelf and Deepseek-v4.1-Flash-1214 off-the shelf, as well as the model we get after SFT. 
+</p>
+
+<p>
+TODO: need eval table for these comparisons.
+</p>
+
+<p>
+In addition, we create a second evaluation using Miai to score the relative strength of individual moves. We were relying on these washing out implicitly in the SFT-only version 1 of this project, but we can evaluate this a bit more objectively with a strong teacher model available. For example, consider a hand with two useless guest wind tiles. We usually will discard both of these tiles, and the order is not usually very important. Scoring only by agreement to an oracle will punish discarding the wrong guest wind first about the same as it will punish making a severe blunder.
+</p>
+
+<p>
+To combat this, we use Miai's placement-cost output, which is calibrated to equalize these sorts of situations, and use several full hanchans with no filtering. This will do a few useful things: first off, we can test if the model can learn general heuristics (e.g. do we call something like 20% of the time) and we can reward a model for making good moves even if they don't match the teacher. Additionally, we can measure the expected regret for human players in the houou room, which will let us get a top-human-level high water mark.
+</p>
+
+<p>
+TODO: eval table for these comparisons.
+</p>
+</div>
+</div>
+<div id="outline-container-org2e661fd" class="outline-2">
+<h2 id="org2e661fd">No-CoT Soft Distillation</h2>
+<div class="outline-text-2" id="text-org2e661fd">
+<p>
+We begin a phase of RL where we attempt to distill the moves from Miai. We label a large set of positions with Miai with the selected move, the action logits, and the placement-cost output. We use soft rewards using the placement-cost output, and then train using group-relative policy optimization. 
+</p>
+
+<p>
+TODO: Describe the training objective in more detail, the loss, the number of positions
+</p>
+
+<p>
+We include a phase at the end where we reintroduce some reasoning data to ensure we do not degrade too much on CoT style data.
+</p>
+
+<p>
+TODO: Results Table, charts
+</p>
+
+<p>
+We find that after scaling this approach up that we largely begin outperforming off-the-shelf DeepSeek-V4.1-Flash-1214 at making actual decisions, although we still lag behind in some key metrics. DeepSeek still crushes Inkling at tasks like scoring, calculating acceptance, and so on. But we use an order of magnitude fewer tokens (and parameters).
+</p>
+</div>
+</div>
+<div id="outline-container-org555e9cd" class="outline-2">
+<h2 id="org555e9cd">On-Policy Distillation</h2>
+<div class="outline-text-2" id="text-org555e9cd">
+<p>
+We continue with a phase of true on-policy distillation, where our trained Inkling 2 Mini will play hanchans against various bots (some vs 3 Miai bots, some vs 3 simple rule-based bots). The discards, calls, etc will be determined by our model, and we will reward the model each step using the oracle as signal.
+</p>
+
+<p>
+TODO: Results table, oracles, describe the objectives
+</p>
+
+<p>
+This ensures that we see supervision from the teacher model in situations we would actually find ourself in following our own policy. 
+</p>
+</div>
+</div>
+<div id="outline-container-orgdab9adf" class="outline-2">
+<h2 id="orgdab9adf">CoT Reasoning?</h2>
+</div>
+
+<div id="outline-container-org99c1235" class="outline-2">
+<h2 id="org99c1235">Conclusion</h2>
+</div>
+</div>
+</div>
+<div id="postamble" class="status">
+<a href="#top">Back to Top</a>
+</div>
+</body>
+</html>
