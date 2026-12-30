@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-30 Wed 11:54 -->
+<!-- 2026-12-30 Wed 12:04 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Riichi Mahjong LLM 2</title>
@@ -157,28 +157,28 @@ $(function() {
 <h1>Table of Contents</h1>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#orgefe6908">Post-Training Inkling 2 Mini to Play Riichi Mahjong</a>
+<li><a href="#org14ecad1">Post-Training Inkling 2 Mini to Play Riichi Mahjong</a>
 <ul>
-<li><a href="#orgb632d3c">Introduction</a></li>
-<li><a href="#org99afb66">Why Inkling 2 Mini</a></li>
-<li><a href="#orga9f16e9">Cold-Start Reasoning SFT</a></li>
-<li><a href="#orge58de06">Initial Evaluation</a></li>
-<li><a href="#org6e367d8">No-CoT Soft Distillation</a></li>
-<li><a href="#orgbd8240c">On-Policy Distillation</a></li>
-<li><a href="#org872bd50"><span class="todo TODO">TODO</span> CoT Reasoning</a></li>
-<li><a href="#orgfedf8ff">Conclusion</a></li>
+<li><a href="#org8871a86">Introduction</a></li>
+<li><a href="#org7c0f707">Why Inkling 2 Mini</a></li>
+<li><a href="#org6fd1459">Cold-Start Reasoning SFT</a></li>
+<li><a href="#org5b863dc">Initial Evaluation</a></li>
+<li><a href="#orgd620f67">No-CoT Soft Distillation</a></li>
+<li><a href="#org9f86e22">On-Policy Distillation</a></li>
+<li><a href="#org2467683"><span class="todo TODO">TODO</span> CoT Reasoning</a></li>
+<li><a href="#org61b0d66">Conclusion</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
-<div id="outline-container-orgefe6908" class="outline-1">
-<h1 id="orgefe6908">Post-Training Inkling 2 Mini to Play Riichi Mahjong</h1>
-<div class="outline-text-1" id="text-orgefe6908">
+<div id="outline-container-org14ecad1" class="outline-1">
+<h1 id="org14ecad1">Post-Training Inkling 2 Mini to Play Riichi Mahjong</h1>
+<div class="outline-text-1" id="text-org14ecad1">
 </div>
-<div id="outline-container-orgb632d3c" class="outline-2">
-<h2 id="orgb632d3c">Introduction</h2>
-<div class="outline-text-2" id="text-orgb632d3c">
+<div id="outline-container-org8871a86" class="outline-2">
+<h2 id="org8871a86">Introduction</h2>
+<div class="outline-text-2" id="text-org8871a86">
 <p>
 About a year ago, I messed around with <a href="https://planetbanatt.net/articles/llm_mahjong.html">performing SFT on llama-3.2-1.3B to teach it Riichi Mahjong</a>. I spent about $100 in beta credits on <a href="https://thinkingmachines.ai/tinker/">tinker</a> to perform SFT upon the model, training it upon 1 billion tokens, about 3.7 million hands' worth.
 </p>
@@ -192,13 +192,13 @@ I got a pretty nice result, approaching what I was envisioning back when I made 
 </p>
 
 
-<div id="org81a3a9b" class="figure">
+<div id="org64f372a" class="figure">
 <p><img src="../images/from_clipboard/20261229_173538_7bDYHr.png" alt="20261229_173538_7bDYHr.png" />
 </p>
 </div>
 
 
-<div id="orgfe52087" class="figure">
+<div id="org4727614" class="figure">
 <p><img src="../images/from_clipboard/20261229_172837_RKZK4W.png" alt="20261229_172837_RKZK4W.png" />
 </p>
 </div>
@@ -212,9 +212,9 @@ This is done by incorporating various techniques. In this post we go over some o
 </p>
 </div>
 </div>
-<div id="outline-container-org99afb66" class="outline-2">
-<h2 id="org99afb66">Why Inkling 2 Mini</h2>
-<div class="outline-text-2" id="text-org99afb66">
+<div id="outline-container-org7c0f707" class="outline-2">
+<h2 id="org7c0f707">Why Inkling 2 Mini</h2>
+<div class="outline-text-2" id="text-org7c0f707">
 <p>
 <a href="https://thinkingmachines.ai/news/inkling-2-mini/">Inkling 2 Mini</a> is Thinking Machines' small model which is intended for being run on local setups. It is a 26.4B parameter, 3.4B active mixture of experts model which incorporates looping transformers.
 </p>
@@ -224,9 +224,9 @@ I selected this model for two main reasons: I thought it was a cool-as-hell mode
 </p>
 </div>
 </div>
-<div id="outline-container-orga9f16e9" class="outline-2">
-<h2 id="orga9f16e9">Cold-Start Reasoning SFT</h2>
-<div class="outline-text-2" id="text-orga9f16e9">
+<div id="outline-container-org6fd1459" class="outline-2">
+<h2 id="org6fd1459">Cold-Start Reasoning SFT</h2>
+<div class="outline-text-2" id="text-org6fd1459">
 <p>
 The SFT phase of this project is similar to the <a href="https://planetbanatt.net/articles/llm_mahjong.html">work in the previous post</a>, but with some notable exceptions. We only train on a comparatively small number of positions, again taken from <a href="https://pathofhouou.blogspot.com/2021/04/guide-replay-analysis.html">hanchans in the houou room</a>. We further filter these positions using <a href="https://github.com/nanomena/miai-riichi-viewer">Miai</a> to find positions where Miai and the player agree. We ensure that we include many positions where the widest acceptance discard is not necessarily the correct answer, include many riichi/dama decisions, etc. 
 </p>
@@ -248,15 +248,15 @@ We train on this data for two epochs using Tinker, using the free tier, running 
 </p>
 
 
-<div id="org68dd51c" class="figure">
+<div id="org3d1e0fb" class="figure">
 <p><img src="../images/from_clipboard/20261229_195101_prbmOu.png" alt="20261229_195101_prbmOu.png" />
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-orge58de06" class="outline-2">
-<h2 id="orge58de06">Initial Evaluation</h2>
-<div class="outline-text-2" id="text-orge58de06">
+<div id="outline-container-org5b863dc" class="outline-2">
+<h2 id="org5b863dc">Initial Evaluation</h2>
+<div class="outline-text-2" id="text-org5b863dc">
 <p>
 As mentioned, we create RiichiBench from our SFT process, which tests mahjong knowledge and the ability to make decisions in both 2d and 3d problems. To give a good baseline, we test Inkling 2 Mini off-the-shelf and Deepseek-v4.1-Flash-1214 off-the shelf, as well as the model we get after SFT. 
 </p>
@@ -451,9 +451,9 @@ This will do a few useful things: first off, we can test if the model can learn 
 </table>
 </div>
 </div>
-<div id="outline-container-org6e367d8" class="outline-2">
-<h2 id="org6e367d8">No-CoT Soft Distillation</h2>
-<div class="outline-text-2" id="text-org6e367d8">
+<div id="outline-container-orgd620f67" class="outline-2">
+<h2 id="orgd620f67">No-CoT Soft Distillation</h2>
+<div class="outline-text-2" id="text-orgd620f67">
 <p>
 We begin a phase of RL where we attempt to distill the moves from Miai. We label a large set of positions with Miai with the selected move, the action logits, and the placement-cost output. We use soft rewards using the placement-cost output, and then train using weighted action-level soft KL distillation. That's basically a fancy term for: directly using cross-entropy against Miai's softened distribution<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup>.
 </p>
@@ -650,9 +650,9 @@ On our set of actual games, we outperform deepseek-v4.1-flash across the board, 
 </p>
 </div>
 </div>
-<div id="outline-container-orgbd8240c" class="outline-2">
-<h2 id="orgbd8240c">On-Policy Distillation</h2>
-<div class="outline-text-2" id="text-orgbd8240c">
+<div id="outline-container-org9f86e22" class="outline-2">
+<h2 id="org9f86e22">On-Policy Distillation</h2>
+<div class="outline-text-2" id="text-org9f86e22">
 <p>
 We continue with a phase of true on-policy distillation, where our trained Inkling 2 Mini will play hanchans itself against various bots (some vs 3 Miai bots, some vs 3 simple rule-based bots). The discards, calls, etc will be determined by our model, and we will reward the model each step using the oracle as signal. This ensures that we see supervision from the teacher model in situations we would actually find ourself in following our own policy.
 </p>
@@ -671,7 +671,7 @@ This is a lot of equations but the conceptual is not that bad:
    \underbrace{\mathbb{E}_{s \sim d^{\pi_{k-1}}}\!\Big[ w_{\mathrm{live}}(s, \hat{a}) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{on-policy states visited by our model}} \\[6pt]
 &\qquad\quad + \underbrace{\mathbb{E}_{s \sim \mathcal{B}_{\mathrm{blunder}}}\!\Big[ w_{\mathrm{rep}}(s) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{past blunder replay (anti-relapse)}} \\[6pt]
 &\qquad\quad + \underbrace{\mathbb{E}_{s \sim \mathcal{D}_{\mathrm{off}}}\!\Big[ w_{\mathrm{off}}(s) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{offline exact-cost\_pt anchors}} \Bigg] \\[6pt]
-&\quad + \underbrace{\mathbb{E}_{(x,y) \sim \mathcal{D}_{\mathrm{CoT}}}\!\Big[ -\sum_{t=1}^{|y|} \log \pi_\theta(y_t \mid x, y_{<t}) \Big]}_{\text{[REASON] replay}}
+&\quad + \underbrace{\mathbb{E}_{(x,y) \sim \mathcal{D}_{\mathrm{CoT}}}\!\Big[ -\sum_{t=1}^{|y|} \log \pi_\theta(y_t \mid x, y_{< t}) \Big]}_{\text{[REASON] replay}}
 \end{align*}
 
 <p>
@@ -689,7 +689,7 @@ We find this phase to be fruitful at making Inkling match the decisions made by 
 </p>
 
 
-<div id="org48f51fa" class="figure">
+<div id="org30f83b7" class="figure">
 <p><img src="../images/from_clipboard/20261230_100404_xBnfgh.png" alt="20261230_100404_xBnfgh.png" />
 </p>
 </div>
@@ -699,7 +699,7 @@ We also find some nice cross-transfer here, with the reasoning mode improving sl
 </p>
 
 
-<div id="orgbb04264" class="figure">
+<div id="orgadbc7e6" class="figure">
 <p><img src="../images/from_clipboard/20261230_100424_oUxu2D.png" alt="20261230_100424_oUxu2D.png" />
 </p>
 </div>
@@ -903,9 +903,9 @@ At this point I think I'd be reasonably comfortable concluding that we have succ
 </p>
 </div>
 </div>
-<div id="outline-container-org872bd50" class="outline-2">
-<h2 id="org872bd50"><span class="todo TODO">TODO</span> CoT Reasoning</h2>
-<div class="outline-text-2" id="text-org872bd50">
+<div id="outline-container-org2467683" class="outline-2">
+<h2 id="org2467683"><span class="todo TODO">TODO</span> CoT Reasoning</h2>
+<div class="outline-text-2" id="text-org2467683">
 <p>
 We have been finding that ability to select the right move has mostly not resulted in better chains of thought, ever since the SFT phase. It's really good that we can push to better move selection by distilling a strong teacher. But that by itself isn't super interesting, since we could just use the teacher model if all we cared about was selecting a good move.
 </p>
@@ -919,9 +919,9 @@ The advantage of putting this in a language model is the ability to interrogate 
 </p>
 </div>
 </div>
-<div id="outline-container-orgfedf8ff" class="outline-2">
-<h2 id="orgfedf8ff">Conclusion</h2>
-<div class="outline-text-2" id="text-orgfedf8ff">
+<div id="outline-container-org61b0d66" class="outline-2">
+<h2 id="org61b0d66">Conclusion</h2>
+<div class="outline-text-2" id="text-org61b0d66">
 <p>
 That Tinker free tier sure is amazing. The majority of the funds I spent on this little weekend project were on openrouter deepseek tokens for data rewriting / comparisons / judging.
 </p>
@@ -970,7 +970,7 @@ I did a lot of this work with Gemini Helium in Antigravity since Claude's safety
 </p>
 
 
-<div id="orgf9ff7e1" class="figure">
+<div id="orgfcab51f" class="figure">
 <p><img src="../images/from_clipboard/20261230_104428_axVt2u.png" alt="20261230_104428_axVt2u.png" />
 </p>
 </div></div></div>

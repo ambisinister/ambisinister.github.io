@@ -121,7 +121,7 @@ This is a lot of equations but the conceptual is not that bad:
    \underbrace{\mathbb{E}_{s \sim d^{\pi_{k-1}}}\!\Big[ w_{\mathrm{live}}(s, \hat{a}) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{on-policy states visited by our model}} \\[6pt]
 &\qquad\quad + \underbrace{\mathbb{E}_{s \sim \mathcal{B}_{\mathrm{blunder}}}\!\Big[ w_{\mathrm{rep}}(s) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{past blunder replay (anti-relapse)}} \\[6pt]
 &\qquad\quad + \underbrace{\mathbb{E}_{s \sim \mathcal{D}_{\mathrm{off}}}\!\Big[ w_{\mathrm{off}}(s) \, H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) \Big]}_{\text{offline exact-cost\_pt anchors}} \Bigg] \\[6pt]
-&\quad + \underbrace{\mathbb{E}_{(x,y) \sim \mathcal{D}_{\mathrm{CoT}}}\!\Big[ -\sum_{t=1}^{|y|} \log \pi_\theta(y_t \mid x, y_{<t}) \Big]}_{\text{[REASON] replay}}
+&\quad + \underbrace{\mathbb{E}_{(x,y) \sim \mathcal{D}_{\mathrm{CoT}}}\!\Big[ -\sum_{t=1}^{|y|} \log \pi_\theta(y_t \mid x, y_{< t}) \Big]}_{\text{[REASON] replay}}
 \end{align*}
 
 $$ H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) = -\sum_{a \in \mathcal{K}(s)} q(a \mid s)\,\log \pi_\theta\!\big(\mathrm{boxed}(a) \mid s_{\mathrm{dir}}\big) \;\stackrel{c}{=}\; D_{\mathrm{KL}}\!\big(q_s \,\|\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big)$$
