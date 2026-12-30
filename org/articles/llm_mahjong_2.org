@@ -42,14 +42,14 @@ We train on this data for two epochs using Tinker, using the free tier, running 
 
 As mentioned, we create RiichiBench from our SFT process, which tests mahjong knowledge and the ability to make decisions in both 2d and 3d problems. To give a good baseline, we test Inkling 2 Mini off-the-shelf and Deepseek-v4.1-Flash-1214 off-the shelf, as well as the model we get after SFT. 
 
-| Model                                          | Tok (med) | Cut off   | `SKILLS` | `DECISIONS` | `RIICHIBENCH` | Notes                                                   |
-| ---                                            | ---:      | ---:      | ---:     | ---:        | ---:          | ---                                                     |
-| Inkling 2 Mini `base` (n=120 slice)            | `16,000`  | `101/120` | `20.0`   | `5.0`       | `12.5 (±4.5)` | Loops / truncates                                       |
-| Fixed rule (widest, always riichi, never call) | —         | `0`       | —        | `~42.6`     | —             | Mean loss `0.30–0.56 pt`                                |
-| `Inkling-mj-SFT` ep1 (`[REASON]`)              | `235`     | `0/780`   | `40.8`   | `40.6`      | `40.7 (±3.2)` | Already beat rule on 3/5 tasks                          |
-| `Inkling-mj-SFT` ep2 (`[REASON]`)        | `231`     | `0/780`   | `57.2`   | `56.1`      | `56.7 (±3.3)` | Beat rule on 5/5; matched DS RAW on decisions!          |
-| DeepSeek V4.1 Flash RAW                        | `6,770`   | `101/780` | `89.8`   | `56.5`      | `73.1 (±2.9)` | `$1.46` total                                           |
-| DeepSeek V4.1 Flash + follow-up*               | `6,770`   | `0/780`*  | `93.2`   | `64.6`      | `78.9 (±2.7)` | *100 cutoffs given forced 1k-tok no-reasoning follow-up |
+| Model                                          | Tok (med) | Cut off | SKILLS | DECISIONS | RIICHIBENCH | Notes                                                   |
+|------------------------------------------------+-----------+---------+--------+-----------+-------------+---------------------------------------------------------|
+| Inkling 2 Mini base (n=120 slice)              | 16,000    | 101/120 |   20.0 |       5.0 | 12.5 (±4.5) | Loops / truncates                                       |
+| Fixed rule (widest, always riichi, never call) | —         | 0       |      — |     ~42.6 | —           | Mean loss 0.30–0.56 pt                                  |
+| Inkling-mj-SFT ep1 ([REASON])                  | 235       | 0/780   |   40.8 |      40.6 | 40.7 (±3.2) | Already beat rule on 3/5 tasks                          |
+| Inkling-mj-SFT ep2 ([REASON])                  | 231       | 0/780   |   57.2 |      56.1 | 56.7 (±3.3) | Beat rule on 5/5; matched DS RAW on decisions!          |
+| DeepSeek V4.1 Flash RAW                        | 6,770     | 101/780 |   89.8 |      56.5 | 73.1 (±2.9) | $1.46 total                                             |
+| DeepSeek V4.1 Flash + follow-up*               | 6,770     | 0/780*  |   93.2 |      64.6 | 78.9 (±2.7) | *100 cutoffs given forced 1k-tok no-reasoning follow-up |
 
 We limit all models to 16k output. v4.1 Flash RAW refers to judging overrunning context as incorrect, Flash + followup refers to handling overrun responses with additional turn cutting the reasoning off and asking for a final decision. 
 
@@ -65,11 +65,11 @@ Where $\ell(s, a^\star)$ is Miai's action logit, $a^\star$ is the argmax of the 
 
 This will do a few useful things: first off, we can test if the model can learn general heuristics (e.g. do we call something like 30% of the time) and we can reward a model for making good moves even if they don't match the teacher. Additionally, we can measure the expected regret for human players in the houou room, which will let us get a top-human-level high water mark.
 
-| Model                                    | Tok (med) | Legal       | Agree   | `pt/hanchan` | Mean/mv  | `<=0.05` | `>=0.50` | `>=1.0` | `p95`  | Call rate                |
-| ---                                      | ---:      | ---:        | ---:    | ---:         | ---:     | ---:     | ---:     | ---:    | ---:   | ---:                     |
-| Houou human (same 10 seats)              | —         | `1334/1334` | `68.8%` | `6.28`       | `0.0471` | `84.1%`  | `2.7%`   | `0.7%`  | `0.21` | `20.1%` (Miai `23.7%`)   |
-| Rule (widest, always riichi, never call) | —         | `1334/1334` | `49.0%` | `21.83`      | `0.1637` | `64.9%`  | `10.7%`  | `4.0%`  | —      | `0.0%`                   |
-| DeepSeek V4.1 Flash                      | `8,486`   | `1297/1334` | `53.6%` | `17.07`      | `0.1018` | `73.2%`  | `5.9%`   | `2.4%`  | `0.58` | `14.0%` (207 follow-ups) |
+| Model                                    | Tok (med) | Legal     | Agree | pt/hanchan | Mean/mv | <=0.05 | >=0.50 | >=1.0 |  p95 | Call rate              |
+|------------------------------------------+-----------+-----------+-------+------------+---------+--------+--------+-------+------+------------------------|
+| Houou human (same 10 seats)              | —         | 1334/1334 | 68.8% |       6.28 |  0.0471 |  84.1% |   2.7% |  0.7% | 0.21 | 20.1% (Miai 23.7%)     |
+| Rule (widest, always riichi, never call) | —         | 1334/1334 | 49.0% |      21.83 |  0.1637 |  64.9% |  10.7% |  4.0% |    — | 0.0%                   |
+| DeepSeek V4.1 Flash                      | 8,486     | 1297/1334 | 53.6% |      17.07 |  0.1018 |  73.2% |   5.9% |  2.4% | 0.58 | 14.0% (207 follow-ups) |
 
 
 ** No-CoT Soft Distillation
@@ -86,23 +86,23 @@ Like [[https://planetbanatt.net/articles/agentic.html][often seen]] in these "hy
 
 We ran this distillation on 400 games across 239,798 positions[fn:3]. 
 
-| Run                 | Mode                    | Tok          | `SKILLS` | `DECISIONS`     | `DEC` regret (full) | `>=1.0 pt` |
-| ---                 | ---                     | ---:         | ---:     | ---:            | ---:                | ---:       |
-| `Inkling-mj-SFT`    | `[REASON]`              | `231`        | `57.2`   | `56.1`          | `0.352`             | `12.8%`    |
-| `Inkling-mj-RL`     | `[DIRECT]` / `[REASON]` | `12` / `232` | `58.2`   | `69.2` / `58.2` | `0.206`             | `6.1%`     |
-| DeepSeek V4.1 Flash | `[REASON]`              | `6,770`      | `93.2`   | `64.6`          | `0.178`             | `3.8%`     |
+| Run                 | Mode                | Tok      | SKILLS |   DECISIONS | DEC regret (full) | >=1.0 pt |
+|---------------------+---------------------+----------+--------+-------------+-------------------+----------|
+| Inkling-mj-SFT      | [REASON]            | 231      |   57.2 |        56.1 |             0.352 |    12.8% |
+| Inkling-mj-RL       | [DIRECT] / [REASON] | 12 / 232 |   58.2 | 69.2 / 58.2 |             0.206 |     6.1% |
+| DeepSeek V4.1 Flash | [REASON]            | 6,770    |   93.2 |        64.6 |             0.178 |     3.8% |
 
 We find that after scaling this approach up that on RiichiBench we largely begin outperforming off-the-shelf DeepSeek-V4.1-Flash-1214 at making decisions, although we still lag behind in some key metrics (e.g. skills and blunders). DeepSeek still crushes Inkling at tasks like scoring, calculating acceptance, and so on. But we use three orders of magnitude fewer tokens (and far fewer parameters), and makes fewer huge blunders.
 
 On our unfiltered hanchan evaluation, we get a slightly different result, which is interesting:
 
-| Model                            | Legal       | Agree   | `pt/hanchan` | Mean/mv  | `<=.05` | `>=.50` | `>=1.0` | `p95`  | `discard` | `defense` | `riichi` | `call`   | Call rate |
-| ---                              | ---:        | ---:    | ---:         | ---:     | ---:    | ---:    | ---:    | ---:   | ---:      | ---:      | ---:     | ---:     | ---:      |
-| Rule (widest/riichi/no)          | `1334/1334` | `49.0%` | `21.83`      | `0.1637` | `64.9%` | `10.7%` | `4.0%`  | —      | `0.0903`  | `0.4296`  | `0.8364` | `0.1411` | `0.0%`    |
-| DeepSeek (8,486 tok)             | `1297/1334` | `53.6%` | `17.07`      | `0.1018` | `73.2%` | `5.9%`  | `2.4%`  | `0.58` | `0.0791`  | `0.1965`  | `0.4831` | `0.0642` | `14.0%`   |
-| `Inkling-mj-SFT` ep2 `[REASON]`  | `1281/1334` | `39.6%` | `38.40`      | `0.2442` | `55.7%` | `16.6%` | `6.9%`  | `1.22` | `0.2000`  | `0.4269`  | `0.6812` | `0.2187` | `37.3%`   |
-| `Inkling-mj-RL` `[DIRECT]` (12 tok) | `1319/1334` | `62.0%` | `13.07`      | `0.0838` | `79.2%` | `4.6%`  | `1.8%`  | `0.46` | `0.0587`  | `0.1160`  | `0.4296` | `0.0915` | `19.4%`   |
-| Houou human (same seats)         | `1334/1334` | `68.8%` | `6.28`       | `0.0471` | `84.1%` | `2.7%`  | `0.7%`  | `0.21` | `0.0339`  | `0.1136`  | `0.1278` | `0.0392` | `20.1%`   |
+| Model                               | Legal       | Agree   | pt/hanchan | Mean/mv  | <=.05 | >=.50 | >=1.0 | p95  | discard | defense | riichi | call   | Call rate |
+|-------------------------------------+-------------+---------+--------------+----------+---------+---------+---------+--------+-----------+-----------+----------+----------+-----------|
+| Rule (widest/riichi/no)             | 1334/1334 | 49.0% | 21.83      | 0.1637 | 64.9% | 10.7% | 4.0%  | —      | 0.0903  | 0.4296  | 0.8364 | 0.1411 | 0.0%    |
+| DeepSeek (8,486 tok)                | 1297/1334 | 53.6% | 17.07      | 0.1018 | 73.2% | 5.9%  | 2.4%  | 0.58 | 0.0791  | 0.1965  | 0.4831 | 0.0642 | 14.0%   |
+| Inkling-mj-SFT ep2 [REASON]      | 1281/1334 | 39.6% | 38.40      | 0.2442 | 55.7% | 16.6% | 6.9%  | 1.22 | 0.2000  | 0.4269  | 0.6812 | 0.2187 | 37.3%   |
+| Inkling-mj-RL [DIRECT] (12 tok) | 1319/1334 | 62.0% | 13.07      | 0.0838 | 79.2% | 4.6%  | 1.8%  | 0.46 | 0.0587  | 0.1160  | 0.4296 | 0.0915 | 19.4%   |
+| Houou human (same seats)            | 1334/1334 | 68.8% | 6.28       | 0.0471 | 84.1% | 2.7%  | 0.7%  | 0.21 | 0.0339  | 0.1136  | 0.1278 | 0.0392 | 20.1%   |
 
 
 On our set of actual games, we outperform deepseek-v4.1-flash across the board, agreeing with the oracle the most, accruing the lowest regretted points per hanchan and per move, and making the fewest large blunders. Our Inkling plays an extremely menzen style with only about 20% calls, but has clearly begun learning to play the game better. Our SFT model, in comparison, makes catastrophic blunders nearly 7% of the time, calls nearly 40% of the hands, and leaks 0.2442 points per move, nearly 3x what we see after post-training.  

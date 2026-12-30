@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-29 Tue 20:00 -->
+<!-- 2026-12-29 Tue 20:03 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Riichi Mahjong LLM 2</title>
@@ -157,28 +157,28 @@ $(function() {
 <h1>Table of Contents</h1>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org109d6c7">Post-Training Inkling 2 Mini to Play Riichi Mahjong</a>
+<li><a href="#org72246de">Post-Training Inkling 2 Mini to Play Riichi Mahjong</a>
 <ul>
-<li><a href="#org33685c4">Introduction</a></li>
-<li><a href="#orged80e60">Why Inkling 2 Mini</a></li>
-<li><a href="#org836b1d3">Cold-Start Reasoning SFT</a></li>
-<li><a href="#org4c366b4">Initial Evaluation</a></li>
-<li><a href="#org8dec69c">No-CoT Soft Distillation</a></li>
-<li><a href="#orga704e12"><span class="todo TODO">TODO</span> On-Policy Distillation</a></li>
-<li><a href="#org370fb66"><span class="todo TODO">TODO</span> CoT Reasoning</a></li>
-<li><a href="#orgc838af8">Conclusion</a></li>
+<li><a href="#orgb83ddfc">Introduction</a></li>
+<li><a href="#orgee91212">Why Inkling 2 Mini</a></li>
+<li><a href="#orgc9c953e">Cold-Start Reasoning SFT</a></li>
+<li><a href="#orgd30e55f">Initial Evaluation</a></li>
+<li><a href="#org272002f">No-CoT Soft Distillation</a></li>
+<li><a href="#org9c7a076"><span class="todo TODO">TODO</span> On-Policy Distillation</a></li>
+<li><a href="#orgba7a650"><span class="todo TODO">TODO</span> CoT Reasoning</a></li>
+<li><a href="#org314f941">Conclusion</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org109d6c7" class="outline-1">
-<h1 id="org109d6c7">Post-Training Inkling 2 Mini to Play Riichi Mahjong</h1>
-<div class="outline-text-1" id="text-org109d6c7">
+<div id="outline-container-org72246de" class="outline-1">
+<h1 id="org72246de">Post-Training Inkling 2 Mini to Play Riichi Mahjong</h1>
+<div class="outline-text-1" id="text-org72246de">
 </div>
-<div id="outline-container-org33685c4" class="outline-2">
-<h2 id="org33685c4">Introduction</h2>
-<div class="outline-text-2" id="text-org33685c4">
+<div id="outline-container-orgb83ddfc" class="outline-2">
+<h2 id="orgb83ddfc">Introduction</h2>
+<div class="outline-text-2" id="text-orgb83ddfc">
 <p>
 About a year ago, I messed around with <a href="https://planetbanatt.net/articles/llm_mahjong.html">performing SFT on llama-3.2-1.3B to teach it Riichi Mahjong</a>. I spent about $100 in beta credits on <a href="https://thinkingmachines.ai/tinker/">tinker</a> to perform SFT upon the model, training it upon 1 billion tokens, about 3.7 million hands' worth.
 </p>
@@ -192,13 +192,13 @@ I got a pretty nice result, approaching what I was envisioning back when I made 
 </p>
 
 
-<div id="org57c014c" class="figure">
+<div id="org21c4b7c" class="figure">
 <p><img src="../images/from_clipboard/20261229_173538_7bDYHr.png" alt="20261229_173538_7bDYHr.png" />
 </p>
 </div>
 
 
-<div id="org77d24c4" class="figure">
+<div id="org604d824" class="figure">
 <p><img src="../images/from_clipboard/20261229_172837_RKZK4W.png" alt="20261229_172837_RKZK4W.png" />
 </p>
 </div>
@@ -212,9 +212,9 @@ This is done by incorporating various techniques. In this post we go over some o
 </p>
 </div>
 </div>
-<div id="outline-container-orged80e60" class="outline-2">
-<h2 id="orged80e60">Why Inkling 2 Mini</h2>
-<div class="outline-text-2" id="text-orged80e60">
+<div id="outline-container-orgee91212" class="outline-2">
+<h2 id="orgee91212">Why Inkling 2 Mini</h2>
+<div class="outline-text-2" id="text-orgee91212">
 <p>
 <a href="https://thinkingmachines.ai/news/inkling-2-mini/">Inkling 2 Mini</a> is Thinking Machines' small model which is intended for being run on local setups. It is a 26.4B parameter, 3.4B active mixture of experts model which incorporates looping transformers.
 </p>
@@ -224,9 +224,9 @@ I selected this model for two main reasons: I thought it was a cool-as-hell mode
 </p>
 </div>
 </div>
-<div id="outline-container-org836b1d3" class="outline-2">
-<h2 id="org836b1d3">Cold-Start Reasoning SFT</h2>
-<div class="outline-text-2" id="text-org836b1d3">
+<div id="outline-container-orgc9c953e" class="outline-2">
+<h2 id="orgc9c953e">Cold-Start Reasoning SFT</h2>
+<div class="outline-text-2" id="text-orgc9c953e">
 <p>
 The SFT phase of this project is similar to the <a href="https://planetbanatt.net/articles/llm_mahjong.html">work in the previous post</a>, but with some notable exceptions. We only train on a comparatively small number of positions, again taken from <a href="https://pathofhouou.blogspot.com/2021/04/guide-replay-analysis.html">hanchans in the houou room</a>. We further filter these positions using <a href="https://github.com/nanomena/miai-riichi-viewer">Miai</a> to find positions where Miai and the player agree. We ensure that we include many positions where the widest acceptance discard is not necessarily the correct answer, include many riichi/dama decisions, etc. 
 </p>
@@ -248,15 +248,15 @@ We train on this data for two epochs using Tinker, using the free tier, running 
 </p>
 
 
-<div id="org14aabd1" class="figure">
+<div id="org735d4d4" class="figure">
 <p><img src="../images/from_clipboard/20261229_195101_prbmOu.png" alt="20261229_195101_prbmOu.png" />
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-org4c366b4" class="outline-2">
-<h2 id="org4c366b4">Initial Evaluation</h2>
-<div class="outline-text-2" id="text-org4c366b4">
+<div id="outline-container-orgd30e55f" class="outline-2">
+<h2 id="orgd30e55f">Initial Evaluation</h2>
+<div class="outline-text-2" id="text-orgd30e55f">
 <p>
 As mentioned, we create RiichiBench from our SFT process, which tests mahjong knowledge and the ability to make decisions in both 2d and 3d problems. To give a good baseline, we test Inkling 2 Mini off-the-shelf and Deepseek-v4.1-Flash-1214 off-the shelf, as well as the model we get after SFT. 
 </p>
@@ -271,92 +271,83 @@ As mentioned, we create RiichiBench from our SFT process, which tests mahjong kn
 
 <col  class="org-left" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
 <col  class="org-left" />
 
 <col  class="org-left" />
 </colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Model</th>
+<th scope="col" class="org-left">Tok (med)</th>
+<th scope="col" class="org-left">Cut off</th>
+<th scope="col" class="org-right">SKILLS</th>
+<th scope="col" class="org-right">DECISIONS</th>
+<th scope="col" class="org-left">RIICHIBENCH</th>
+<th scope="col" class="org-left">Notes</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="org-left">Model</td>
-<td class="org-left">Tok (med)</td>
-<td class="org-left">Cut off</td>
-<td class="org-left">`SKILLS`</td>
-<td class="org-left">`DECISIONS`</td>
-<td class="org-left">`RIICHIBENCH`</td>
-<td class="org-left">Notes</td>
-</tr>
-
-<tr>
-<td class="org-left">---</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">---</td>
-</tr>
-
-<tr>
-<td class="org-left">Inkling 2 Mini `base` (n=120 slice)</td>
-<td class="org-left">`16,000`</td>
-<td class="org-left">`101/120`</td>
-<td class="org-left">`20.0`</td>
-<td class="org-left">`5.0`</td>
-<td class="org-left">`12.5 (±4.5)`</td>
+<td class="org-left">Inkling 2 Mini base (n=120 slice)</td>
+<td class="org-left">16,000</td>
+<td class="org-left">101/120</td>
+<td class="org-right">20.0</td>
+<td class="org-right">5.0</td>
+<td class="org-left">12.5 (±4.5)</td>
 <td class="org-left">Loops / truncates</td>
 </tr>
 
 <tr>
 <td class="org-left">Fixed rule (widest, always riichi, never call)</td>
 <td class="org-left">—</td>
-<td class="org-left">`0`</td>
+<td class="org-left">0</td>
+<td class="org-right">—</td>
+<td class="org-right">~42.6</td>
 <td class="org-left">—</td>
-<td class="org-left">`~42.6`</td>
-<td class="org-left">—</td>
-<td class="org-left">Mean loss `0.30–0.56 pt`</td>
+<td class="org-left">Mean loss 0.30–0.56 pt</td>
 </tr>
 
 <tr>
-<td class="org-left">`Inkling-mj-SFT` ep1 (`[REASON]`)</td>
-<td class="org-left">`235`</td>
-<td class="org-left">`0/780`</td>
-<td class="org-left">`40.8`</td>
-<td class="org-left">`40.6`</td>
-<td class="org-left">`40.7 (±3.2)`</td>
+<td class="org-left">Inkling-mj-SFT ep1 ([REASON])</td>
+<td class="org-left">235</td>
+<td class="org-left">0/780</td>
+<td class="org-right">40.8</td>
+<td class="org-right">40.6</td>
+<td class="org-left">40.7 (±3.2)</td>
 <td class="org-left">Already beat rule on 3/5 tasks</td>
 </tr>
 
 <tr>
-<td class="org-left">`Inkling-mj-SFT` ep2 (`[REASON]`)</td>
-<td class="org-left">`231`</td>
-<td class="org-left">`0/780`</td>
-<td class="org-left">`57.2`</td>
-<td class="org-left">`56.1`</td>
-<td class="org-left">`56.7 (±3.3)`</td>
+<td class="org-left">Inkling-mj-SFT ep2 ([REASON])</td>
+<td class="org-left">231</td>
+<td class="org-left">0/780</td>
+<td class="org-right">57.2</td>
+<td class="org-right">56.1</td>
+<td class="org-left">56.7 (±3.3)</td>
 <td class="org-left">Beat rule on 5/5; matched DS RAW on decisions!</td>
 </tr>
 
 <tr>
 <td class="org-left">DeepSeek V4.1 Flash RAW</td>
-<td class="org-left">`6,770`</td>
-<td class="org-left">`101/780`</td>
-<td class="org-left">`89.8`</td>
-<td class="org-left">`56.5`</td>
-<td class="org-left">`73.1 (±2.9)`</td>
-<td class="org-left">`$1.46` total</td>
+<td class="org-left">6,770</td>
+<td class="org-left">101/780</td>
+<td class="org-right">89.8</td>
+<td class="org-right">56.5</td>
+<td class="org-left">73.1 (±2.9)</td>
+<td class="org-left">$1.46 total</td>
 </tr>
 
 <tr>
 <td class="org-left">DeepSeek V4.1 Flash + follow-up*</td>
-<td class="org-left">`6,770`</td>
-<td class="org-left">`0/780`*</td>
-<td class="org-left">`93.2`</td>
-<td class="org-left">`64.6`</td>
-<td class="org-left">`78.9 (±2.7)`</td>
+<td class="org-left">6,770</td>
+<td class="org-left">0/780*</td>
+<td class="org-right">93.2</td>
+<td class="org-right">64.6</td>
+<td class="org-left">78.9 (±2.7)</td>
 <td class="org-left">*100 cutoffs given forced 1k-tok no-reasoning follow-up</td>
 </tr>
 </tbody>
@@ -398,99 +389,86 @@ This will do a few useful things: first off, we can test if the model can learn 
 
 <col  class="org-left" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
 <col  class="org-left" />
 </colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Model</th>
+<th scope="col" class="org-left">Tok (med)</th>
+<th scope="col" class="org-left">Legal</th>
+<th scope="col" class="org-right">Agree</th>
+<th scope="col" class="org-right">pt/hanchan</th>
+<th scope="col" class="org-right">Mean/mv</th>
+<th scope="col" class="org-right">&lt;=0.05</th>
+<th scope="col" class="org-right">&gt;=0.50</th>
+<th scope="col" class="org-right">&gt;=1.0</th>
+<th scope="col" class="org-right">p95</th>
+<th scope="col" class="org-left">Call rate</th>
+</tr>
+</thead>
 <tbody>
-<tr>
-<td class="org-left">Model</td>
-<td class="org-left">Tok (med)</td>
-<td class="org-left">Legal</td>
-<td class="org-left">Agree</td>
-<td class="org-left">`pt/hanchan`</td>
-<td class="org-left">Mean/mv</td>
-<td class="org-left">`&lt;=0.05`</td>
-<td class="org-left">`&gt;=0.50`</td>
-<td class="org-left">`&gt;=1.0`</td>
-<td class="org-left">`p95`</td>
-<td class="org-left">Call rate</td>
-</tr>
-
-<tr>
-<td class="org-left">---</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-</tr>
-
 <tr>
 <td class="org-left">Houou human (same 10 seats)</td>
 <td class="org-left">—</td>
-<td class="org-left">`1334/1334`</td>
-<td class="org-left">`68.8%`</td>
-<td class="org-left">`6.28`</td>
-<td class="org-left">`0.0471`</td>
-<td class="org-left">`84.1%`</td>
-<td class="org-left">`2.7%`</td>
-<td class="org-left">`0.7%`</td>
-<td class="org-left">`0.21`</td>
-<td class="org-left">`20.1%` (Miai `23.7%`)</td>
+<td class="org-left">1334/1334</td>
+<td class="org-right">68.8%</td>
+<td class="org-right">6.28</td>
+<td class="org-right">0.0471</td>
+<td class="org-right">84.1%</td>
+<td class="org-right">2.7%</td>
+<td class="org-right">0.7%</td>
+<td class="org-right">0.21</td>
+<td class="org-left">20.1% (Miai 23.7%)</td>
 </tr>
 
 <tr>
 <td class="org-left">Rule (widest, always riichi, never call)</td>
 <td class="org-left">—</td>
-<td class="org-left">`1334/1334`</td>
-<td class="org-left">`49.0%`</td>
-<td class="org-left">`21.83`</td>
-<td class="org-left">`0.1637`</td>
-<td class="org-left">`64.9%`</td>
-<td class="org-left">`10.7%`</td>
-<td class="org-left">`4.0%`</td>
-<td class="org-left">—</td>
-<td class="org-left">`0.0%`</td>
+<td class="org-left">1334/1334</td>
+<td class="org-right">49.0%</td>
+<td class="org-right">21.83</td>
+<td class="org-right">0.1637</td>
+<td class="org-right">64.9%</td>
+<td class="org-right">10.7%</td>
+<td class="org-right">4.0%</td>
+<td class="org-right">—</td>
+<td class="org-left">0.0%</td>
 </tr>
 
 <tr>
 <td class="org-left">DeepSeek V4.1 Flash</td>
-<td class="org-left">`8,486`</td>
-<td class="org-left">`1297/1334`</td>
-<td class="org-left">`53.6%`</td>
-<td class="org-left">`17.07`</td>
-<td class="org-left">`0.1018`</td>
-<td class="org-left">`73.2%`</td>
-<td class="org-left">`5.9%`</td>
-<td class="org-left">`2.4%`</td>
-<td class="org-left">`0.58`</td>
-<td class="org-left">`14.0%` (207 follow-ups)</td>
+<td class="org-left">8,486</td>
+<td class="org-left">1297/1334</td>
+<td class="org-right">53.6%</td>
+<td class="org-right">17.07</td>
+<td class="org-right">0.1018</td>
+<td class="org-right">73.2%</td>
+<td class="org-right">5.9%</td>
+<td class="org-right">2.4%</td>
+<td class="org-right">0.58</td>
+<td class="org-left">14.0% (207 follow-ups)</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<div id="outline-container-org8dec69c" class="outline-2">
-<h2 id="org8dec69c">No-CoT Soft Distillation</h2>
-<div class="outline-text-2" id="text-org8dec69c">
+<div id="outline-container-org272002f" class="outline-2">
+<h2 id="org272002f">No-CoT Soft Distillation</h2>
+<div class="outline-text-2" id="text-org272002f">
 <p>
 We begin a phase of RL where we attempt to distill the moves from Miai. We label a large set of positions with Miai with the selected move, the action logits, and the placement-cost output. We use soft rewards using the placement-cost output, and then train using weighted action-level soft KL distillation. That's basically a fancy term for: directly using cross-entropy against Miai's softened distribution<sup><a id="fnr.2" class="footref" href="#fn.2" role="doc-backlink">2</a></sup>.
 </p>
@@ -523,63 +501,54 @@ We ran this distillation on 400 games across 239,798 positions<sup><a id="fnr.3"
 
 <col  class="org-left" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 </colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Run</th>
+<th scope="col" class="org-left">Mode</th>
+<th scope="col" class="org-left">Tok</th>
+<th scope="col" class="org-right">SKILLS</th>
+<th scope="col" class="org-right">DECISIONS</th>
+<th scope="col" class="org-right">DEC regret (full)</th>
+<th scope="col" class="org-right">&gt;=1.0 pt</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="org-left">Run</td>
-<td class="org-left">Mode</td>
-<td class="org-left">Tok</td>
-<td class="org-left">`SKILLS`</td>
-<td class="org-left">`DECISIONS`</td>
-<td class="org-left">`DEC` regret (full)</td>
-<td class="org-left">`&gt;=1.0 pt`</td>
+<td class="org-left">Inkling-mj-SFT</td>
+<td class="org-left">[REASON]</td>
+<td class="org-left">231</td>
+<td class="org-right">57.2</td>
+<td class="org-right">56.1</td>
+<td class="org-right">0.352</td>
+<td class="org-right">12.8%</td>
 </tr>
 
 <tr>
-<td class="org-left">---</td>
-<td class="org-left">---</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-</tr>
-
-<tr>
-<td class="org-left">`Inkling-mj-SFT`</td>
-<td class="org-left">`[REASON]`</td>
-<td class="org-left">`231`</td>
-<td class="org-left">`57.2`</td>
-<td class="org-left">`56.1`</td>
-<td class="org-left">`0.352`</td>
-<td class="org-left">`12.8%`</td>
-</tr>
-
-<tr>
-<td class="org-left">`Inkling-mj-RL`</td>
-<td class="org-left">`[DIRECT]` / `[REASON]`</td>
-<td class="org-left">`12` / `232`</td>
-<td class="org-left">`58.2`</td>
-<td class="org-left">`69.2` / `58.2`</td>
-<td class="org-left">`0.206`</td>
-<td class="org-left">`6.1%`</td>
+<td class="org-left">Inkling-mj-RL</td>
+<td class="org-left">[DIRECT] / [REASON]</td>
+<td class="org-left">12 / 232</td>
+<td class="org-right">58.2</td>
+<td class="org-right">69.2 / 58.2</td>
+<td class="org-right">0.206</td>
+<td class="org-right">6.1%</td>
 </tr>
 
 <tr>
 <td class="org-left">DeepSeek V4.1 Flash</td>
-<td class="org-left">`[REASON]`</td>
-<td class="org-left">`6,770`</td>
-<td class="org-left">`93.2`</td>
-<td class="org-left">`64.6`</td>
-<td class="org-left">`0.178`</td>
-<td class="org-left">`3.8%`</td>
+<td class="org-left">[REASON]</td>
+<td class="org-left">6,770</td>
+<td class="org-right">93.2</td>
+<td class="org-right">64.6</td>
+<td class="org-right">0.178</td>
+<td class="org-right">3.8%</td>
 </tr>
 </tbody>
 </table>
@@ -600,148 +569,132 @@ On our unfiltered hanchan evaluation, we get a slightly different result, which 
 
 <col  class="org-left" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 
-<col  class="org-left" />
+<col  class="org-right" />
 </colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Model</th>
+<th scope="col" class="org-left">Legal</th>
+<th scope="col" class="org-right">Agree</th>
+<th scope="col" class="org-right">pt/hanchan</th>
+<th scope="col" class="org-right">Mean/mv</th>
+<th scope="col" class="org-right">&lt;=.05</th>
+<th scope="col" class="org-right">&gt;=.50</th>
+<th scope="col" class="org-right">&gt;=1.0</th>
+<th scope="col" class="org-right">p95</th>
+<th scope="col" class="org-right">discard</th>
+<th scope="col" class="org-right">defense</th>
+<th scope="col" class="org-right">riichi</th>
+<th scope="col" class="org-right">call</th>
+<th scope="col" class="org-right">Call rate</th>
+</tr>
+</thead>
 <tbody>
 <tr>
-<td class="org-left">Model</td>
-<td class="org-left">Legal</td>
-<td class="org-left">Agree</td>
-<td class="org-left">`pt/hanchan`</td>
-<td class="org-left">Mean/mv</td>
-<td class="org-left">`&lt;=.05`</td>
-<td class="org-left">`&gt;=.50`</td>
-<td class="org-left">`&gt;=1.0`</td>
-<td class="org-left">`p95`</td>
-<td class="org-left">`discard`</td>
-<td class="org-left">`defense`</td>
-<td class="org-left">`riichi`</td>
-<td class="org-left">`call`</td>
-<td class="org-left">Call rate</td>
-</tr>
-
-<tr>
-<td class="org-left">---</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-<td class="org-left">&mdash;:</td>
-</tr>
-
-<tr>
 <td class="org-left">Rule (widest/riichi/no)</td>
-<td class="org-left">`1334/1334`</td>
-<td class="org-left">`49.0%`</td>
-<td class="org-left">`21.83`</td>
-<td class="org-left">`0.1637`</td>
-<td class="org-left">`64.9%`</td>
-<td class="org-left">`10.7%`</td>
-<td class="org-left">`4.0%`</td>
-<td class="org-left">—</td>
-<td class="org-left">`0.0903`</td>
-<td class="org-left">`0.4296`</td>
-<td class="org-left">`0.8364`</td>
-<td class="org-left">`0.1411`</td>
-<td class="org-left">`0.0%`</td>
+<td class="org-left">1334/1334</td>
+<td class="org-right">49.0%</td>
+<td class="org-right">21.83</td>
+<td class="org-right">0.1637</td>
+<td class="org-right">64.9%</td>
+<td class="org-right">10.7%</td>
+<td class="org-right">4.0%</td>
+<td class="org-right">—</td>
+<td class="org-right">0.0903</td>
+<td class="org-right">0.4296</td>
+<td class="org-right">0.8364</td>
+<td class="org-right">0.1411</td>
+<td class="org-right">0.0%</td>
 </tr>
 
 <tr>
 <td class="org-left">DeepSeek (8,486 tok)</td>
-<td class="org-left">`1297/1334`</td>
-<td class="org-left">`53.6%`</td>
-<td class="org-left">`17.07`</td>
-<td class="org-left">`0.1018`</td>
-<td class="org-left">`73.2%`</td>
-<td class="org-left">`5.9%`</td>
-<td class="org-left">`2.4%`</td>
-<td class="org-left">`0.58`</td>
-<td class="org-left">`0.0791`</td>
-<td class="org-left">`0.1965`</td>
-<td class="org-left">`0.4831`</td>
-<td class="org-left">`0.0642`</td>
-<td class="org-left">`14.0%`</td>
+<td class="org-left">1297/1334</td>
+<td class="org-right">53.6%</td>
+<td class="org-right">17.07</td>
+<td class="org-right">0.1018</td>
+<td class="org-right">73.2%</td>
+<td class="org-right">5.9%</td>
+<td class="org-right">2.4%</td>
+<td class="org-right">0.58</td>
+<td class="org-right">0.0791</td>
+<td class="org-right">0.1965</td>
+<td class="org-right">0.4831</td>
+<td class="org-right">0.0642</td>
+<td class="org-right">14.0%</td>
 </tr>
 
 <tr>
-<td class="org-left">`Inkling-mj-SFT` ep2 `[REASON]`</td>
-<td class="org-left">`1281/1334`</td>
-<td class="org-left">`39.6%`</td>
-<td class="org-left">`38.40`</td>
-<td class="org-left">`0.2442`</td>
-<td class="org-left">`55.7%`</td>
-<td class="org-left">`16.6%`</td>
-<td class="org-left">`6.9%`</td>
-<td class="org-left">`1.22`</td>
-<td class="org-left">`0.2000`</td>
-<td class="org-left">`0.4269`</td>
-<td class="org-left">`0.6812`</td>
-<td class="org-left">`0.2187`</td>
-<td class="org-left">`37.3%`</td>
+<td class="org-left">Inkling-mj-SFT ep2 [REASON]</td>
+<td class="org-left">1281/1334</td>
+<td class="org-right">39.6%</td>
+<td class="org-right">38.40</td>
+<td class="org-right">0.2442</td>
+<td class="org-right">55.7%</td>
+<td class="org-right">16.6%</td>
+<td class="org-right">6.9%</td>
+<td class="org-right">1.22</td>
+<td class="org-right">0.2000</td>
+<td class="org-right">0.4269</td>
+<td class="org-right">0.6812</td>
+<td class="org-right">0.2187</td>
+<td class="org-right">37.3%</td>
 </tr>
 
 <tr>
-<td class="org-left">`Inkling-mj-RL` `[DIRECT]` (12 tok)</td>
-<td class="org-left">`1319/1334`</td>
-<td class="org-left">`62.0%`</td>
-<td class="org-left">`13.07`</td>
-<td class="org-left">`0.0838`</td>
-<td class="org-left">`79.2%`</td>
-<td class="org-left">`4.6%`</td>
-<td class="org-left">`1.8%`</td>
-<td class="org-left">`0.46`</td>
-<td class="org-left">`0.0587`</td>
-<td class="org-left">`0.1160`</td>
-<td class="org-left">`0.4296`</td>
-<td class="org-left">`0.0915`</td>
-<td class="org-left">`19.4%`</td>
+<td class="org-left">Inkling-mj-RL [DIRECT] (12 tok)</td>
+<td class="org-left">1319/1334</td>
+<td class="org-right">62.0%</td>
+<td class="org-right">13.07</td>
+<td class="org-right">0.0838</td>
+<td class="org-right">79.2%</td>
+<td class="org-right">4.6%</td>
+<td class="org-right">1.8%</td>
+<td class="org-right">0.46</td>
+<td class="org-right">0.0587</td>
+<td class="org-right">0.1160</td>
+<td class="org-right">0.4296</td>
+<td class="org-right">0.0915</td>
+<td class="org-right">19.4%</td>
 </tr>
 
 <tr>
 <td class="org-left">Houou human (same seats)</td>
-<td class="org-left">`1334/1334`</td>
-<td class="org-left">`68.8%`</td>
-<td class="org-left">`6.28`</td>
-<td class="org-left">`0.0471`</td>
-<td class="org-left">`84.1%`</td>
-<td class="org-left">`2.7%`</td>
-<td class="org-left">`0.7%`</td>
-<td class="org-left">`0.21`</td>
-<td class="org-left">`0.0339`</td>
-<td class="org-left">`0.1136`</td>
-<td class="org-left">`0.1278`</td>
-<td class="org-left">`0.0392`</td>
-<td class="org-left">`20.1%`</td>
+<td class="org-left">1334/1334</td>
+<td class="org-right">68.8%</td>
+<td class="org-right">6.28</td>
+<td class="org-right">0.0471</td>
+<td class="org-right">84.1%</td>
+<td class="org-right">2.7%</td>
+<td class="org-right">0.7%</td>
+<td class="org-right">0.21</td>
+<td class="org-right">0.0339</td>
+<td class="org-right">0.1136</td>
+<td class="org-right">0.1278</td>
+<td class="org-right">0.0392</td>
+<td class="org-right">20.1%</td>
 </tr>
 </tbody>
 </table>
@@ -752,9 +705,9 @@ On our set of actual games, we outperform deepseek-v4.1-flash across the board, 
 </p>
 </div>
 </div>
-<div id="outline-container-orga704e12" class="outline-2">
-<h2 id="orga704e12"><span class="todo TODO">TODO</span> On-Policy Distillation</h2>
-<div class="outline-text-2" id="text-orga704e12">
+<div id="outline-container-org9c7a076" class="outline-2">
+<h2 id="org9c7a076"><span class="todo TODO">TODO</span> On-Policy Distillation</h2>
+<div class="outline-text-2" id="text-org9c7a076">
 <p>
 We continue with a phase of true on-policy distillation, where our trained Inkling 2 Mini will play hanchans against various bots (some vs 3 Miai bots, some vs 3 simple rule-based bots). The discards, calls, etc will be determined by our model, and we will reward the model each step using the oracle as signal.
 </p>
@@ -768,9 +721,9 @@ This ensures that we see supervision from the teacher model in situations we wou
 </p>
 </div>
 </div>
-<div id="outline-container-org370fb66" class="outline-2">
-<h2 id="org370fb66"><span class="todo TODO">TODO</span> CoT Reasoning</h2>
-<div class="outline-text-2" id="text-org370fb66">
+<div id="outline-container-orgba7a650" class="outline-2">
+<h2 id="orgba7a650"><span class="todo TODO">TODO</span> CoT Reasoning</h2>
+<div class="outline-text-2" id="text-orgba7a650">
 <p>
 We have been finding that ability to select the right move has mostly not resulted in better chains of thought. It's really good that we can push to better move selection by distilling a strong teacher. But that by itself isn't super interesting, since we could just use the teacher model if all we cared about was selecting a good move.
 </p>
@@ -784,9 +737,9 @@ The advantage of putting this in a language model is the ability to interrogate 
 </p>
 </div>
 </div>
-<div id="outline-container-orgc838af8" class="outline-2">
-<h2 id="orgc838af8">Conclusion</h2>
-<div class="outline-text-2" id="text-orgc838af8">
+<div id="outline-container-org314f941" class="outline-2">
+<h2 id="org314f941">Conclusion</h2>
+<div class="outline-text-2" id="text-org314f941">
 <p>
 That Tinker free tier sure is amazing. The majority of the funds I spent on this little weekend project were on openrouter deepseek tokens for data rewriting / comparisons / judging.
 </p>
