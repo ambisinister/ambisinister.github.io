@@ -128,7 +128,7 @@ $$ H\!\big(q_s,\, \pi_\theta(\cdot \mid s_{\mathrm{dir}})\big) = -\sum_{a \in \m
 $$ w_{\mathrm{live}}(s, \hat{a}) = \begin{cases} 3.0 & \text{if } \hat{a} \text{ is illegal (e.g., illegal riichi)} \\ 2.8 & \text{if } \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) \ge 1.00 \\ 2.0 & \text{if } 0.50 \le \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) < 1.00 \\ 1.2 & \text{if } 0.15 \le \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) < 0.50 \\ 0.5 & \text{if } \mathrm{cost}_{\mathrm{pt}}(s, \hat{a}) < 0.15 \end{cases} $$
 
 
-Every state we see, we create a soft target using Miai $q(a|s) = softmax(-cost_{pt} / \tau)$. Having this available really simplifies things because we can just minimize cross entropy and it's equivalent to minimizing forward KL[fn:5]. [[https://arxiv.org/abs/1011.0686][DAgger]] work this way, training on states visited by the policy more or less using supervised learning. But instead of using a single hard decision label, we use the softened distributions.
+Every state we see, we create a soft target using Miai $q(a|s) = softmax(-cost_{pt} / \tau)$. Having this available really simplifies things because we can just minimize cross entropy and it's equivalent to minimizing forward KL[fn:5]. [[https://arxiv.org/abs/1011.0686][DAgger]] works this way, training on states visited by the policy more or less using supervised learning. But instead of using a single hard decision label, we use the softened distributions.
 
 We find this phase to be fruitful at making Inkling match the decisions made by Miai in general: it now matches Miai almost as much as a real Houou player on Tenhou. 
 
