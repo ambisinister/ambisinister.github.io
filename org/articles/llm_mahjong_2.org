@@ -74,7 +74,7 @@ This will do a few useful things: first off, we can test if the model can learn 
 
 ** No-CoT Soft Distillation
 
-We begin a phase of RL where we attempt to distill the moves from Miai. We label a large set of positions with Miai with the selected move, the action logits, and the placement-cost output. We use soft rewards using the placement-cost output, and then train using weighted action-level soft KL distillation. That's basically a fancy term for: directly using cross-entropy against Miai's softened distribution[fn:2].
+We begin a phase of supervised learning where we attempt to distill the moves from Miai. We label a large set of positions with Miai with the selected move, the action logits, and the placement-cost output. We use soft rewards using the placement-cost output, and then train using weighted action-level soft KL distillation. That's basically a fancy term for: directly using cross-entropy against Miai's softened distribution[fn:2].
 
 $$
 q(a_i \mid s) = \frac{\exp\!\big(-(\mathrm{cost}_{\mathrm{pt}}(s, a_i) - \mathrm{cost}_{\mathrm{pt}}(s, a^\star)) / \tau\big)}{\sum_{j \in \mathcal{K}(s)} \exp\!\big(-(\mathrm{cost}_{\mathrm{pt}}(s, a_j) - \mathrm{cost}_{\mathrm{pt}}(s, a^\star)) / \tau\big)}
