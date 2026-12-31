@@ -10,9 +10,9 @@ Since then, much about the world has changed. Relative to this effort, two main 
 
 I got a pretty nice result, approaching what I was envisioning back when I made the original post: a small language model ([[https://thinkingmachines.ai/news/inkling-2-mini/][Inkling 2 Mini]]) which can play Riichi Mahjong, solve 2D wwyds, answer questions about the game, and explain why it thinks moves are good or bad. 
 
-[[../images/from_clipboard/20261229_173538_7bDYHr.png]]
+[[../images/from_clipboard/20261230_195847_wcsMIX.png]]
 
-[[../images/from_clipboard/20261229_172837_RKZK4W.png]]
+[[../images/from_clipboard/20261230_195901_JZuigM.png]]
 
 It's not perfect yet, but it's getting there.
 
@@ -160,9 +160,9 @@ And on hanchan-eval:
 | Inkling-mj-OPD [DIR] (12 tok)   | 1326/1334 | 61.5% |      12.49 |  0.0856 | 78.5% |  2.2% | 0.49 |     20.1% |
 | Houou human (same seats)        | 1334/1334 | 68.8% |       6.28 |  0.0471 | 84.1% |  0.7% | 0.21 |     20.1% |
 
-At this point I think I'd be reasonably comfortable concluding that we have successfully post-trained inkling to be better at riichi mahjong than DeepSeek-v4.1-Flash-1214, being broadly equal or better across almost all metrics, except for tail blunders and skills on RiichiBench[fn:6]. This was a surprisingly high bar -- DeepSeek was much better than I would have otherwise anticipated at this just off-the-shelf, and it still crushes us on answering skills questions about mahjong. But the little guy can play riichi mahjong now! In 48 live games against 3x Miai opponents, our model holds an average 2.85 placement (8 / 9 / 13 / 18) with 0.13 regretted placement points per move. That is really not bad, given how strong Miai is! 
+At this point I think I'd be reasonably comfortable concluding that we have successfully post-trained inkling to be better at riichi mahjong than DeepSeek-v4.1-Flash-1214, being broadly equal or better across almost all metrics, except for tail blunders and skills on RiichiBench[fn:6]. This was a surprisingly high bar -- DeepSeek was much better than I would have otherwise anticipated at this just off-the-shelf, and it still crushes us on answering skills questions about mahjong (93.2%!). But the little guy can play riichi mahjong now! In 48 live games against 3x Miai opponents, our model holds an average 2.85 placement (8 / 9 / 13 / 18) with 0.13 regretted placement points per move. That is really not bad, given how strong Miai is! 
 
-** TODO CoT Reasoning
+** CoT Reasoning
 
 We have been finding that ability to select the right move has mostly not resulted in better chains of thought, ever since the SFT phase. It's really good that we can push to better move selection by distilling a strong teacher. But that by itself isn't super interesting, since we could just use the teacher model if all we cared about was selecting a good move.
 
@@ -210,23 +210,55 @@ And indeed we do find that Arm B produces more traces that do not contain factua
 | Arm A (oracle-only)     | 8 / 40 (20.0%)  | 32 / 40 (80.0%) |
 | Arm B (+ meta-verifier) | 12 / 40 (30.0%) | 28 / 40 (70.0%) |
 
-After fixing a few minor details revealed in this 20 step run, we kick off a larger run of 200 steps.
+After fixing a few minor details[fn:9] revealed in this 20 step run, we kick off a larger run of 200 steps. Accordingly, we expanded the scale of the dataset such that we had more to work with for this larger run.
 
-TODO: 200 step run after minor details ironed out.
+After 200 steps, here are our results on RiichiBench:
 
-TODO: If we were to scale this, doing so against a frozen judge for another 4000 steps seems like a bad plan, encouraging finding ways to hack the judge. The next step from here would be to distill the capabilities of the verifier into the original model, and then proceed onwards with self-verification. I think I'm alright leaving this here for now, though.
+| Run                 | Mode                | Tok      | SKILLS | DECISIONS   | DEC regret | >=1.0 pt |
+|---------------------+---------------------+----------+--------+-------------+------------+----------|
+| Inkling-mj-SFT      | [REASON]            | 231      |   57.2 | 56.1        |      0.352 |    12.8% |
+| Inkling-mj-RL       | [DIRECT] / [REASON] | 12 / 232 |   58.2 | 69.2 / 58.2 |      0.206 |     6.1% |
+| Inkling-mj-OPD      | [DIRECT] / [REASON] | 12 / 229 |   63.5 | 73.0 / 60.9 |      0.176 |     5.3% |
+| Inkling-mj-GRPO     | [DIRECT] / [REASON] | 12 / 230 |   69.8 | 75.8 / 64.8 |      0.159 |     5.3% |
+| DeepSeek V4.1 Flash | [REASON]            | 6,770    |   93.2 | 64.6        |      0.178 |     3.8% |
+
+And on our hanchan eval:
+
+| Model                           | Legal     | Agree | pt/hanchan | Mean/mv | <=.05 | >=1.0 |  p95 | Call rate |
+|---------------------------------+-----------+-------+------------+---------+-------+-------+------+-----------|
+| Rule (widest/riichi/no)         | 1334/1334 | 49.0% |      21.83 |  0.1637 | 64.9% |  4.0% |    — |      0.0% |
+| DeepSeek (8,486 tok)            | 1297/1334 | 53.6% |      17.07 |  0.1018 | 73.2% |  2.4% | 0.58 |     14.0% |
+| Inkling-mj-SFT ep2 [REASON]     | 1281/1334 | 39.6% |      38.40 |  0.2442 | 55.7% |  6.9% | 1.22 |     37.3% |
+| Inkling-mj-RL [DIRECT] (12 tok) | 1319/1334 | 62.0% |      13.07 |  0.0838 | 79.2% |  1.8% | 0.46 |     19.4% |
+| Inkling-mj-OPD [DIR] (12 tok)   | 1326/1334 | 61.5% |      12.49 |  0.0856 | 78.5% |  2.2% | 0.49 |     20.1% |
+| Inkling-mj-GRPO [DIR] (12 tok)  | 1325/1334 | 62.1% |      11.76 |  0.0795 | 78.9% |  1.8% | 0.41 |     18.6% |
+| Houou human (same seats)        | 1334/1334 | 68.8% |       6.28 |  0.0471 | 84.1% |  0.7% | 0.21 |     20.1% |
+
+Some clear, continued improvement on the metrics we cared about. But a long road remains.
+
+If we were to scale this, doing so against a frozen judge for another 4000 steps seems like a bad plan, encouraging finding ways to hack the judge[fn:10]. The next step from here would be to distill the capabilities of the verifier into the original model, and then proceed onwards with self-verification. I think I'm alright leaving this here for now, though.
 
 ** Conclusion
 
-That Tinker free tier sure is amazing. The majority of the funds I spent on this little weekend project were on openrouter deepseek tokens for data rewriting / comparisons / judging. 
+That Tinker free tier sure is amazing. All of the funds I spent on this little weekend project were on openrouter deepseek tokens for data rewriting / comparisons / judging, maybe 8 dollars in total. RL also sure is amazing. Our RL approach really improved the model by leaps and bounds compared to what we got from SFT. Our previous version of this used over a billion tokens of top-level human data and could barely answer beginner 2D problems. [[https://arxiv.org/pdf/2510.27009][Causal Masking on Spatial Data]], for comparison, got a good result distilling stockfish in a 1.3B LLM purely via SFT for 200k steps.
 
-RL also sure is amazing. Our RL approach really improved the model by leaps and bounds compared to what we got from SFT. Our previous version of this used over a billion tokens of top-level human data and could barely answer beginner 2D problems. [[https://arxiv.org/pdf/2510.27009][Causal Masking on Spatial Data]], for comparison, got a good result distilling stockfish in a 1.3B LLM purely via SFT for 200k steps.
+In comparison, our model here outperforms a much larger model that burns tons of tokens, can hold its own in hanchans against 3 Miai bots, and can coherently produce some justification for its moves. GRPO style training typically only performs on the order of hundreds/low-thousands of steps, much lower than via pure SFT. All trained on the Tinker free tier! A crazy world we're living in.
 
-In comparison, our model here outperforms a much larger model, can hold its own in hanchans against 3 Miai bots, and can coherently produce some justification for its moves. GRPO style training typically only performs on the order of hundreds/low-thousands of steps, much lower than via pure SFT. All trained on the Tinker free tier! A crazy world we're living in.
+Our model still has lots of headroom to improve. For example, in our napkin test from the previous post, we see the following output, and judge notes:
 
-It's definitely much easier to do something like this with the availability of a strong teacher, compared to bootstrapping that capability de novo. I think if there's a takeaway here, it's that training these sorts of specialist models still has a lot of value! With something like this in tow it's easier than ever to make a language model better at the capabilities you care about.  
+[[../images/from_clipboard/20261229_173538_7bDYHr.png]]
+
+[[../images/from_clipboard/20261230_194129_KPUnnD.png]]
+
+[[../images/from_clipboard/20261230_195253_AoKJup.png]]
+
+The reasoning is still often wrong (in fact, still mostly wrong) but it does seem to be making good progress. With scale, time, and care, I could see this approach going far. It's definitely much easier to do something like this with the availability of a strong teacher, compared to bootstrapping that capability de novo. I think if there's a takeaway here, it's that training these sorts of specialist models still has a lot of value! With something like this in tow it's easier than ever to make a language model better at the capabilities you care about.  
 
 * Footnotes
+
+[fn:10] Gemini Helium enthusiastically suggested I measure "claims per CoT" because one such classic reward hack in this method is rewarding models for speaking in generalities (e.g. "good shape" rather than "waiting on 2m/5m/8m") and thereby not triggering the judge to penalize false claims. We did not see this in our small-scale run, but it's an interesting note to keep in mind. 
+
+[fn:9] The initial reward formulation was a bit too aggressive towards correct reasoning over right moves. It was actually the case that a 0.80 point blunder was obviously wrong and therefore didn't invoke the judge and saw 0.47 reward, but a perfect 0.00 point move with a 1-tile count slip would get a 0.35 punishment. Whoops! This incentivized the model to learn to make worse moves to avoid the judge instead of getting correct answers, since 78% of moves in this phase had some reasoning flaw. This was patched for the scaled up run. 
 
 [fn:8] This is how Tinker's default =compute_advantages= function works for GRPO style RL, rather than a decision that we made specifically.
 
