@@ -170,7 +170,7 @@ The advantage of putting this in a language model is the ability to interrogate 
 
 [[https://arxiv.org/abs/2511.22570][DeepSeekMath-V2]] has a similar sort of problem to us, where they had to bootstrap informal reasoning and self-verification to get to the point where they could solve math problems which could not be immediately one-shot without thinking first. Our problem is a bit easier, since we now have access to a strong oracle and various tools which we can use to verify claims made by the model.
 
-To keep our post's theme of keeping things on the free tier, we can use vanilla Inkling 2 Mini as our meta-verifier to get signal to try and tease out better reasoning from our OPD model. We can sample 20 responses from our model on a question, and provide the judge inkling the Miai move / the output logits / the acceptance table / the shanten / various other useful information about the hand determined programmatically. Like in DeepSeekMath-V2, this inkling will provide a score of 0/0.5/1 based on the correctness of the output, and this will be our signal for that particular example. In particular, we perform [[https://arxiv.org/abs/2503.20783][Dr. GRPO]] (GRPO Done Right) which removes the length and std normalization terms, in order to prevent the model from ballooning long responses[fn:8].
+To keep our post's theme of keeping things on the free tier, we can use vanilla Inkling 2 Mini as our verifier to get signal to try and tease out better reasoning from our OPD model. We can sample 8 responses from our model on a question, and provide the judge inkling the Miai move / Miai's =cost_pt= output / the acceptance table / the shanten / various other useful information about the hand determined programmatically. Like in DeepSeekMath-V2, this inkling will provide a score of 0/1 based on the correctness of the output, and this will be our signal for that particular example. In particular, we perform [[https://arxiv.org/abs/2503.20783][Dr. GRPO]] (GRPO Done Right) which removes the std normalization term, in order to prevent the model from ballooning long responses[fn:8].
 
 
 \begin{align*}
@@ -193,7 +193,7 @@ A_i &= \operatorname{clip}\!\big(r_i - \bar{r},\; -1.5,\; 1.5\big),
 \tilde{A}_{i,t} &= A_i - \beta \log \frac{\pi_{\theta_{\mathrm{old}}}(y_{i,t} \mid q, y_{i,<t})}{\pi_{\mathrm{ref}}(y_{i,t} \mid q, y_{i,<t})}
 \end{align*}
 
-We run a quick 20-step ablation here. We test two versions of $r_i$: one which runs GRPO just using the Miai cost as the reward signal, and one which uses a meta-verifier to cap the reward of false claims in the reasoning, following DeepSeekMath-V2:
+We run a quick 20-step ablation here. We test two versions of $r_i$: one which runs GRPO just using the Miai cost as the reward signal, and one which uses a verifier to cap the reward of false claims in the reasoning, following DeepSeekMath-V2:
 
 \begin{align*}
 r_i = \begin{cases}
@@ -208,7 +208,7 @@ And indeed we do find that Arm B produces more traces that do not contain factua
 | Arm                     | Factually Clean | Factual Error   |
 |-------------------------+-----------------+-----------------|
 | Arm A (oracle-only)     | 8 / 40 (20.0%)  | 32 / 40 (80.0%) |
-| Arm B (+ meta-verifier) | 12 / 40 (30.0%) | 28 / 40 (70.0%) |
+| Arm B (+ verifier)      | 12 / 40 (30.0%) | 28 / 40 (70.0%) |
 
 After fixing a few minor details[fn:9] revealed in this 20 step run, we kick off a larger run of 200 steps. Accordingly, we expanded the scale of the dataset such that we had more to work with for this larger run.
 
